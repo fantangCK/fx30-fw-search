@@ -18,17 +18,18 @@ FX30 固件调查笔记。当前主线：**不修改固件，只修改 PDT，验
 
 ## 脚本
 
-- [`fx30_tool.py`](fx30_tool.py)：综合入口。自动创建 `.venv`、安装依赖、初始化 PMCA，并提供交互菜单
-- [`pdt_lossless_raw.py`](pdt_lossless_raw.py)：lossless RAW 的 PDT 最小实验
-- [`fx30_burst_write.py`](fx30_burst_write.py)：隐藏连拍的双字段 PDT 实验
-- [`pdt_common.py`](pdt_common.py)：共享的 Senser 认证、HASP、版本闸门、BK4 校验和、PDT 读写和读回验证
-- [`pdt_inspect.py`](pdt_inspect.py)：只读 BK4 结构检查、功能属性查看、快照差分
-- [`check_env.py`](check_env.py)：一键环境检测
+- [`fx30.py`](fx30.py)：根目录 Python 数字交互入口
+- [`tools/fx30_tool.py`](tools/fx30_tool.py)：功能整合和非交互转发入口。自动创建 `.venv`、安装依赖、初始化 PMCA
+- [`tools/pdt_lossless_raw.py`](tools/pdt_lossless_raw.py)：lossless RAW 的 PDT 最小实验
+- [`tools/fx30_burst_write.py`](tools/fx30_burst_write.py)：隐藏连拍的双字段 PDT 实验
+- [`tools/pdt_common.py`](tools/pdt_common.py)：共享的 Senser 认证、HASP、版本闸门、BK4 校验和、PDT 读写和读回验证
+- [`tools/pdt_inspect.py`](tools/pdt_inspect.py)：只读 BK4 结构检查、功能属性查看、快照差分
+- [`tools/check_env.py`](tools/check_env.py)：一键环境检测
 
 推荐入口：
 
 ```bash
-python3 fx30_tool.py
+python3 fx30.py
 ```
 
 交互菜单是两级数字输入：
@@ -37,27 +38,30 @@ python3 fx30_tool.py
 1. 检查环境
 2. 功能解锁
    ├─ PDT 注入
-   └─ 固件解锁（研究项，不写固件）
+   └─ 固件解锁
 3. 关闭
 ```
 
 只做环境初始化：
 
 ```bash
-python3 fx30_tool.py --setup-only
+python3 tools/fx30_tool.py --setup-only
 ```
 
 非交互执行示例：
 
 ```bash
-python3 fx30_tool.py --env
-python3 fx30_tool.py raw probe
-python3 fx30_tool.py raw write-lossless --dry-run
-python3 fx30_tool.py burst probe
-python3 fx30_tool.py burst burst --dry-run
+python3 tools/fx30_tool.py --env
+python3 tools/fx30_tool.py raw probe
+python3 tools/fx30_tool.py raw write-lossless --dry-run
+python3 tools/fx30_tool.py burst probe
+python3 tools/fx30_tool.py burst burst --dry-run
 ```
 
 写入命令仍需显式确认。交互菜单会要求输入 `YES`；直接调用底层脚本时需要 `--yes`。
+
+执行完成或异常退出时，底层脚本会自动发送 `StopSenser` 退出服务模式。
+
 
 完整流程见 [01 · 实验准备](docs/01-实验准备.md) 和 [02 · 具体实验步骤](docs/02-具体实验步骤.md)。
 

@@ -7,6 +7,7 @@ read-back verification. It intentionally uses low-level PMCA modules instead of
 pmca.commands.usb, because that module pulls unrelated app-store dependencies.
 """
 
+import atexit
 import hashlib
 import importlib
 import os
@@ -15,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[1]
 DUMP_DIR = REPO_ROOT / "dumps"
 EXPECTED_PDT_LEN = 2_253_564
 SONY_ID_VENDOR = 0x054C
@@ -321,6 +322,18 @@ def connect_camera():
     return pmca, svc
 
 
+def stop_service(pmca, dev):
+    try:
+        pmca["SonySenserAuthDevice"](dev.driver).stop()
+        ok("StopSenser sent. Service mode closed.")
+    except Exception as exc:
+        warn(f"StopSenser failed: {exc}")
+
+
+def register_service_stop(pmca, dev):
+    atexit.register(stop_service, pmca, dev)
+
+
 def senser_camera(pmca, dev):
     return pmca["SonySenserCamera"](dev)
 
@@ -430,6 +443,7 @@ def save_snapshot(blob, label):
 
 def open_checked_session(write_mode=False):
     pmca, dev = connect_camera()
+    register_service_stop(pmca, dev)
     if not read_hasp(pmca, dev):
         raise RuntimeError("HASP check failed. Session state is not trusted.")
     version = read_fw_version(pmca, dev)

@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""FX30 Python interactive entry."""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+TOOLS = ROOT / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+import fx30_tool as core
+
+
+def confirm_execution(action, notice):
+    print("\n注意")
+    print("-" * 64)
+    print(notice)
+    print(f"操作：{action}")
+    answer = input("输入 YES 确认执行，其他输入取消: ").strip()
+    if answer != "YES":
+        print("已取消。")
+        return False
+    return True
+
+
+def execute(choice):
+    actions = {
+        "1": (
+            "RAW：只读检查 / 保存 mem1 快照",
+            "连接相机并读取当前状态。不写 PDT。",
+            lambda: core.run_tool("pdt_lossless_raw.py", ["probe"]),
+        ),
+        "2": (
+            "RAW：lossless dry-run",
+            "连接相机并计算差异。不写 PDT。",
+            lambda: core.run_tool("pdt_lossless_raw.py", ["write-lossless", "--dry-run"]),
+        ),
+        "3": (
+            "RAW：写入 lossless",
+            "写入 PDT。执行前会自动保存完整快照。",
+            lambda: core.run_tool("pdt_lossless_raw.py", ["write-lossless", "--yes"]),
+        ),
+        "4": (
+            "RAW：回滚 compressed",
+            "写入 PDT 回滚值。执行前会自动保存完整快照。",
+            lambda: core.run_tool("pdt_lossless_raw.py", ["write-compressed", "--yes"]),
+        ),
+        "5": (
+            "连拍：只读检查",
+            "连接相机并读取当前状态。不写 PDT。",
+            lambda: core.run_tool("fx30_burst_write.py", ["probe"]),
+        ),
+        "6": (
+            "连拍：burst dry-run",
+            "连接相机并计算差异。不写 PDT。",
+            lambda: core.run_tool("fx30_burst_write.py", ["burst", "--dry-run"]),
+        ),
+        "7": (
+            "连拍：写入隐藏 burst",
+            "写入 PDT。执行前会自动保存完整快照。",
+            lambda: core.run_tool("fx30_burst_write.py", ["burst", "--yes"]),
+        ),
+        "8": (
+            "连拍：回滚 single",
+            "写入 PDT 回滚值。执行前会自动保存完整快照。",
+            lambda: core.run_tool("fx30_burst_write.py", ["single", "--yes"]),
+        ),
+        "9": (
+            "PDT：结构 / 功能属性检查",
+            "连接相机并读取 PDT。不写 PDT。",
+            lambda: core.run_tool("pdt_inspect.py", ["probe"]),
+        ),
+    }
+
+    if choice == "10":
+        snapshot = core.choose_snapshot()
+        if snapshot is None:
+            return
+        action = "恢复完整 PDT 快照"
+        notice = f"写入完整快照：{snapshot}。执行前会保存当前状态。"
+        if confirm_execution(action, notice):
+            core.run_tool("pdt_lossless_raw.py", ["restore", str(snapshot), "--yes"])
+        return
+
+    if choice in ("11", "12", "13"):
+        print("\n该功能未开放。")
+        input("按回车返回。")
+        return
+
+    item = actions.get(choice)
+    if item is None:
+        print("无效选择。")
+        return
+    action, notice, run = item
+    if confirm_execution(action, notice):
+        run()
+
+
+def feature_menu():
+    while True:
+        print("\n" + "=" * 64)
+        print("功能解锁")
+        print("=" * 64)
+        print("PDT 注入")
+        print("  1. RAW：只读检查 / 保存 mem1 快照")
+        print("  2. RAW：lossless dry-run")
+        print("  3. RAW：写入 lossless")
+        print("  4. RAW：回滚 compressed")
+        print("  5. 连拍：只读检查")
+        print("  6. 连拍：burst dry-run")
+        print("  7. 连拍：写入隐藏 burst")
+        print("  8. 连拍：回滚 single")
+        print("  9. PDT：结构 / 功能属性检查")
+        print(" 10. 恢复完整 PDT 快照")
+        print("-" * 64)
+        print("固件解锁")
+        print(" 11. Open gate")
+        print(" 12. Pixel shift")
+        print(" 13. XAVC HS 8K")
+        print("  0. 返回")
+
+        choice = input("输入数字: ").strip()
+        if choice == "0":
+            return
+        execute(choice)
+
+
+def menu():
+    while True:
+        print("\n" + "=" * 64)
+        print("FX30")
+        print("=" * 64)
+        print("  1. 检查环境")
+        print("  2. 功能解锁")
+        print("  3. 关闭")
+
+        choice = input("输入数字: ").strip()
+        if choice == "1":
+            if confirm_execution("检查环境", "检查本机 Python、PMCA、USB 环境和相机连接状态。"):
+                core.run_env_check()
+        elif choice == "2":
+            feature_menu()
+        elif choice == "3":
+            return 0
+        else:
+            print("无效选择。")
+
+
+def main():
+    try:
+        core.prepare(Path(__file__).resolve())
+        return menu()
+    except KeyboardInterrupt:
+        print("\n已退出。")
+        return 130
+    except Exception as exc:
+        print(f"[FAIL] {exc}", flush=True)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
