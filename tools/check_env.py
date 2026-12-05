@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pdt_lossless_raw import check_environment
+from pdt_common import check_environment
 
 
 if __name__ == "__main__":

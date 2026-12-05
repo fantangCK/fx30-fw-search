@@ -18,7 +18,10 @@ FX30 固件调查笔记。当前主线：**不修改固件，只修改 PDT，验
 
 ## 脚本
 
-主脚本：[`tools/pdt_lossless_raw.py`](tools/pdt_lossless_raw.py)
+- [`tools/pdt_lossless_raw.py`](tools/pdt_lossless_raw.py)：lossless RAW 的 PDT 最小实验
+- [`tools/fx30_burst_write.py`](tools/fx30_burst_write.py)：隐藏连拍的双字段 PDT 实验
+- [`tools/pdt_common.py`](tools/pdt_common.py)：共享的 Senser 认证、HASP、版本闸门、PDT 读写和读回验证
+- [`tools/check_env.py`](tools/check_env.py)：一键环境检测
 
 先安装依赖：
 
@@ -48,6 +51,15 @@ python tools/pdt_lossless_raw.py write-lossless --dry-run
 
 ```bash
 python tools/pdt_lossless_raw.py write-lossless --yes
+```
+
+连拍实验使用独立入口：
+
+```bash
+python tools/fx30_burst_write.py probe
+python tools/fx30_burst_write.py burst --dry-run
+python tools/fx30_burst_write.py burst --yes
+python tools/fx30_burst_write.py single --yes
 ```
 
 完整流程见 [01 · 实验准备](docs/01-实验准备.md) 和 [02 · 具体实验步骤](docs/02-具体实验步骤.md)。
