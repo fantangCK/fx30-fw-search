@@ -95,6 +95,8 @@ python3 tools/fx30_tool.py burst burst-self5 --dry-run --experimental
 
 交互菜单的“固件注入解锁”区已加入 `speed-priority`、`raw-burst`、`burst-self2`。这些项目仍是未验证实验项。
 
+交互菜单还加入了 `timer2`。上游标注为“实测过该组合”；`single` 和 `burst` 才是明确验证写入效果的组合。
+
 这些不是默认菜单项。每次只测一个。失败后先回滚 single。
 
 ## C 级：不要做写入入口

@@ -60,110 +60,165 @@ def uninstall_libusbk():
     input("\n按回车返回。")
 
 
+FEATURE_ITEMS = [
+    {
+        "num": 1, "group": "PDT 注入", "subgroup": None,
+        "command": "PDT: inspect-probe",
+        "description": "查看相机 PDT 设置状态和已知功能开关。",
+        "notice": "连接相机并读取 PDT。不写 PDT。",
+        "script": "pdt_inspect.py", "args": ["probe"],
+    },
+    {
+        "num": 2, "group": "PDT 注入", "subgroup": None,
+        "command": "PDT: restore",
+        "description": "恢复之前保存的相机设置快照。",
+        "notice": "写入完整快照。执行前会保存当前状态。",
+        "script": "pdt_lossless_raw.py", "args": ["restore"],
+    },
+    {
+        "num": 3, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: probe",
+        "description": "查看当前拍摄驱动模式。",
+        "notice": "连接相机并读取当前状态。不写 PDT。",
+        "script": "fx30_burst_write.py", "args": ["probe"],
+    },
+    {
+        "num": 4, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: burst --dry-run",
+        "description": "预览开启隐藏连拍的结果，不会修改相机。",
+        "notice": "连接相机并计算差异。不写 PDT。",
+        "script": "fx30_burst_write.py", "args": ["burst", "--dry-run"],
+    },
+    {
+        "num": 5, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: burst",
+        "description": "开启隐藏连拍。",
+        "notice": "写入 PDT。执行前会自动保存完整快照。",
+        "script": "fx30_burst_write.py", "args": ["burst", "--yes"],
+    },
+    {
+        "num": 6, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: single",
+        "description": "关闭隐藏连拍，恢复单张拍摄。",
+        "notice": "写入 PDT 回滚值。执行前会自动保存完整快照。",
+        "script": "fx30_burst_write.py", "args": ["single", "--yes"],
+    },
+    {
+        "num": 7, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: timer2 --dry-run",
+        "description": "预览 2 秒自拍定时，不会修改相机。",
+        "notice": "连接相机并计算差异。不写 PDT。",
+        "script": "fx30_burst_write.py", "args": ["timer2", "--dry-run"],
+    },
+    {
+        "num": 8, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: timer2",
+        "description": "开启 2 秒自拍定时。",
+        "notice": "写入 PDT。执行前会自动保存完整快照。",
+        "script": "fx30_burst_write.py", "args": ["timer2", "--yes"],
+    },
+    {
+        "num": 9, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: speed-priority --dry-run",
+        "description": "预览速度优先连拍，不会修改相机。",
+        "notice": "连接相机并计算差异。不写 PDT。该模式是未验证实验项。",
+        "script": "fx30_burst_write.py", "args": ["speed-priority", "--dry-run", "--experimental"],
+    },
+    {
+        "num": 10, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: speed-priority",
+        "description": "开启速度优先连拍。",
+        "notice": "写入 PDT。执行前会自动保存完整快照。该模式是未验证实验项。",
+        "script": "fx30_burst_write.py", "args": ["speed-priority", "--yes", "--experimental"],
+    },
+    {
+        "num": 11, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: raw-burst --dry-run",
+        "description": "预览 RAW 连拍，不会修改相机。",
+        "notice": "连接相机并计算差异。不写 PDT。该模式是未验证实验项。",
+        "script": "fx30_burst_write.py", "args": ["raw-burst", "--dry-run", "--experimental"],
+    },
+    {
+        "num": 12, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: raw-burst",
+        "description": "开启 RAW 连拍。",
+        "notice": "写入 PDT。执行前会自动保存完整快照。该模式是未验证实验项。",
+        "script": "fx30_burst_write.py", "args": ["raw-burst", "--yes", "--experimental"],
+    },
+    {
+        "num": 13, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: burst-self2 --dry-run",
+        "description": "预览 2 秒连续自拍，不会修改相机。",
+        "notice": "连接相机并计算差异。不写 PDT。该模式是未验证实验项。",
+        "script": "fx30_burst_write.py", "args": ["burst-self2", "--dry-run", "--experimental"],
+    },
+    {
+        "num": 14, "group": "固件注入", "subgroup": "连拍菜单",
+        "command": "BURST: burst-self2",
+        "description": "开启 2 秒连续自拍。",
+        "notice": "写入 PDT。执行前会自动保存完整快照。该模式是未验证实验项。",
+        "script": "fx30_burst_write.py", "args": ["burst-self2", "--yes", "--experimental"],
+    },
+    {
+        "num": 15, "group": "固件注入", "subgroup": "RAW 菜单",
+        "command": "RAW: probe",
+        "description": "查看当前 RAW 文件类型状态。",
+        "notice": "连接相机并读取当前状态。不写 PDT。",
+        "script": "pdt_lossless_raw.py", "args": ["probe"],
+    },
+    {
+        "num": 16, "group": "固件注入", "subgroup": "RAW 菜单",
+        "command": "RAW: write-lossless --dry-run",
+        "description": "预览开启无损压缩 RAW 的结果，不会修改相机。",
+        "notice": "连接相机并计算差异。不写 PDT。",
+        "script": "pdt_lossless_raw.py", "args": ["write-lossless", "--dry-run"],
+    },
+    {
+        "num": 17, "group": "固件注入", "subgroup": "RAW 菜单",
+        "command": "RAW: write-lossless",
+        "description": "开启无损压缩 RAW。",
+        "notice": "写入 PDT。执行前会自动保存完整快照。",
+        "script": "pdt_lossless_raw.py", "args": ["write-lossless", "--yes"],
+    },
+    {
+        "num": 18, "group": "固件注入", "subgroup": "RAW 菜单",
+        "command": "RAW: write-compressed",
+        "description": "关闭无损压缩 RAW，恢复默认压缩 RAW。",
+        "notice": "写入 PDT 回滚值。执行前会自动保存完整快照。",
+        "script": "pdt_lossless_raw.py", "args": ["write-compressed", "--yes"],
+    },
+]
+
+FEATURE_BY_ID = {str(item["num"]): item for item in FEATURE_ITEMS}
+
+
 def execute(choice):
     if choice == "2":
         snapshot = core.choose_snapshot()
         if snapshot is None:
             input("按回车返回。")
             return
-        action = "PDT: restore --- 恢复之前保存的相机设置快照"
+        item = FEATURE_BY_ID[choice]
+        action = f'{item["command"]} --- {item["description"]}'
         notice = f"写入完整快照：{snapshot}。执行前会保存当前状态。"
         if confirm_execution(action, notice):
-            core.run_tool("pdt_lossless_raw.py", ["restore", str(snapshot), "--yes"])
+            core.run_tool(item["script"], ["restore", str(snapshot), "--yes"])
             input("\n按回车返回。")
         return
 
-    if choice in ("17", "18", "19"):
+    if choice in ("19", "20", "21"):
         print("\n该功能未开放。")
         input("按回车返回。")
         return
 
-    actions = {
-        "1": (
-            "PDT: inspect-probe --- 查看相机 PDT 设置状态和已知功能开关",
-            "连接相机并读取 PDT。不写 PDT。",
-            lambda: core.run_tool("pdt_inspect.py", ["probe"]),
-        ),
-        "3": (
-            "BURST: probe --- 查看当前拍摄驱动模式",
-            "连接相机并读取当前状态。不写 PDT。",
-            lambda: core.run_tool("fx30_burst_write.py", ["probe"]),
-        ),
-        "4": (
-            "BURST: burst --dry-run --- 预览开启隐藏连拍",
-            "连接相机并计算差异。不写 PDT。",
-            lambda: core.run_tool("fx30_burst_write.py", ["burst", "--dry-run"]),
-        ),
-        "5": (
-            "BURST: burst --- 开启隐藏连拍",
-            "写入 PDT。执行前会自动保存完整快照。",
-            lambda: core.run_tool("fx30_burst_write.py", ["burst", "--yes"]),
-        ),
-        "6": (
-            "BURST: single --- 关闭隐藏连拍，恢复单张拍摄",
-            "写入 PDT 回滚值。执行前会自动保存完整快照。",
-            lambda: core.run_tool("fx30_burst_write.py", ["single", "--yes"]),
-        ),
-        "7": (
-            "BURST: speed-priority --dry-run --- 预览速度优先连拍",
-            "连接相机并计算差异。不写 PDT。该模式是未验证实验项。",
-            lambda: core.run_tool("fx30_burst_write.py", ["speed-priority", "--dry-run", "--experimental"]),
-        ),
-        "8": (
-            "BURST: speed-priority --- 开启速度优先连拍",
-            "写入 PDT。执行前会自动保存完整快照。该模式是未验证实验项。",
-            lambda: core.run_tool("fx30_burst_write.py", ["speed-priority", "--yes", "--experimental"]),
-        ),
-        "9": (
-            "BURST: raw-burst --dry-run --- 预览 RAW 连拍",
-            "连接相机并计算差异。不写 PDT。该模式是未验证实验项。",
-            lambda: core.run_tool("fx30_burst_write.py", ["raw-burst", "--dry-run", "--experimental"]),
-        ),
-        "10": (
-            "BURST: raw-burst --- 开启 RAW 连拍",
-            "写入 PDT。执行前会自动保存完整快照。该模式是未验证实验项。",
-            lambda: core.run_tool("fx30_burst_write.py", ["raw-burst", "--yes", "--experimental"]),
-        ),
-        "11": (
-            "BURST: burst-self2 --dry-run --- 预览 2 秒连续自拍",
-            "连接相机并计算差异。不写 PDT。该模式是未验证实验项。",
-            lambda: core.run_tool("fx30_burst_write.py", ["burst-self2", "--dry-run", "--experimental"]),
-        ),
-        "12": (
-            "BURST: burst-self2 --- 开启 2 秒连续自拍",
-            "写入 PDT。执行前会自动保存完整快照。该模式是未验证实验项。",
-            lambda: core.run_tool("fx30_burst_write.py", ["burst-self2", "--yes", "--experimental"]),
-        ),
-        "13": (
-            "RAW: probe --- 查看当前 RAW 文件类型状态",
-            "连接相机并读取当前状态。不写 PDT。",
-            lambda: core.run_tool("pdt_lossless_raw.py", ["probe"]),
-        ),
-        "14": (
-            "RAW: write-lossless --dry-run --- 预览开启无损压缩 RAW",
-            "连接相机并计算差异。不写 PDT。",
-            lambda: core.run_tool("pdt_lossless_raw.py", ["write-lossless", "--dry-run"]),
-        ),
-        "15": (
-            "RAW: write-lossless --- 开启无损压缩 RAW",
-            "写入 PDT。执行前会自动保存完整快照。",
-            lambda: core.run_tool("pdt_lossless_raw.py", ["write-lossless", "--yes"]),
-        ),
-        "16": (
-            "RAW: write-compressed --- 关闭无损压缩 RAW，恢复默认压缩 RAW",
-            "写入 PDT 回滚值。执行前会自动保存完整快照。",
-            lambda: core.run_tool("pdt_lossless_raw.py", ["write-compressed", "--yes"]),
-        ),
-    }
-
-    item = actions.get(choice)
+    item = FEATURE_BY_ID.get(choice)
     if item is None:
         print("无效选择。")
         input("按回车继续。")
         return
-    action, notice, run = item
-    if confirm_execution(action, notice):
-        run()
+    action = f'{item["command"]} --- {item["description"]}'
+    if confirm_execution(action, item["notice"]):
+        core.run_tool(item["script"], item["args"])
         input("\n按回车返回。")
 
 
@@ -177,32 +232,29 @@ def feature_menu():
         print("=" * 64)
         print("功能解锁")
         print("=" * 64)
-        print("PDT 注入")
-        print_feature_row(1, "PDT: inspect-probe", "查看相机 PDT 设置状态和已知功能开关。")
-        print_feature_row(2, "PDT: restore", "恢复之前保存的相机设置快照。")
-        print("-" * 64)
-        print("固件注入")
-        print("连拍菜单")
-        print_feature_row(3, "BURST: probe", "查看当前拍摄驱动模式。")
-        print_feature_row(4, "BURST: burst --dry-run", "预览开启隐藏连拍的结果，不会修改相机。")
-        print_feature_row(5, "BURST: burst", "开启隐藏连拍。")
-        print_feature_row(6, "BURST: single", "关闭隐藏连拍，恢复单张拍摄。")
-        print_feature_row(7, "BURST: speed-priority --dry-run", "预览速度优先连拍，不会修改相机。")
-        print_feature_row(8, "BURST: speed-priority", "开启速度优先连拍。")
-        print_feature_row(9, "BURST: raw-burst --dry-run", "预览 RAW 连拍，不会修改相机。")
-        print_feature_row(10, "BURST: raw-burst", "开启 RAW 连拍。")
-        print_feature_row(11, "BURST: burst-self2 --dry-run", "预览 2 秒连续自拍，不会修改相机。")
-        print_feature_row(12, "BURST: burst-self2", "开启 2 秒连续自拍。")
-        print("RAW 菜单")
-        print_feature_row(13, "RAW: probe", "查看当前 RAW 文件类型状态。")
-        print_feature_row(14, "RAW: write-lossless --dry-run", "预览开启无损压缩 RAW 的结果，不会修改相机。")
-        print_feature_row(15, "RAW: write-lossless", "开启无损压缩 RAW。")
-        print_feature_row(16, "RAW: write-compressed", "关闭无损压缩 RAW，恢复默认压缩 RAW。")
+
+        current_group = None
+        current_subgroup = None
+        for item in FEATURE_ITEMS:
+            if item["group"] != current_group:
+                if current_group is not None:
+                    print("-" * 64)
+                print(item["group"])
+                if item["group"] == "固件注入":
+                    print("提醒：谨慎使用。写入前会自动保存快照；实验模式每次只测一个。")
+                current_group = item["group"]
+                current_subgroup = None
+            if item["subgroup"] != current_subgroup:
+                if item["subgroup"] is not None:
+                    print(item["subgroup"])
+                current_subgroup = item["subgroup"]
+            print_feature_row(item["num"], item["command"], item["description"])
+
         print("-" * 64)
         print("固件解锁（未开放）")
-        print(" 17. Open gate")
-        print(" 18. Pixel shift")
-        print(" 19. XAVC HS 8K")
+        print(" 19. Open gate")
+        print(" 20. Pixel shift")
+        print(" 21. XAVC HS 8K")
         print("  0. 返回")
 
         choice = input("输入数字: ").strip()
