@@ -76,6 +76,19 @@ PRESETS = {
     "timer2": (0x08, 0x05, "2s self timer; observed pairing"),
     "timer5": (0x0C, 0x05, "5s self timer; inferred"),
     "timer10": (0x07, 0x05, "10s self timer; inferred"),
+    "speed-priority": (0x04, 0x03, "EXPERIMENTAL speed-priority burst; inferred pairing"),
+    "raw-burst": (0x05, 0x15, "EXPERIMENTAL RAW burst; inferred pairing"),
+    "burst-self10": (0x09, 0x07, "EXPERIMENTAL 10s continuous self timer; inferred pairing"),
+    "burst-self2": (0x0D, 0x07, "EXPERIMENTAL 2s continuous self timer; inferred pairing"),
+    "burst-self5": (0x0E, 0x07, "EXPERIMENTAL 5s continuous self timer; inferred pairing"),
+}
+
+EXPERIMENTAL_PRESETS = {
+    "speed-priority",
+    "raw-burst",
+    "burst-self10",
+    "burst-self2",
+    "burst-self5",
 }
 
 
@@ -163,6 +176,10 @@ def run_write(args, edits, label):
 
 
 def command_preset(args):
+    if args.command in EXPERIMENTAL_PRESETS and not args.experimental:
+        raise RuntimeError(
+            f"{args.command} 是未验证推测配对。确认风险后显式添加 --experimental。"
+        )
     ext, internal, description = PRESETS[args.command]
     step(f"Preset {args.command}: {description}")
     edits = [(EXT_OFFSET, ext), (INT_OFFSET, internal)]
@@ -193,6 +210,7 @@ def build_parser():
         p = sub.add_parser(name, help=f"write preset: {name}")
         p.add_argument("--dry-run", action="store_true", help="show changes without writing")
         p.add_argument("--yes", action="store_true", help="confirm PDT write")
+        p.add_argument("--experimental", action="store_true", help="allow inferred unverified pairings")
         p.set_defaults(func=command_preset)
 
     p = sub.add_parser("custom", help="write explicit byte edits")

@@ -191,6 +191,7 @@ def menu():
         print("  8. 连拍：写入隐藏 burst")
         print("  9. 连拍：回滚 single")
         print(" 10. 恢复完整 PDT 快照")
+        print(" 11. PDT：只读结构 / 功能属性检查")
         print("  0. 退出")
 
         choice = input("选择操作: ").strip()
@@ -222,6 +223,8 @@ def menu():
             snapshot = choose_snapshot()
             if snapshot is not None and confirm_write(f"恢复完整 PDT 快照 {snapshot}"):
                 run_tool("pdt_lossless_raw.py", ["restore", str(snapshot), "--yes"])
+        elif choice == "11":
+            run_tool("pdt_inspect.py", ["probe"])
         else:
             print("无效选择。")
 
@@ -234,11 +237,13 @@ def usage():
   python3 tools/fx30_tool.py --env        初始化后运行环境检测
   python3 tools/fx30_tool.py raw ...      转发到 pdt_lossless_raw.py
   python3 tools/fx30_tool.py burst ...    转发到 fx30_burst_write.py
+  python3 tools/fx30_tool.py inspect ...  转发到 pdt_inspect.py
 
 示例：
   python3 tools/fx30_tool.py raw probe
   python3 tools/fx30_tool.py raw write-lossless --dry-run
   python3 tools/fx30_tool.py burst burst --dry-run
+  python3 tools/fx30_tool.py inspect probe
 """.strip()
     )
 
@@ -269,6 +274,11 @@ def main():
                 print_fail("burst 后面需要子命令。")
                 return 2
             return run_tool("fx30_burst_write.py", args[1:])
+        if args[0] == "inspect":
+            if len(args) == 1:
+                print_fail("inspect 后面需要子命令。")
+                return 2
+            return run_tool("pdt_inspect.py", args[1:])
 
         print_fail(f"未知参数: {args[0]}")
         usage()

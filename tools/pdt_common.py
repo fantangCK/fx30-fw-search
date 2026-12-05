@@ -10,6 +10,7 @@ pmca.commands.usb, because that module pulls unrelated app-store dependencies.
 import hashlib
 import importlib
 import os
+import struct
 import sys
 import time
 from pathlib import Path
@@ -21,6 +22,7 @@ SONY_ID_VENDOR = 0x054C
 SONY_ID_PRODUCT_SENSER = (0x02A9, 0x0336)
 CATEGORY_JIRITSU = 0x1001
 COMMAND_GET_VERSION = 0x400D
+BK4_MAGIC = b"BK4\0"
 
 
 def log(level, message):
@@ -105,6 +107,90 @@ def load_pmca():
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def bank_checksum(bank):
+    return (sum(bank[:0x20]) + sum(bank[0x24:])) & 0xFFFFFFFF
+
+
+def parse_banks(data):
+    banks = []
+    pos = 0
+    while True:
+        magic_at = data.find(BK4_MAGIC, pos)
+        if magic_at < 0:
+            break
+        off = magic_at - 0x0C
+        if off < 0:
+            break
+        ns, prop_count, start, size = struct.unpack_from("<4I", data, off + 0x10)
+        end = off + start + size
+        if end > len(data):
+            break
+        stored = struct.unpack_from("<I", data, off + 0x20)[0]
+        calc = bank_checksum(data[off:end])
+        banks.append({
+            "off": off,
+            "end": end,
+            "ns": ns,
+            "prop_count": prop_count,
+            "stored_checksum": stored,
+            "calculated_checksum": calc,
+        })
+        pos = end
+    if not banks:
+        raise RuntimeError("输入不是可识别的 BK4 容器。")
+    return banks
+
+
+def checksum_offsets(data):
+    offsets = set()
+    for bank in parse_banks(data):
+        offsets.update(range(bank["off"] + 0x20, bank["off"] + 0x24))
+    return offsets
+
+
+def bank_report(data):
+    parts = []
+    for index, bank in enumerate(parse_banks(data)):
+        state = "OK" if bank["stored_checksum"] == bank["calculated_checksum"] else "MISMATCH"
+        parts.append(
+            f"bank{index} off=0x{bank['off']:X} end=0x{bank['end']:X} "
+            f"ck=0x{bank['stored_checksum']:08X} calc=0x{bank['calculated_checksum']:08X} {state}"
+        )
+    return parts
+
+
+def parse_props(blob):
+    """Parse BK4 property tables as property-id -> (attr, capacity, absolute offset)."""
+    data = bytes(blob)
+    props = {}
+    for bank in parse_banks(data):
+        base = bank["off"]
+        bank_data = data[base:bank["end"]]
+        ns = bank["ns"]
+        table = 0x100 + ns * 6
+        for subsystem in range(ns):
+            count, first = struct.unpack_from("<HI", bank_data, 0x100 + subsystem * 6)
+            for item in range(count):
+                pos = table + (first + item) * 6
+                if pos + 6 > len(bank_data):
+                    continue
+                attr, packed = struct.unpack_from("<HI", bank_data, pos)
+                if packed == 0xFFFFFFFF:
+                    continue
+                size, off = packed >> 24, packed & 0xFFFFFF
+                cap = size
+                if size == 0xFF:
+                    size = cap = struct.unpack_from("<H", bank_data, off)[0]
+                    off += 2
+                elif size == 0:
+                    size, cap = struct.unpack_from("<HH", bank_data, off)
+                    off += 4
+                if off + cap > len(bank_data):
+                    continue
+                props[(subsystem << 16) | item] = (attr, cap, base + off)
+    return props
 
 
 def check_environment(verbose=True):
@@ -300,6 +386,16 @@ def validate_blob(blob):
         raise RuntimeError(
             f"PDT length is {len(blob)}, expected {EXPECTED_PDT_LEN}. Offset assumptions are unsafe."
         )
+    bad = []
+    for index, bank in enumerate(parse_banks(blob)):
+        if bank["stored_checksum"] != bank["calculated_checksum"]:
+            bad.append(index)
+    if bad:
+        raise RuntimeError(
+            "BK4 checksum mismatch in bank(s) "
+            + ", ".join(str(x) for x in bad)
+            + "。先停止写入，保留快照检查。"
+        )
 
 
 def write_pdt(pmca, dev, blob):
@@ -351,6 +447,8 @@ def patch_offsets(blob, edits):
     validate_blob(blob)
     patched = bytearray(blob)
     changes = []
+    touched_banks = set()
+    banks = parse_banks(blob)
     for off, value in edits:
         if not 0 <= off < len(patched):
             raise RuntimeError(f"offset out of range: 0x{off:X}")
@@ -359,6 +457,18 @@ def patch_offsets(blob, edits):
         if old != value:
             changes.append((off, old, value))
             patched[off] = value
+            for index, bank in enumerate(banks):
+                if bank["off"] <= off < bank["end"]:
+                    touched_banks.add(index)
+                    break
+
+    for index in sorted(touched_banks):
+        bank = parse_banks(bytes(patched))[index]
+        checksum = bank_checksum(bytes(patched[bank["off"]:bank["end"]]))
+        struct.pack_into("<I", patched, bank["off"] + 0x20, checksum)
+        ok(f"bank{index} checksum updated: 0x{checksum:08X}")
+
+    validate_blob(bytes(patched))
     return bytes(patched), changes
 
 
@@ -370,15 +480,15 @@ def write_and_verify(pmca, dev, before, patched, changed, verify_offsets):
 
     step("Reading back mem1 PDT.")
     after = read_pdt(pmca, dev, from_memory=True)
-    validate_blob(after)
     save_snapshot(after, "after")
+    validate_blob(after)
 
     mismatches = [off for off, _old, value in changed if after[off] != value]
     if mismatches:
         fail("Read-back mismatch at " + ", ".join(f"0x{x:X}" for x in mismatches))
         return after, False
 
-    expected = set(verify_offsets)
+    expected = set(verify_offsets) | checksum_offsets(before)
     unexpected = []
     common = min(len(before), len(after))
     diffs = [i for i in range(common) if before[i] != after[i]]
