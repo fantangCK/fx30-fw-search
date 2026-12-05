@@ -209,22 +209,22 @@ def menu():
         print("=" * 64)
         print("FX30")
         print("=" * 64)
-        print("  1. 检查环境")
-        print("  2. 功能解锁")
-        print("  3. 下载 Zadig")
+        print("  1. 下载 Zadig")
+        print("  2. 检查环境")
+        print("  3. 功能解锁")
         print("  4. 卸载 libusbK")
         print("  0. 关闭")
 
         choice = input("输入数字: ").strip()
         if choice == "1":
+            if confirm_execution("下载 Zadig", "从官方发布页下载 zadig-2.9.exe 到 tools 目录。"):
+                download_zadig()
+        elif choice == "2":
             if confirm_execution("检查环境", "检查本机 Python、PMCA、USB 环境和相机连接状态。"):
                 core.run_env_check()
                 input("\n按回车返回。")
-        elif choice == "2":
-            feature_menu()
         elif choice == "3":
-            if confirm_execution("下载 Zadig", "从官方发布页下载 zadig-2.9.exe 到 tools 目录。"):
-                download_zadig()
+            feature_menu()
         elif choice == "4":
             if confirm_execution("卸载 libusbK", "需要管理员 PowerShell。脚本会删除检测到的 libusbK 驱动包。"):
                 uninstall_libusbk()
