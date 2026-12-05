@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """FX30 Python interactive entry."""
 
+import hashlib
 import os
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -30,6 +32,50 @@ def confirm_execution(action, notice):
         input("按回车返回。")
         return False
     return True
+
+ZADIG_URL = "https://github.com/pbatard/libwdi/releases/download/v1.5.1/zadig-2.9.exe"
+ZADIG_SHA256 = "4ecaa95df3da3621486a043aef8b3050b8bafe7c901402871e816229ef82039b"
+ZADIG_FILE = ROOT / "tools" / "zadig-2.9.exe"
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def download_zadig():
+    if ZADIG_FILE.is_file() and sha256_file(ZADIG_FILE) == ZADIG_SHA256:
+        print(f"Zadig 已存在: {ZADIG_FILE}")
+        input("\n按回车返回。")
+        return
+
+    print(f"下载: {ZADIG_URL}")
+    print(f"保存: {ZADIG_FILE}")
+    try:
+        with urllib.request.urlopen(ZADIG_URL, timeout=60) as response, open(ZADIG_FILE, "wb") as handle:
+            while True:
+                chunk = response.read(1024 * 256)
+                if not chunk:
+                    break
+                handle.write(chunk)
+    except Exception as exc:
+        print(f"下载失败: {exc}")
+        input("\n按回车返回。")
+        return
+
+    digest = sha256_file(ZADIG_FILE)
+    if digest != ZADIG_SHA256:
+        try:
+            ZADIG_FILE.unlink()
+        except OSError:
+            pass
+        print("下载文件校验失败，已删除。")
+    else:
+        print(f"下载完成: {ZADIG_FILE}")
+    input("\n按回车返回。")
 
 
 def uninstall_libusbk():
@@ -165,7 +211,8 @@ def menu():
         print("=" * 64)
         print("  1. 检查环境")
         print("  2. 功能解锁")
-        print("  3. 卸载 libusbK")
+        print("  3. 下载 Zadig")
+        print("  4. 卸载 libusbK")
         print("  0. 关闭")
 
         choice = input("输入数字: ").strip()
@@ -176,6 +223,9 @@ def menu():
         elif choice == "2":
             feature_menu()
         elif choice == "3":
+            if confirm_execution("下载 Zadig", "从官方发布页下载 zadig-2.9.exe 到 tools 目录。"):
+                download_zadig()
+        elif choice == "4":
             if confirm_execution("卸载 libusbK", "需要管理员 PowerShell。脚本会删除检测到的 libusbK 驱动包。"):
                 uninstall_libusbk()
         elif choice == "0":

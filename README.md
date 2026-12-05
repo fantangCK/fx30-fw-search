@@ -40,7 +40,8 @@ python3 fx30.py
 2. 功能解锁
    ├─ PDT 注入
    └─ 固件解锁
-3. 卸载 libusbK
+3. 下载 Zadig
+4. 卸载 libusbK
 0. 关闭
 ```
 
