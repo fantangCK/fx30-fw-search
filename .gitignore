@@ -2,4 +2,3 @@ __pycache__/
 *.py[cod]
 dumps/
 .venv/
-tools/zadig*.exe

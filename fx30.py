@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """FX30 Python interactive entry."""
 
-import hashlib
 import os
 import sys
-import urllib.request
+import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -33,48 +32,12 @@ def confirm_execution(action, notice):
         return False
     return True
 
-ZADIG_URL = "https://github.com/pbatard/libwdi/releases/download/v1.5.1/zadig-2.9.exe"
-ZADIG_SHA256 = "4ecaa95df3da3621486a043aef8b3050b8bafe7c901402871e816229ef82039b"
-ZADIG_FILE = ROOT / "tools" / "zadig-2.9.exe"
-
-
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+ZADIG_PAGE = "https://zadig.akeo.ie/"
 
 
 def download_zadig():
-    if ZADIG_FILE.is_file() and sha256_file(ZADIG_FILE) == ZADIG_SHA256:
-        print(f"Zadig 已存在: {ZADIG_FILE}")
-        input("\n按回车返回。")
-        return
-
-    print(f"下载: {ZADIG_URL}")
-    print(f"保存: {ZADIG_FILE}")
-    try:
-        with urllib.request.urlopen(ZADIG_URL, timeout=60) as response, open(ZADIG_FILE, "wb") as handle:
-            while True:
-                chunk = response.read(1024 * 256)
-                if not chunk:
-                    break
-                handle.write(chunk)
-    except Exception as exc:
-        print(f"下载失败: {exc}")
-        input("\n按回车返回。")
-        return
-
-    digest = sha256_file(ZADIG_FILE)
-    if digest != ZADIG_SHA256:
-        try:
-            ZADIG_FILE.unlink()
-        except OSError:
-            pass
-        print("下载文件校验失败，已删除。")
-    else:
-        print(f"下载完成: {ZADIG_FILE}")
+    webbrowser.open(ZADIG_PAGE)
+    print("已打开 Zadig 官方下载页。")
     input("\n按回车返回。")
 
 
@@ -100,47 +63,47 @@ def uninstall_libusbk():
 def execute(choice):
     actions = {
         "1": (
-            "RAW：只读检查 / 保存 mem1 快照",
+            "RAW: probe --- 只读检查 / 保存 mem1 快照",
             "连接相机并读取当前状态。不写 PDT。",
             lambda: core.run_tool("pdt_lossless_raw.py", ["probe"]),
         ),
         "2": (
-            "RAW：lossless dry-run",
+            "RAW: write-lossless --dry-run --- 只计算差异，不写相机",
             "连接相机并计算差异。不写 PDT。",
             lambda: core.run_tool("pdt_lossless_raw.py", ["write-lossless", "--dry-run"]),
         ),
         "3": (
-            "RAW：写入 lossless",
+            "RAW: write-lossless --- 写入 lossless",
             "写入 PDT。执行前会自动保存完整快照。",
             lambda: core.run_tool("pdt_lossless_raw.py", ["write-lossless", "--yes"]),
         ),
         "4": (
-            "RAW：回滚 compressed",
+            "RAW: write-compressed --- 回滚 compressed",
             "写入 PDT 回滚值。执行前会自动保存完整快照。",
             lambda: core.run_tool("pdt_lossless_raw.py", ["write-compressed", "--yes"]),
         ),
         "5": (
-            "连拍：只读检查",
+            "BURST: probe --- 只读检查",
             "连接相机并读取当前状态。不写 PDT。",
             lambda: core.run_tool("fx30_burst_write.py", ["probe"]),
         ),
         "6": (
-            "连拍：burst dry-run",
+            "BURST: burst --dry-run --- 只计算差异，不写相机",
             "连接相机并计算差异。不写 PDT。",
             lambda: core.run_tool("fx30_burst_write.py", ["burst", "--dry-run"]),
         ),
         "7": (
-            "连拍：写入隐藏 burst",
+            "BURST: burst --- 写入隐藏 burst",
             "写入 PDT。执行前会自动保存完整快照。",
             lambda: core.run_tool("fx30_burst_write.py", ["burst", "--yes"]),
         ),
         "8": (
-            "连拍：回滚 single",
+            "BURST: single --- 回滚 single",
             "写入 PDT 回滚值。执行前会自动保存完整快照。",
             lambda: core.run_tool("fx30_burst_write.py", ["single", "--yes"]),
         ),
         "9": (
-            "PDT：结构 / 功能属性检查",
+            "PDT: inspect-probe --- 结构 / 功能属性检查",
             "连接相机并读取 PDT。不写 PDT。",
             lambda: core.run_tool("pdt_inspect.py", ["probe"]),
         ),
@@ -150,7 +113,7 @@ def execute(choice):
         snapshot = core.choose_snapshot()
         if snapshot is None:
             return
-        action = "恢复完整 PDT 快照"
+        action = "PDT: restore --- 恢复完整 PDT 快照"
         notice = f"写入完整快照：{snapshot}。执行前会保存当前状态。"
         if confirm_execution(action, notice):
             core.run_tool("pdt_lossless_raw.py", ["restore", str(snapshot), "--yes"])
@@ -180,16 +143,16 @@ def feature_menu():
         print("功能解锁")
         print("=" * 64)
         print("PDT 注入")
-        print("  1. RAW：只读检查 / 保存 mem1 快照")
-        print("  2. RAW：lossless dry-run")
-        print("  3. RAW：写入 lossless")
-        print("  4. RAW：回滚 compressed")
-        print("  5. 连拍：只读检查")
-        print("  6. 连拍：burst dry-run")
-        print("  7. 连拍：写入隐藏 burst")
-        print("  8. 连拍：回滚 single")
-        print("  9. PDT：结构 / 功能属性检查")
-        print(" 10. 恢复完整 PDT 快照")
+        print("  1. RAW: probe --- 只读检查 / 保存 mem1 快照")
+        print("  2. RAW: write-lossless --dry-run --- 只计算差异，不写相机")
+        print("  3. RAW: write-lossless --- 写入 lossless")
+        print("  4. RAW: write-compressed --- 回滚 compressed")
+        print("  5. BURST: probe --- 只读检查")
+        print("  6. BURST: burst --dry-run --- 只计算差异，不写相机")
+        print("  7. BURST: burst --- 写入隐藏 burst")
+        print("  8. BURST: single --- 回滚 single")
+        print("  9. PDT: inspect-probe --- 结构 / 功能属性检查")
+        print(" 10. PDT: restore --- 恢复完整 PDT 快照")
         print("-" * 64)
         print("固件解锁")
         print(" 11. Open gate")
@@ -217,7 +180,7 @@ def menu():
 
         choice = input("输入数字: ").strip()
         if choice == "1":
-            if confirm_execution("下载 Zadig", "从官方发布页下载 zadig-2.9.exe 到 tools 目录。"):
+            if confirm_execution("下载 Zadig", "打开 Zadig 官方下载页。请在浏览器里自行下载。"):
                 download_zadig()
         elif choice == "2":
             if confirm_execution("检查环境", "检查本机 Python、PMCA、USB 环境和相机连接状态。"):
