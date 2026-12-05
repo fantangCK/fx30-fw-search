@@ -1,12 +1,18 @@
 # fx30-fw-search
 
-这是 FX30 固件研究工程。我用 FX30 6.00/6.01 做对象，持续拆服务通道、PDT/BK4 持久化设置、RAW type、驱动模式和菜单显隐这些机制；lossless compressed RAW 是当前最重要的一条验证线，不是这个仓库的唯一目的。仓库里只放文档、实验脚本和参考资料索引；我不把固件二进制、PDT/BK4 备份、机身唯一信息或解密后的完整分区放进来。
+FX30 固件研究工程。工程围绕 FX30 6.00/6.01 的固件结构、服务通道、PDT/BK4 持久化设置、RAW type、驱动模式和菜单显隐做持续验证；当前实验主线覆盖 lossless compressed RAW、隐藏连拍和菜单显隐。
 
-## 当前结论
+仓库保存范围限定为文档、实验脚本和参考资料索引。固件二进制、PDT/BK4 备份、机身唯一信息和解密后的完整分区留在本地实验环境。
 
-无损压缩 RAW 值得继续做实验，但真机验证还没完成。现有依据基本指向同一件事：FX30 6.01 的应用层已经包含完整 RAW type 模型，`LOSSLESS`、`LOSSLESS_L/M/S`、`STILL_RAW_FORMAT_LLC` 都存在；PDT/BK4 里已经存在持久化 RAW type 属性，出厂值是 compressed；FX30 CP 固件也包含 LLC 控制代码，关键区域与 A6700 高度一致。
+## 当前状态
 
-我先改一个 PDT 字段，再拍一张 RAW，最后检查 ARW 元数据。只有 ARW 元数据和文件行为对上，才能说明这条链路真的走到了 lossless。
+无损压缩 RAW 具备继续验证价值。FX30 6.01 的应用层已经包含完整 RAW type 模型，`LOSSLESS`、`LOSSLESS_L/M/S`、`STILL_RAW_FORMAT_LLC` 都存在；PDT/BK4 里已经存在持久化 RAW type 属性，出厂值是 compressed；FX30 CP 固件也包含 LLC 控制代码，关键区域与 A6700 高度一致。
+
+FX30 6.00 的 PDT 写入链路已经跑通。实机日志显示 `0x913A4` 可从 `05` 写入 `01`，读回结果为 `index0=01`、`array=01050505`；写入、保存和 `StopSenser` 都返回成功。冷启动后的 ARW 元数据验证还没完成，所以 lossless 编码路径仍按待验证处理。
+
+隐藏连拍使用 PDT 双字段 `0x8EF80` 和 `0x91690`。`burst` 的 `01/01` 组合和 `single` 的 `00/00` 回滚组合有上游实测记录；`timer2` 有上游观察记录；`speed-priority`、`raw-burst`、`burst-self2` 属于本仓库暴露的未验证实验项。
+
+菜单显隐属于高风险固件注入研究。上游资料给出了连拍菜单相关的 7 字节 appFw 补丁证据，本仓库当前只提供离线检查和补丁构建；相机端部署、WBI 清理、原文件备份和回滚链路还没有开放。RAW 设置菜单显隐目前没有已验证补丁。
 
 ## 脚本
 
@@ -20,6 +26,8 @@
 - [`tools/uninstall-libusbk.ps1`](tools/uninstall-libusbk.ps1) 在 Windows 上卸载 libusbK 驱动包。
 - [`tools/firmware_menu_patch.py`](tools/firmware_menu_patch.py) 做高风险固件注入研究的离线 appFw 检查和补丁构建；它现在不写相机。
 
+## 使用
+
 推荐入口：
 
 ```bash
@@ -29,14 +37,29 @@ python3 fx30.py
 交互菜单是两级数字输入，页面会清屏刷新：
 
 ```text
-1. 下载 Zadig（打开官网）
+1. 下载 Zadig
 2. 检查环境
 3. 功能解锁
    ├─ PDT 注入
+   │  ├─ PDT 检查和快照恢复
+   │  ├─ 连拍菜单
+   │  └─ RAW 菜单
    └─ 固件注入
+      └─ 高风险实验
 4. 卸载 libusbK
 0. 关闭
 ```
+
+### Windows USB 驱动准备
+
+Windows 侧用 Zadig 把相机两个 USB 设备绑定到 libusbK：
+
+1. 运行 `python fx30.py`，选择 `1. 下载 Zadig`，在浏览器打开的官方页面下载 Zadig。
+2. 连接相机，把相机 USB 模式设为海量存储器。
+3. 打开 Zadig，在 `Options` 里启用 `List All Devices`。
+4. 在设备列表选择 `054C:0E0E`，目标驱动选择 `libusbK`，点击 `Install Driver` 或 `Replace Driver`。
+5. 在设备列表选择 `054C:0336`，同样安装 `libusbK`。
+6. 安装完成后运行 `python fx30.py`，选择 `2. 检查环境`。
 
 只做环境初始化：
 
@@ -52,9 +75,10 @@ python3 tools/fx30_tool.py raw probe
 python3 tools/fx30_tool.py raw write-lossless --dry-run
 python3 tools/fx30_tool.py burst probe
 python3 tools/fx30_tool.py burst burst --dry-run
+python3 tools/fx30_tool.py inspect probe
 ```
 
-写入命令仍需显式确认。交互菜单会要求输入 `YES`，同时兼容 `Yes`、`yes`、`Y`、`y`；直接调用底层脚本时需要 `--yes`。执行完成或异常退出时，底层脚本会自动发送 `StopSenser` 退出服务模式。
+写入命令需要显式确认。交互菜单会要求输入 `YES`，同时兼容 `Yes`、`yes`、`Y`、`y`；直接调用底层脚本时需要 `--yes`。执行完成或异常退出时，底层脚本会自动发送 `StopSenser` 退出服务模式。
 
 完整流程见 [01 · 实验准备](docs/01-实验准备.md) 和 [02 · 具体实验步骤](docs/02-具体实验步骤.md)。
 
@@ -91,12 +115,12 @@ git submodule update --init --recursive
 
 PDT 直写实验按 **FX30 Ver.6.00** 设计。6.01 已对 PDT 直写做内容校验，修改后的写入会返回 `129`，所以本仓库的 PDT 直写方案不适用于 6.01。
 
-PDT 主线仍然先验证清楚；菜单显隐已经单独列入高风险固件注入研究，但相机端部署还没开放。当前脚本只做离线 `appFw.so` 检查和补丁构建，不重打包固件。
+菜单显隐研究和 PDT 直写分开处理。当前相机端固件注入链路尚未开放，脚本只做离线 `appFw.so` 检查和补丁构建，不重打包固件。
 
 ## 安全约束
 
-- 我只在自有设备上操作。
-- 写入前必须保留完整 BK4/PDT 快照。
-- 我一次只改一个变量。
-- 出现异常后先恢复，不连续试错。
-- 脚本不执行 `0x4003` FORMAT、`0x4006` FIRMUP。
+- 操作对象限定为自有设备。
+- 写入前保留完整 BK4/PDT 快照。
+- 一次只改一个变量。
+- 出现异常后先恢复，避免连续试错。
+- 脚本禁止执行 `0x4003` FORMAT、`0x4006` FIRMUP。
