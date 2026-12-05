@@ -84,7 +84,7 @@ python tools/pdt_lossless_raw.py probe
 4. 读取固件版本。
 5. 读取 live PDT。
 6. 保存快照到 `dumps/`。
-7. 打印 `0x913A4..0x913A7` 当前值。
+7. 打印 `0x913A4` 的活动值和 `0x913A4..0x913A7` 数组。
 
 预期当前值：
 
@@ -100,13 +100,16 @@ python tools/pdt_lossless_raw.py probe
 python tools/pdt_lossless_raw.py write-lossless --dry-run
 ```
 
-预期只出现四处变化：
+预期只出现一处变化：
 
 ```text
 0x913A4: 0x05 -> 0x01
-0x913A5: 0x05 -> 0x01
-0x913A6: 0x05 -> 0x01
-0x913A7: 0x05 -> 0x01
+```
+
+`0x913A4..0x913A7` 是 setting-array，不是重复副本。默认只写 index0。需要覆盖全部槽位时才加：
+
+```bash
+python tools/pdt_lossless_raw.py write-lossless --dry-run --all-slots
 ```
 
 dry-run 不写相机。
@@ -125,7 +128,7 @@ python tools/pdt_lossless_raw.py write-lossless --yes
 2. 检查 6.00 版本。
 3. 读取完整 PDT。
 4. 保存写前快照。
-5. 修改四个目标字节。
+5. 修改 index0 目标字节。
 6. 写回 PDT。
 7. 执行 save。
 8. 再读回验证。
@@ -153,7 +156,7 @@ exiftool -RAWFileType -FileFormat -BitsPerSample -Compression image.ARW
 python tools/pdt_lossless_raw.py write-compressed --yes
 ```
 
-该命令把四个目标字节恢复为 `05`。
+该命令把 index0 目标字节恢复为 `05`。
 
 ## 9. 回滚完整快照
 

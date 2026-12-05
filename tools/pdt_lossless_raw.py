@@ -15,7 +15,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DUMP_DIR = REPO_ROOT / "dumps"
-TARGET_OFFSETS = range(0x913A4, 0x913A8)
+TARGET_ARRAY_OFFSETS = range(0x913A4, 0x913A8)
+ACTIVE_TARGET_OFFSET = 0x913A4
 EXPECTED_PDT_LEN = 2_253_564
 SONY_ID_VENDOR = 0x054C
 SONY_ID_SENSER = 0x0336
@@ -102,7 +103,7 @@ def sha256(data):
 
 
 def target_bytes(blob):
-    return bytes(blob[o] for o in TARGET_OFFSETS)
+    return bytes(blob[o] for o in TARGET_ARRAY_OFFSETS)
 
 
 def decode_raw_type(value):
@@ -119,9 +120,7 @@ def decode_raw_type(value):
 
 def print_target_state(blob, label):
     raw = target_bytes(blob)
-    ok(f"{label}: 0x913A4..0x913A7 = {raw.hex()} ({decode_raw_type(raw[0])})")
-    if raw != raw[:1] * len(raw):
-        warn("四个字节不一致。状态可能已经被其他实验修改。")
+    ok(f"{label}: index0={raw[0]:02x} ({decode_raw_type(raw[0])}) array={raw.hex()}")
 
 
 def check_environment(verbose=True):
@@ -367,16 +366,17 @@ def command_probe(_args):
     return 0
 
 
-def patch_value(blob, value):
+def patch_value(blob, value, all_slots=False):
     validate_blob(blob)
     patched = bytearray(blob)
     changes = []
-    for off in TARGET_OFFSETS:
+    offsets = list(TARGET_ARRAY_OFFSETS) if all_slots else [ACTIVE_TARGET_OFFSET]
+    for off in offsets:
         old = patched[off]
         if old != value:
             changes.append((off, old, value))
             patched[off] = value
-    return bytes(patched), changes
+    return bytes(patched), changes, offsets
 
 
 def command_write(args, value):
@@ -387,7 +387,7 @@ def command_write(args, value):
     save_snapshot(before, "before")
     print_target_state(before, "before")
 
-    patched, changes = patch_value(before, value)
+    patched, changes, offsets = patch_value(before, value, all_slots=args.all_slots)
     if not changes:
         ok(f"Target already is {value:02x}. No write needed.")
         return 0
@@ -414,7 +414,7 @@ def command_write(args, value):
     save_snapshot(after, "after")
     print_target_state(after, "after")
 
-    mismatches = [off for off in TARGET_OFFSETS if after[off] != value]
+    mismatches = [off for off in offsets if after[off] != value]
     if mismatches:
         fail("Read-back mismatch at " + ", ".join(f"0x{x:X}" for x in mismatches))
         return 2
@@ -490,6 +490,11 @@ def build_parser():
         p = sub.add_parser(name, help=help_text)
         p.add_argument("--dry-run", action="store_true", help="show changes without writing")
         p.add_argument("--yes", action="store_true", help="confirm PDT write")
+        p.add_argument(
+            "--all-slots",
+            action="store_true",
+            help="write all four setting-array slots instead of index0 only",
+        )
         p.set_defaults(func=lambda args, value=value: command_write(args, value))
 
     p = sub.add_parser("restore", help="restore a full PDT snapshot")
