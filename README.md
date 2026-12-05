@@ -25,6 +25,7 @@ FX30 固件调查笔记。当前主线：**不修改固件，只修改 PDT，验
 - [`tools/pdt_common.py`](tools/pdt_common.py)：共享的 Senser 认证、HASP、版本闸门、BK4 校验和、PDT 读写和读回验证
 - [`tools/pdt_inspect.py`](tools/pdt_inspect.py)：只读 BK4 结构检查、功能属性查看、快照差分
 - [`tools/check_env.py`](tools/check_env.py)：一键环境检测
+- [`tools/uninstall-libusbk.ps1`](tools/uninstall-libusbk.ps1)：Windows 卸载 libusbK 驱动包
 
 推荐入口：
 
