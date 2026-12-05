@@ -18,49 +18,35 @@ FX30 固件调查笔记。当前主线：**不修改固件，只修改 PDT，验
 
 ## 脚本
 
+- [`tools/fx30_tool.py`](tools/fx30_tool.py)：综合入口。自动创建 `.venv`、安装依赖、初始化 PMCA，并提供交互菜单
 - [`tools/pdt_lossless_raw.py`](tools/pdt_lossless_raw.py)：lossless RAW 的 PDT 最小实验
 - [`tools/fx30_burst_write.py`](tools/fx30_burst_write.py)：隐藏连拍的双字段 PDT 实验
 - [`tools/pdt_common.py`](tools/pdt_common.py)：共享的 Senser 认证、HASP、版本闸门、PDT 读写和读回验证
 - [`tools/check_env.py`](tools/check_env.py)：一键环境检测
 
-先安装依赖：
+推荐入口：
 
 ```bash
-python -m pip install -r requirements.txt
+python3 tools/fx30_tool.py
 ```
 
-再检测环境：
+只做环境初始化：
 
 ```bash
-python tools/check_env.py
+python3 tools/fx30_tool.py --setup-only
 ```
 
-再做只读检查：
+非交互执行示例：
 
 ```bash
-python tools/pdt_lossless_raw.py probe
+python3 tools/fx30_tool.py --env
+python3 tools/fx30_tool.py raw probe
+python3 tools/fx30_tool.py raw write-lossless --dry-run
+python3 tools/fx30_tool.py burst probe
+python3 tools/fx30_tool.py burst burst --dry-run
 ```
 
-然后 dry-run：
-
-```bash
-python tools/pdt_lossless_raw.py write-lossless --dry-run
-```
-
-确认无误后才写入：
-
-```bash
-python tools/pdt_lossless_raw.py write-lossless --yes
-```
-
-连拍实验使用独立入口：
-
-```bash
-python tools/fx30_burst_write.py probe
-python tools/fx30_burst_write.py burst --dry-run
-python tools/fx30_burst_write.py burst --yes
-python tools/fx30_burst_write.py single --yes
-```
+写入命令仍需显式确认。交互菜单会要求输入 `YES`；直接调用底层脚本时需要 `--yes`。
 
 完整流程见 [01 · 实验准备](docs/01-实验准备.md) 和 [02 · 具体实验步骤](docs/02-具体实验步骤.md)。
 
