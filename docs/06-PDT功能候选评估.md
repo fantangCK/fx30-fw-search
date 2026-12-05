@@ -93,6 +93,8 @@ python3 tools/fx30_tool.py burst burst-self5 --dry-run --experimental
 | `burst-self2` | `0x0D` | `0x07` | 2 秒连续自拍 |
 | `burst-self5` | `0x0E` | `0x07` | 5 秒连续自拍 |
 
+交互菜单的“固件注入解锁”区已加入 `speed-priority`、`raw-burst`、`burst-self2`。这些项目仍是未验证实验项。
+
 这些不是默认菜单项。每次只测一个。失败后先回滚 single。
 
 ## C 级：不要做写入入口
