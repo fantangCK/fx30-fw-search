@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FX30 6.00 hidden burst-mode PDT experiment tool.
+"""FX30 hidden burst-mode PDT experiment tool.
 
 This is a cleaned rewrite of the fx30-senser-map drive-mode writer. It keeps
 its key rule: 0x8EF80 and 0x91690 are paired enum indexes and must be written
@@ -195,7 +195,7 @@ def command_custom(args):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="FX30 6.00 hidden burst-mode PDT writer. Firmware is not modified."
+        description="FX30 hidden burst-mode PDT writer. Firmware is not modified."
     )
     parser.add_argument("--pmca", help="path to Sony-PMCA-RE source tree")
     sub = parser.add_subparsers(dest="command", required=True)

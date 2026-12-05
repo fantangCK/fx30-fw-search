@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FX30 6.00 PDT lossless RAW experiment tool.
+"""FX30 PDT lossless RAW experiment tool.
 
 Writes the BK4/PDT settings container only. It does not modify firmware
 partitions and does not use FORMAT or FIRMUP commands.
@@ -139,7 +139,7 @@ def command_restore(args):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="FX30 6.00 PDT lossless RAW experiment. Firmware is not modified."
+        description="FX30 PDT lossless RAW experiment. Firmware is not modified."
     )
     parser.add_argument("--pmca", help="path to Sony-PMCA-RE source tree")
     sub = parser.add_subparsers(dest="command", required=True)

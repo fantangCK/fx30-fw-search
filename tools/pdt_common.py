@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared FX30 6.00 PDT helpers.
+"""Shared FX30 PDT helpers.
 
 The command layer follows the validated fx30-senser-map workflow:
 service authentication, HASP check, mem1 PDT read, full PDT write, save,
@@ -369,10 +369,21 @@ def read_fw_version(pmca, dev):
     return data
 
 
-def require_fx30_600(version):
-    if version is None or len(version) < 2 or not (version[0] == 0x06 and version[1] == 0x00):
-        raise RuntimeError("固件版本不是 6.00。写入已中止。")
-    ok("Firmware gate passed: Ver.6.00")
+def log_firmware_gate(version, write_mode=False):
+    if version is not None and len(version) >= 2:
+        major, minor = version[0], version[1]
+        if major == 0x06 and minor == 0x00:
+            ok("Firmware: Ver.6.00")
+            return
+        if major == 0x06 and minor == 0x01:
+            if write_mode:
+                warn("检测到 Ver.6.01。PDT 注入允许继续；如果写入后无效果，属于正常现象。")
+            else:
+                ok("Firmware: Ver.6.01")
+            return
+        warn(f"Firmware version is not 6.00/6.01: {major}.{minor:02d}")
+        return
+    warn("Firmware version could not be identified. PDT injection is allowed to continue.")
 
 
 def read_pdt(pmca, dev, from_memory=True):
@@ -447,13 +458,7 @@ def open_checked_session(write_mode=False):
     if not read_hasp(pmca, dev):
         raise RuntimeError("HASP check failed. Session state is not trusted.")
     version = read_fw_version(pmca, dev)
-    if write_mode:
-        require_fx30_600(version)
-    elif version is not None:
-        if len(version) >= 2 and version[0] == 0x06 and version[1] == 0x00:
-            ok("Firmware: Ver.6.00")
-        else:
-            warn("Firmware is not identified as Ver.6.00. Probe remains read-only.")
+    log_firmware_gate(version, write_mode=write_mode)
     return pmca, dev
 
 
