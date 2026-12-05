@@ -50,15 +50,15 @@ python tools/pdt_lossless_raw.py write-lossless --dry-run
 python tools/pdt_lossless_raw.py write-lossless --yes
 ```
 
-完整流程见 [05 · PDT 脚本使用](docs/05-PDT脚本使用.md)。
+完整流程见 [01 · 实验准备](docs/01-实验准备.md) 和 [02 · 具体实验步骤](docs/02-具体实验步骤.md)。
 
 ## 文档
 
-- [01 · 无损压缩 RAW 可行性评估](docs/01-无损压缩RAW可行性评估.md)
-- [02 · 6.00 PDT 最小实验方案](docs/02-6.00-PDT最小实验方案.md)
+- [01 · 实验准备](docs/01-实验准备.md)
+- [02 · 具体实验步骤](docs/02-具体实验步骤.md)
 - [03 · 边界与不要动的区域](docs/03-边界与不要动的区域.md)
-- [04 · 待确认问题](docs/04-待确认问题.md)
-- [05 · PDT 脚本使用](docs/05-PDT脚本使用.md)
+- [04 · 原理补充](docs/04-原理补充.md)
+- [05 · 待确认问题](docs/05-待确认问题.md)
 
 ## 参考项目
 
