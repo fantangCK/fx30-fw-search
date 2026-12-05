@@ -176,55 +176,99 @@ def run_env_check():
     return run_tool("check_env.py", [])
 
 
-def menu():
+def print_firmware_note(choice):
+    notes = {
+        "11": (
+            "Open gate 依赖运行时 RAM patch 和编码器参数，不是单纯 PDT 字段。"
+            "本项目不提供固件写入入口。"
+        ),
+        "12": (
+            "Pixel shift 的上游实机实验出现过 boot loop。"
+            "当前只保留 inspect 只读检查，不提供写入入口。"
+        ),
+        "13": (
+            "XAVC HS 8K 超出 FX30 26MP 传感器能力。"
+            "共享代码存在，但不构成可解锁功能。"
+        ),
+    }
+    print("\n" + notes[choice])
+    input("按回车返回。")
+
+
+def feature_menu():
     while True:
         print("\n" + "=" * 64)
-        print("FX30 PDT 实验工具")
+        print("功能解锁")
         print("=" * 64)
-        print("  1. 环境检测")
-        print("  2. RAW：只读检查 / 保存 mem1 快照")
-        print("  3. RAW：lossless dry-run（不写相机）")
-        print("  4. RAW：写入 lossless（index0，05 -> 01）")
-        print("  5. RAW：回滚 compressed（index0，01 -> 05）")
-        print("  6. 连拍：只读检查")
-        print("  7. 连拍：burst dry-run（不写相机）")
-        print("  8. 连拍：写入隐藏 burst")
-        print("  9. 连拍：回滚 single")
+        print("PDT 注入")
+        print("  1. RAW：只读检查 / 保存 mem1 快照")
+        print("  2. RAW：lossless dry-run（不写相机）")
+        print("  3. RAW：写入 lossless（index0，05 -> 01）")
+        print("  4. RAW：回滚 compressed（index0，01 -> 05）")
+        print("  5. 连拍：只读检查")
+        print("  6. 连拍：burst dry-run（不写相机）")
+        print("  7. 连拍：写入隐藏 burst")
+        print("  8. 连拍：回滚 single")
+        print("  9. PDT：只读结构 / 功能属性检查")
         print(" 10. 恢复完整 PDT 快照")
-        print(" 11. PDT：只读结构 / 功能属性检查")
-        print("  0. 退出")
+        print("-" * 64)
+        print("固件解锁（研究项，不写固件）")
+        print(" 11. Open gate：查看边界说明")
+        print(" 12. Pixel shift：查看风险说明")
+        print(" 13. XAVC HS 8K：查看不可行原因")
+        print("  0. 返回")
 
         choice = input("选择操作: ").strip()
         if choice == "0":
-            return 0
+            return
         if choice == "1":
-            run_env_check()
-        elif choice == "2":
             run_tool("pdt_lossless_raw.py", ["probe"])
-        elif choice == "3":
+        elif choice == "2":
             run_tool("pdt_lossless_raw.py", ["write-lossless", "--dry-run"])
-        elif choice == "4":
+        elif choice == "3":
             if confirm_write("RAW index0 写入 generic lossless (01)"):
                 run_tool("pdt_lossless_raw.py", ["write-lossless", "--yes"])
-        elif choice == "5":
+        elif choice == "4":
             if confirm_write("RAW index0 回滚 compressed (05)"):
                 run_tool("pdt_lossless_raw.py", ["write-compressed", "--yes"])
-        elif choice == "6":
+        elif choice == "5":
             run_tool("fx30_burst_write.py", ["probe"])
-        elif choice == "7":
+        elif choice == "6":
             run_tool("fx30_burst_write.py", ["burst", "--dry-run"])
-        elif choice == "8":
+        elif choice == "7":
             if confirm_write("连拍双字段写入 burst"):
                 run_tool("fx30_burst_write.py", ["burst", "--yes"])
-        elif choice == "9":
+        elif choice == "8":
             if confirm_write("连拍双字段回滚 single"):
                 run_tool("fx30_burst_write.py", ["single", "--yes"])
+        elif choice == "9":
+            run_tool("pdt_inspect.py", ["probe"])
         elif choice == "10":
             snapshot = choose_snapshot()
             if snapshot is not None and confirm_write(f"恢复完整 PDT 快照 {snapshot}"):
                 run_tool("pdt_lossless_raw.py", ["restore", str(snapshot), "--yes"])
-        elif choice == "11":
-            run_tool("pdt_inspect.py", ["probe"])
+        elif choice in ("11", "12", "13"):
+            print_firmware_note(choice)
+        else:
+            print("无效选择。")
+
+
+def menu():
+    while True:
+        print("\n" + "=" * 64)
+        print("FX30 实验工具")
+        print("=" * 64)
+        print("  1. 检查环境")
+        print("  2. 功能解锁")
+        print("  3. 关闭")
+
+        choice = input("选择操作: ").strip()
+        if choice == "1":
+            run_env_check()
+        elif choice == "2":
+            feature_menu()
+        elif choice == "3":
+            return 0
         else:
             print("无效选择。")
 
