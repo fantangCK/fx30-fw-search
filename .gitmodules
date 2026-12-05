@@ -5,3 +5,6 @@
 [submodule "reference/fx30_fw"]
 	path = reference/fx30_fw
 	url = https://github.com/OlliV/fx30_fw.git
+[submodule "reference/Sony-PMCA-RE"]
+	path = reference/Sony-PMCA-RE
+	url = https://github.com/ma1co/Sony-PMCA-RE.git

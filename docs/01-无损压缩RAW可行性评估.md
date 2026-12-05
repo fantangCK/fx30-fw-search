@@ -4,7 +4,7 @@
 
 FX30 存在启用 lossless compressed RAW 的可能性，建议做一次最小范围的真机实验。
 
-当前不能把结论写成“可解锁”。现有证据能证明相关模型、持久化字段和底层 LLC 代码存在，但还没有证明 FX30 的 still-image pipeline 会实际消费 lossless 参数。
+当前不能把结论写成“可解锁”。模型存在。持久化字段存在。底层 LLC 代码存在。下一步还差关键证明：FX30 的 still-image pipeline 是否实际消费 lossless 参数。
 
 ## 当前出厂状态
 
@@ -25,7 +25,7 @@ ConvertModelValues2stillInfoParam(... setting_still_raw_file_type_t ...)
 EVENT_REMOTE_RAW_FILE_TYPE
 ```
 
-这说明应用层保留了 RAW type 的统一模型。字符串本身不能证明功能可用，但这里不只是 UI 文案，还包含模型参数转换和远端事件字段。
+这说明应用层保留了 RAW type 的统一模型。字符串本身不能证明功能可用。这里多了一层证据。模型参数转换存在。远端事件字段也存在。
 
 ## 证据 2：PDT/BK4 中存在持久化字段
 
@@ -79,9 +79,9 @@ mtg_llc_get_output_cnt
 
 A6700 `cpapp-b.bin` 中存在同一组符号。以 `mtg_llc_set_param` 为中心的约 4 KiB 区域内，按 64 字节块比较，128/128 块一致。
 
-这说明 FX30 CP 固件并非只残留字符串，而是带有与 A6700 高度接近的 LLC 控制实现。它增强了硬件可行性，但仍不能证明 ARW writer、buffer 配置和 sensor readout 已经在 FX30 上完整接通。
+这说明 FX30 CP 固件并非只残留字符串。它带有与 A6700 高度接近的 LLC 控制实现。硬件可行性提高。仍有一段未证明。ARW writer、buffer 配置、sensor readout 是否完整接通，需要实机结果。
 
-## 为什么优先试值 `1`
+## 首轮选择值 `1`
 
 第一轮建议使用 generic lossless：
 
@@ -99,7 +99,7 @@ A6700 `cpapp-b.bin` 中存在同一组符号。以 `mtg_llc_set_param` 为中心
 
 pixel shift 属于新增拍摄模式，涉及菜单、初始化、状态机和异常处理。只写 BK4 值很难补齐整条链路。
 
-RAW type 是现有 still-image pipeline 的文件写出参数，不新增拍摄模式。理论上，只要参数通过 validation 并被 MPR/still pipeline 消费，即使菜单不可见，也可能直接生效。
+RAW type 是现有 still-image pipeline 的文件写出参数。它不新增拍摄模式。先通过 validation。再由 MPR/still pipeline 消费。满足这两步后，即使菜单不可见，也可能直接生效。
 
 这是本方向比 pixel shift 更值得试的原因，但不是成功保证。
 
@@ -113,4 +113,4 @@ RAW type 是现有 still-image pipeline 的文件写出参数，不新增拍摄�
 | 直写后实际出 lossless | 未验证 |
 | 菜单可见性 | 与首轮实验无关，后续单独处理 |
 
-下一步不是继续堆静态分析，而是做一次可控写入实验。实验结果能快速区分三种情况：参数被接受并消费、参数保留但未消费、参数被运行时归一化。
+下一步不是继续堆静态分析。先做可控写入实验。再拍一张 RAW。最后按结果分层：参数被接受并消费；参数保留但未消费；参数被运行时归一化。
