@@ -101,7 +101,7 @@ python3 tools/fx30_tool.py og apply --dry-run
 - [`reference/fx30-senser-map`](reference/fx30-senser-map) 记录 FX30 服务通道、PDT、连拍和 open gate 的实测过程，当前固定到 `800890b`。
 - [`reference/fx30_fw`](reference/fx30_fw) 保存 FX30 6.01 固件解包和静态功能普查，当前固定到 `bfebe07`。
 - [`reference/Sony-PMCA-RE`](reference/Sony-PMCA-RE) 是 Senser 认证、USB 协议和 backup 结构的上游实现，当前固定到 `a82f5ba`。
-- [`reference/fx30-open-gate-test`](reference/fx30-open-gate-test) 是 ArcaneLantern 的 FX30 open-gate RAM patch kit，当前固定到 `1c70157`。
+- [`reference/fx30-open-gate-test`](reference/fx30-open-gate-test) 是 ArcaneLantern 的 FX30 open-gate RAM patch kit。仓库只引入 reference，不修改其中代码；OG 工具使用前自动拉取上游 `main` 最新版。
 
 克隆方式：
 

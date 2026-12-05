@@ -33,17 +33,34 @@ def print_ok(message):
 
 
 def ensure_kit():
-    if APPLY.is_file() and RUNNER.is_file():
-        return
     if not (REPO_ROOT / ".git").exists():
+        if APPLY.is_file() and RUNNER.is_file():
+            return
         raise RuntimeError("open-gate kit 缺失，且当前目录不是 git clone。")
-    print_step("初始化 reference/fx30-open-gate-test submodule")
+
+    print_step("更新 reference/fx30-open-gate-test 到上游最新版")
     result = subprocess.run(
-        ["git", "submodule", "update", "--init", "reference/fx30-open-gate-test"],
+        ["git", "submodule", "update", "--init", "--remote", "reference/fx30-open-gate-test"],
         cwd=REPO_ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
-    if result.returncode != 0 or not APPLY.is_file() or not RUNNER.is_file():
-        raise RuntimeError("reference/fx30-open-gate-test 初始化失败。")
+    if result.returncode != 0:
+        if APPLY.is_file() and RUNNER.is_file():
+            print_warn("上游更新失败，使用当前本地 reference 副本。")
+        else:
+            raise RuntimeError("reference/fx30-open-gate-test 初始化或更新失败。")
+    if not APPLY.is_file() or not RUNNER.is_file():
+        raise RuntimeError("reference/fx30-open-gate-test 内容不完整。")
+
+    rev = subprocess.run(
+        ["git", "-C", str(KIT_ROOT), "rev-parse", "--short", "HEAD"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    if rev.returncode == 0:
+        print_ok(f"open-gate reference: {rev.stdout.strip()}")
 
 
 def run_public(script, args):

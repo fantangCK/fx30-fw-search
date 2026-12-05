@@ -6,7 +6,7 @@ FX30 open gate 使用 RAM patch。它写相机运行内存，不写固件分区�
 
 本仓库整合两个上游来源：
 
-- ArcaneLantern/fx30-open-gate-test：公开 kit，包含 pin 住的 payload、guard、模拟自测、apply/putback 工具。
+- ArcaneLantern/fx30-open-gate-test：公开 kit，包含 pin 住的 payload、guard、模拟自测、apply/putback 工具。本仓库只引用它，不修改其中代码；工具使用前自动拉取上游 `main` 最新版。
 - t2r05/fx30-senser-map：FX30 6.00/6.01 真机适配和录制验证记录。
 
 ## 当前开放范围
