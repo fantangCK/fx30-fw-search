@@ -1,0 +1,6 @@
+[submodule "reference/fx30-senser-map"]
+	path = reference/fx30-senser-map
+	url = https://github.com/t2r05/fx30-senser-map.git
+[submodule "reference/fx30_fw"]
+	path = reference/fx30_fw
+	url = https://github.com/OlliV/fx30_fw.git
