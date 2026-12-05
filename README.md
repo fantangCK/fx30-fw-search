@@ -27,8 +27,8 @@ FX30 固件调查笔记。当前主线是：**在 6.00 固件上验证 FX30 能�
 
 `reference/` 使用 git submodule 固定到当前参考版本，仅作溯源和对照：
 
-- [`reference/fx30-senser-map`](reference/fx30-senser-map) — FX30 服务通道、PDT、连拍、open gate 的实测记录
-- [`reference/fx30_fw`](reference/fx30_fw) — FX30 6.01 固件解包和静态功能普查
+- [`reference/fx30-senser-map`](reference/fx30-senser-map) — FX30 服务通道、PDT、连拍、open gate 的实测记录，当前固定到 `800890b`
+- [`reference/fx30_fw`](reference/fx30_fw) — FX30 6.01 固件解包和静态功能普查，当前固定到 `bfebe07`
 
 克隆方式：
 
