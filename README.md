@@ -1,15 +1,16 @@
 # fx30-fw-search
 
-FX30 固件研究工程。工程围绕 FX30 6.00/6.01 的固件结构、服务通道、PDT/BK4 持久化设置、RAW type、驱动模式和菜单显隐做持续验证；当前实验主线覆盖 lossless compressed RAW、隐藏连拍和菜单显隐。
+FX30 固件研究工程。工程围绕 FX30 6.00/6.01 的固件结构、服务通道、PDT/BK4 持久化设置、RAW type、驱动模式和菜单显隐做持续验证；当前实验主线覆盖 lossless compressed RAW、隐藏连拍、菜单显隐和 open gate。
 
 仓库保存范围限定为文档、实验脚本和参考资料索引。固件二进制、PDT/BK4 备份、机身唯一信息和解密后的完整分区留在本地实验环境。
 
 ## 当前状态
 
 - 无损压缩 RAW 具备继续验证价值。FX30 6.01 的应用层已经包含完整 RAW type 模型，`LOSSLESS`、`LOSSLESS_L/M/S`、`STILL_RAW_FORMAT_LLC` 都存在；PDT/BK4 里已经存在持久化 RAW type 属性，出厂值是 compressed；FX30 CP 固件也包含 LLC 控制代码，关键区域与 A6700 高度一致。
-- FX30 6.00 的 PDT 写入链路已经跑通。实机日志显示 `0x913A4` 可从 `05` 写入 `01`，读回结果为 `index0=01`、`array=01050505`；写入、保存和 `StopSenser` 都返回成功。冷启动后的 ARW 元数据验证还没完成，所以 lossless 编码路径仍按待验证处理。
+- FX30 6.00 的 PDT 写入链路已经跑通。实机日志显示 `0x913A4` 可从 `05` 写入 `01`，读回结果为 `index0=01`、`array=01050505`；写入、保存和 `StopSenser` 都返回成功。实机结论同时确认：RAW type 只改 PDT、不改菜单时无法实际使用，lossless RAW 需要菜单/应用层解锁配合。
 - 隐藏连拍使用 PDT 双字段 `0x8EF80` 和 `0x91690`。`burst` 的 `01/01` 组合和 `single` 的 `00/00` 回滚组合有上游实测记录；`timer2` 有上游观察记录；`speed-priority`、`raw-burst`、`burst-self2` 属于本仓库暴露的未验证实验项。网友测试报告 FX30 6.01 的 PDT 注入开连拍依旧有效，本仓库还没有独立复测。
 - 菜单显隐属于高风险固件注入研究。上游资料给出了连拍菜单相关的 7 字节 appFw 补丁证据，本仓库当前只提供离线检查和补丁构建；相机端部署、WBI 清理、原文件备份和回滚链路还没有开放。RAW 设置菜单显隐目前没有已验证补丁。
+- Open gate 使用 RAM patch，不写固件，不写 PDT。公开 kit 支持 FX30 6.01 的 4K open gate；6.00 的 `N102/N97` 和 6.01 HS 50p 的 `N100` 属于 custom payload，当前仓库只记录路线，不开放写入。
 
 ## 脚本
 
@@ -22,6 +23,7 @@ FX30 固件研究工程。工程围绕 FX30 6.00/6.01 的固件结构、服务�
 - [`tools/check_env.py`](tools/check_env.py) 做一键环境检测。
 - [`tools/uninstall-libusbk.ps1`](tools/uninstall-libusbk.ps1) 在 Windows 上卸载 libusbK 驱动包。
 - [`tools/firmware_menu_patch.py`](tools/firmware_menu_patch.py) 做高风险固件注入研究的离线 appFw 检查和补丁构建；它现在不写相机。
+- [`tools/fx30_open_gate.py`](tools/fx30_open_gate.py) 调用 ArcaneLantern open-gate kit，提供 open gate 的检查、dump、apply、putback 和 dry-run。
 
 ## 使用
 
@@ -41,8 +43,9 @@ python3 fx30.py
    │  ├─ PDT 检查和快照恢复
    │  ├─ 连拍菜单
    │  └─ RAW 菜单
-   └─ 固件注入
-      └─ 高风险实验
+   ├─ 固件注入
+   │  └─ 高风险实验
+   └─ OG 功能
 4. 卸载 libusbK
 0. 关闭
 ```
@@ -73,6 +76,8 @@ python3 tools/fx30_tool.py raw write-lossless --dry-run
 python3 tools/fx30_tool.py burst probe
 python3 tools/fx30_tool.py burst burst --dry-run
 python3 tools/fx30_tool.py inspect probe
+python3 tools/fx30_tool.py og plan
+python3 tools/fx30_tool.py og apply --dry-run
 ```
 
 写入命令需要显式确认。交互菜单会要求输入 `YES`，同时兼容 `Yes`、`yes`、`Y`、`y`；直接调用底层脚本时需要 `--yes`。执行完成或异常退出时，底层脚本会自动发送 `StopSenser` 退出服务模式。
@@ -87,6 +92,7 @@ python3 tools/fx30_tool.py inspect probe
 - [04 · 原理补充](docs/04-原理补充.md)
 - [05 · 待确认问题](docs/05-待确认问题.md)
 - [06 · PDT 功能候选评估](docs/06-PDT功能候选评估.md)
+- [07 · Open Gate 功能](docs/07-Open-Gate功能.md)
 
 ## 参考项目
 
@@ -95,6 +101,7 @@ python3 tools/fx30_tool.py inspect probe
 - [`reference/fx30-senser-map`](reference/fx30-senser-map) 记录 FX30 服务通道、PDT、连拍和 open gate 的实测过程，当前固定到 `800890b`。
 - [`reference/fx30_fw`](reference/fx30_fw) 保存 FX30 6.01 固件解包和静态功能普查，当前固定到 `bfebe07`。
 - [`reference/Sony-PMCA-RE`](reference/Sony-PMCA-RE) 是 Senser 认证、USB 协议和 backup 结构的上游实现，当前固定到 `a82f5ba`。
+- [`reference/fx30-open-gate-test`](reference/fx30-open-gate-test) 是 ArcaneLantern 的 FX30 open-gate RAM patch kit，当前固定到 `1c70157`。
 
 克隆方式：
 
@@ -113,6 +120,8 @@ git submodule update --init --recursive
 PDT 直写实验已在 **FX30 Ver.6.00** 上验证，脚本不按机器版本阻止注入。6.01 已对 PDT 写入增加内容校验，已有修改后的写入返回 `129` 的记录；网友测试同时报告 6.01 的连拍 PDT 注入依旧有效，本仓库还没有独立复测。脚本检测到 6.01 时会提示“无效果也正常”，具体功能按写入路径和实机结果分别判断。
 
 菜单显隐研究和 PDT 直写分开处理。当前相机端固件注入链路尚未开放，脚本只做离线 `appFw.so` 检查和补丁构建，不重打包固件。
+
+Open gate 和 PDT 直写也分开处理。公开 kit 只开放 FX30 6.01 的 4K open gate RAM patch；6.00 的验证配方缺少公开 payload，5.7K 状态未在 FX30 实机验证，二者当前只允许查看或 dry-run。
 
 ## 安全约束
 

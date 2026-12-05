@@ -8,3 +8,6 @@
 [submodule "reference/Sony-PMCA-RE"]
 	path = reference/Sony-PMCA-RE
 	url = https://github.com/ma1co/Sony-PMCA-RE.git
+[submodule "reference/fx30-open-gate-test"]
+	path = reference/fx30-open-gate-test
+	url = https://github.com/ArcaneLantern/fx30-open-gate-test.git

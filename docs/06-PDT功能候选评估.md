@@ -59,7 +59,7 @@ python3 tools/fx30_tool.py inspect props dumps/example.bin --lo 0x02cf0000 --hi 
 
 ### 1. Lossless RAW
 
-状态：主线实验。未实机确认。
+状态：PDT 持久化已实机确认；不改菜单无法实际使用。
 
 目标：`0x02CF01D4` index0，`05 -> 01`。
 
@@ -135,7 +135,7 @@ PDT 能开启隐藏连拍。菜单是否显示连拍不是同一个问题。大�
 
 1. 用 `inspect compare` 建立“菜单设置 -> PDT 偏移”的差分数据库。
 2. 先验证 B 级驱动模式 preset。每个 preset 单独冷启动。
-3. 再验证 lossless RAW。
+3. lossless RAW 转入菜单/应用层解锁研究。
 4. 对每个新字段记录：偏移、属性 id、cap、before/after、是否冷启动保持、是否可回滚。
 5. 只有实机通过后才移动到 A 级。
 

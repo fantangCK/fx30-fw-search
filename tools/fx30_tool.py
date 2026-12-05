@@ -193,6 +193,7 @@ def usage():
   python3 tools/fx30_tool.py raw ...      转发到 pdt_lossless_raw.py
   python3 tools/fx30_tool.py burst ...    转发到 fx30_burst_write.py
   python3 tools/fx30_tool.py inspect ...  转发到 pdt_inspect.py
+  python3 tools/fx30_tool.py og ...       转发到 fx30_open_gate.py
 
 示例：
   python3 tools/fx30_tool.py raw probe
@@ -236,6 +237,11 @@ def main():
                 print_fail("inspect 后面需要子命令。")
                 return 2
             return run_tool("pdt_inspect.py", args[1:])
+        if args[0] == "og":
+            if len(args) == 1:
+                print_fail("og 后面需要子命令。")
+                return 2
+            return run_tool("fx30_open_gate.py", args[1:])
 
         print_fail(f"未知参数: {args[0]}")
         usage()

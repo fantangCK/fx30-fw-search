@@ -71,6 +71,8 @@ def target_offsets(all_slots):
 
 
 def command_write(args, value):
+    if value == 0x01:
+        warn("实机结论：RAW type 只改 PDT、不改菜单时无法实际使用。本操作只验证/保留参数。")
     pmca, dev = open_checked_session(write_mode=True)
     step("Reading live mem1 PDT before write.")
     before = read_pdt(pmca, dev, from_memory=True)

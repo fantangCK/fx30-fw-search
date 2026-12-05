@@ -169,21 +169,21 @@ FEATURE_ITEMS = [
     {
         "num": 16, "group": "PDT 注入", "subgroup": "RAW 菜单",
         "command": "RAW: write-lossless --dry-run",
-        "description": "预览开启无损压缩 RAW 的结果，不会修改相机。",
+        "description": "预览写入无损压缩 RAW 参数的结果，不会修改相机。",
         "notice": "连接相机并计算差异。不写 PDT。",
         "script": "pdt_lossless_raw.py", "args": ["write-lossless", "--dry-run"],
     },
     {
         "num": 17, "group": "PDT 注入", "subgroup": "RAW 菜单",
         "command": "RAW: write-lossless",
-        "description": "开启无损压缩 RAW。",
-        "notice": "写入 PDT。执行前会自动保存完整快照。",
+        "description": "写入无损压缩 RAW 参数。",
+        "notice": "写入 PDT。执行前会自动保存完整快照。已验证不改菜单则无法实际使用 RAW type。",
         "script": "pdt_lossless_raw.py", "args": ["write-lossless", "--yes"],
     },
     {
         "num": 18, "group": "PDT 注入", "subgroup": "RAW 菜单",
         "command": "RAW: write-compressed",
-        "description": "关闭无损压缩 RAW，恢复默认压缩 RAW。",
+        "description": "恢复默认压缩 RAW 参数。",
         "notice": "写入 PDT 回滚值。执行前会自动保存完整快照。",
         "script": "pdt_lossless_raw.py", "args": ["write-compressed", "--yes"],
     },
@@ -207,6 +207,48 @@ FEATURE_ITEMS = [
         "description": "查看 RAW 设置菜单显隐研究状态。",
         "notice": "只显示研究状态和边界，不修改相机。",
         "script": "firmware_menu_patch.py", "args": ["raw-plan"],
+    },
+    {
+        "num": 22, "group": "OG 功能", "subgroup": None,
+        "command": "OG: plan",
+        "description": "查看 open gate 实现方式、版本边界和安全步骤。",
+        "notice": "只显示流程和边界，不连接相机。",
+        "script": "fx30_open_gate.py", "args": ["plan"],
+    },
+    {
+        "num": 23, "group": "OG 功能", "subgroup": None,
+        "command": "OG: check",
+        "description": "只读检查 open gate 内存补丁状态。",
+        "notice": "连接相机并读取状态。不写内存，不写 PDT，不写固件。",
+        "script": "fx30_open_gate.py", "args": ["check"],
+    },
+    {
+        "num": 24, "group": "OG 功能", "subgroup": None,
+        "command": "OG: dump",
+        "description": "只读导出传感器、编码器和屏幕状态。",
+        "notice": "连接相机并读取状态。不写内存，不写 PDT，不写固件。",
+        "script": "fx30_open_gate.py", "args": ["dump"],
+    },
+    {
+        "num": 25, "group": "OG 功能", "subgroup": None,
+        "command": "OG: apply --dry-run",
+        "description": "模拟 4K open gate 补丁流程，不写入相机。",
+        "notice": "本地模拟公开 kit 的步骤和 guard，不连接相机。",
+        "script": "fx30_open_gate.py", "args": ["apply", "--dry-run"],
+    },
+    {
+        "num": 26, "group": "OG 功能", "subgroup": None,
+        "command": "OG: apply",
+        "description": "写入 4K open gate RAM 补丁。",
+        "notice": "高风险 RAM 写入。公开 kit 只支持 FX30 6.01；拔电池 10 秒恢复。执行前相机设为 XAVC S 4K 24p/25p，保持开机。",
+        "script": "fx30_open_gate.py", "args": ["apply", "--yes"],
+    },
+    {
+        "num": 27, "group": "OG 功能", "subgroup": None,
+        "command": "OG: putback",
+        "description": "撤销 open gate RAM 补丁。",
+        "notice": "写入 RAM 回滚值。执行过程中相机保持开机；拔电池 10 秒也可恢复 stock。",
+        "script": "fx30_open_gate.py", "args": ["putback", "--yes"],
     },
 ]
 
@@ -264,6 +306,8 @@ def feature_menu():
                 print(item["group"])
                 if item["group"] == "固件注入":
                     print("提醒：谨慎使用。写入前会自动保存快照；实验模式每次只测一个。")
+                if item["group"] == "OG 功能":
+                    print("提醒：RAM 补丁会写相机内存；拔电池 10 秒恢复；只在支持版本执行。")
                 current_group = item["group"]
                 current_subgroup = None
             if item["subgroup"] != current_subgroup:
