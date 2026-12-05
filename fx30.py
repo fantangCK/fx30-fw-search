@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """FX30 Python interactive entry."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -12,16 +13,42 @@ if str(TOOLS) not in sys.path:
 import fx30_tool as core
 
 
+def clear_screen():
+    if sys.stdout.isatty():
+        os.system("cls" if os.name == "nt" else "clear")
+
+
 def confirm_execution(action, notice):
-    print("\n注意")
+    clear_screen()
+    print("注意")
     print("-" * 64)
     print(notice)
     print(f"操作：{action}")
-    answer = input("输入 YES 确认执行，其他输入取消: ").strip()
-    if answer != "YES":
+    answer = input("输入 YES 确认执行，其他输入取消: ").strip().lower()
+    if answer not in ("yes", "y"):
         print("已取消。")
+        input("按回车返回。")
         return False
     return True
+
+
+def uninstall_libusbk():
+    if os.name != "nt":
+        print("\nlibusbK 卸载脚本只支持 Windows。")
+        input("按回车返回。")
+        return
+    script = ROOT / "tools" / "uninstall-libusbk.ps1"
+    core.run([
+        "powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        str(script),
+        "-Execute",
+        "-Force",
+    ])
+    input("\n按回车返回。")
 
 
 def execute(choice):
@@ -81,6 +108,7 @@ def execute(choice):
         notice = f"写入完整快照：{snapshot}。执行前会保存当前状态。"
         if confirm_execution(action, notice):
             core.run_tool("pdt_lossless_raw.py", ["restore", str(snapshot), "--yes"])
+            input("\n按回车返回。")
         return
 
     if choice in ("11", "12", "13"):
@@ -91,15 +119,18 @@ def execute(choice):
     item = actions.get(choice)
     if item is None:
         print("无效选择。")
+        input("按回车继续。")
         return
     action, notice, run = item
     if confirm_execution(action, notice):
         run()
+        input("\n按回车返回。")
 
 
 def feature_menu():
     while True:
-        print("\n" + "=" * 64)
+        clear_screen()
+        print("=" * 64)
         print("功能解锁")
         print("=" * 64)
         print("PDT 注入")
@@ -128,23 +159,30 @@ def feature_menu():
 
 def menu():
     while True:
-        print("\n" + "=" * 64)
+        clear_screen()
+        print("=" * 64)
         print("FX30")
         print("=" * 64)
         print("  1. 检查环境")
         print("  2. 功能解锁")
-        print("  3. 关闭")
+        print("  3. 卸载 libusbK")
+        print("  0. 关闭")
 
         choice = input("输入数字: ").strip()
         if choice == "1":
             if confirm_execution("检查环境", "检查本机 Python、PMCA、USB 环境和相机连接状态。"):
                 core.run_env_check()
+                input("\n按回车返回。")
         elif choice == "2":
             feature_menu()
         elif choice == "3":
+            if confirm_execution("卸载 libusbK", "需要管理员 PowerShell。脚本会删除检测到的 libusbK 驱动包。"):
+                uninstall_libusbk()
+        elif choice == "0":
             return 0
         else:
             print("无效选择。")
+            input("按回车继续。")
 
 
 def main():
