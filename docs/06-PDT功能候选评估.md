@@ -22,19 +22,19 @@
 两个字节必须成对写。脚本入口：
 
 ```bash
-python3 tools/fx30_tool.py burst burst --dry-run
-python3 tools/fx30_tool.py burst burst --yes
+python3 fx30_tool.py burst burst --dry-run
+python3 fx30_tool.py burst burst --yes
 ```
 
 回滚：
 
 ```bash
-python3 tools/fx30_tool.py burst single --yes
+python3 fx30_tool.py burst single --yes
 ```
 
 ### 2. PDT 结构检查和快照差分
 
-状态：只读。已加入 `tools/pdt_inspect.py`。
+状态：只读。已加入 `pdt_inspect.py`。
 
 用途：
 
@@ -47,10 +47,10 @@ python3 tools/fx30_tool.py burst single --yes
 命令：
 
 ```bash
-python3 tools/fx30_tool.py inspect probe
-python3 tools/fx30_tool.py inspect check dumps/example.bin --features
-python3 tools/fx30_tool.py inspect compare before.bin after.bin --gap 2
-python3 tools/fx30_tool.py inspect props dumps/example.bin --lo 0x02cf0000 --hi 0x02cfffff
+python3 fx30_tool.py inspect probe
+python3 fx30_tool.py inspect check dumps/example.bin --features
+python3 fx30_tool.py inspect compare before.bin after.bin --gap 2
+python3 fx30_tool.py inspect props dumps/example.bin --lo 0x02cf0000 --hi 0x02cfffff
 ```
 
 这是后续功能开发的基础设施。先改一个菜单项。再抓 before/after。再过滤运行时噪声。比直接猜偏移可靠。
@@ -66,7 +66,7 @@ python3 tools/fx30_tool.py inspect props dumps/example.bin --lo 0x02cf0000 --hi 
 入口已经存在：
 
 ```bash
-python3 tools/fx30_tool.py raw write-lossless --dry-run
+python3 fx30_tool.py raw write-lossless --dry-run
 ```
 
 ### 2. 其他驱动模式枚举
@@ -76,11 +76,11 @@ python3 tools/fx30_tool.py raw write-lossless --dry-run
 已加入实验 preset，必须同时加 `--experimental` 和 `--yes`：
 
 ```bash
-python3 tools/fx30_tool.py burst speed-priority --dry-run --experimental
-python3 tools/fx30_tool.py burst raw-burst --dry-run --experimental
-python3 tools/fx30_tool.py burst burst-self10 --dry-run --experimental
-python3 tools/fx30_tool.py burst burst-self2 --dry-run --experimental
-python3 tools/fx30_tool.py burst burst-self5 --dry-run --experimental
+python3 fx30_tool.py burst speed-priority --dry-run --experimental
+python3 fx30_tool.py burst raw-burst --dry-run --experimental
+python3 fx30_tool.py burst burst-self10 --dry-run --experimental
+python3 fx30_tool.py burst burst-self2 --dry-run --experimental
+python3 fx30_tool.py burst burst-self5 --dry-run --experimental
 ```
 
 当前推测配对：

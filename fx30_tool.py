@@ -12,8 +12,8 @@ import sys
 import venv
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-TOOLS_DIR = REPO_ROOT / "tools"
+REPO_ROOT = Path(__file__).resolve().parent
+TOOLS_DIR = REPO_ROOT
 VENV_DIR = REPO_ROOT / ".venv"
 REQUIREMENTS = REPO_ROOT / "requirements.txt"
 PMCA_MARKER = REPO_ROOT / "reference" / "Sony-PMCA-RE" / "pmca" / "usb" / "sony.py"
@@ -232,18 +232,18 @@ def menu():
 def usage():
     print(
         """用法：
-  python3 tools/fx30_tool.py              交互菜单
-  python3 tools/fx30_tool.py --setup-only 只初始化 .venv、依赖和 PMCA
-  python3 tools/fx30_tool.py --env        初始化后运行环境检测
-  python3 tools/fx30_tool.py raw ...      转发到 pdt_lossless_raw.py
-  python3 tools/fx30_tool.py burst ...    转发到 fx30_burst_write.py
-  python3 tools/fx30_tool.py inspect ...  转发到 pdt_inspect.py
+  python3 fx30_tool.py              交互菜单
+  python3 fx30_tool.py --setup-only 只初始化 .venv、依赖和 PMCA
+  python3 fx30_tool.py --env        初始化后运行环境检测
+  python3 fx30_tool.py raw ...      转发到 pdt_lossless_raw.py
+  python3 fx30_tool.py burst ...    转发到 fx30_burst_write.py
+  python3 fx30_tool.py inspect ...  转发到 pdt_inspect.py
 
 示例：
-  python3 tools/fx30_tool.py raw probe
-  python3 tools/fx30_tool.py raw write-lossless --dry-run
-  python3 tools/fx30_tool.py burst burst --dry-run
-  python3 tools/fx30_tool.py inspect probe
+  python3 fx30_tool.py raw probe
+  python3 fx30_tool.py raw write-lossless --dry-run
+  python3 fx30_tool.py burst burst --dry-run
+  python3 fx30_tool.py inspect probe
 """.strip()
     )
 

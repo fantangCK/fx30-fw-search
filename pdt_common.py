@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parent
 DUMP_DIR = REPO_ROOT / "dumps"
 EXPECTED_PDT_LEN = 2_253_564
 SONY_ID_VENDOR = 0x054C
