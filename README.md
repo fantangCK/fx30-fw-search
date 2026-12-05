@@ -26,6 +26,7 @@ FX30 固件调查笔记。当前主线：**不修改固件，只修改 PDT，验
 - [`tools/pdt_inspect.py`](tools/pdt_inspect.py)：只读 BK4 结构检查、功能属性查看、快照差分
 - [`tools/check_env.py`](tools/check_env.py)：一键环境检测
 - [`tools/uninstall-libusbk.ps1`](tools/uninstall-libusbk.ps1)：Windows 卸载 libusbK 驱动包
+- [`tools/firmware_menu_patch.py`](tools/firmware_menu_patch.py)：高风险固件注入研究的离线 appFw 检查/补丁工具
 
 推荐入口：
 
