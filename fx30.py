@@ -136,6 +136,10 @@ def execute(choice):
         input("\n按回车返回。")
 
 
+def print_feature_row(number, command, description):
+    print(f" {number:2d}. {command:<32} --- {description}")
+
+
 def feature_menu():
     while True:
         clear_screen()
@@ -143,16 +147,16 @@ def feature_menu():
         print("功能解锁")
         print("=" * 64)
         print("PDT 注入")
-        print("  1. RAW: probe --- 查看当前 RAW 文件类型状态。")
-        print("  2. RAW: write-lossless --dry-run --- 预览开启无损压缩 RAW 的结果，不会修改相机。")
-        print("  3. RAW: write-lossless --- 开启无损压缩 RAW。")
-        print("  4. RAW: write-compressed --- 关闭无损压缩 RAW，恢复默认压缩 RAW。")
-        print("  5. BURST: probe --- 查看当前拍摄驱动模式。")
-        print("  6. BURST: burst --dry-run --- 预览开启隐藏连拍的结果，不会修改相机。")
-        print("  7. BURST: burst --- 开启隐藏连拍。")
-        print("  8. BURST: single --- 关闭隐藏连拍，恢复单张拍摄。")
-        print("  9. PDT: inspect-probe --- 查看相机 PDT 设置状态和已知功能开关。")
-        print(" 10. PDT: restore --- 恢复之前保存的相机设置快照。")
+        print_feature_row(1, "RAW: probe", "查看当前 RAW 文件类型状态。")
+        print_feature_row(2, "RAW: write-lossless --dry-run", "预览开启无损压缩 RAW 的结果，不会修改相机。")
+        print_feature_row(3, "RAW: write-lossless", "开启无损压缩 RAW。")
+        print_feature_row(4, "RAW: write-compressed", "关闭无损压缩 RAW，恢复默认压缩 RAW。")
+        print_feature_row(5, "BURST: probe", "查看当前拍摄驱动模式。")
+        print_feature_row(6, "BURST: burst --dry-run", "预览开启隐藏连拍的结果，不会修改相机。")
+        print_feature_row(7, "BURST: burst", "开启隐藏连拍。")
+        print_feature_row(8, "BURST: single", "关闭隐藏连拍，恢复单张拍摄。")
+        print_feature_row(9, "PDT: inspect-probe", "查看相机 PDT 设置状态和已知功能开关。")
+        print_feature_row(10, "PDT: restore", "恢复之前保存的相机设置快照。")
         print("-" * 64)
         print("固件解锁")
         print(" 11. Open gate")
