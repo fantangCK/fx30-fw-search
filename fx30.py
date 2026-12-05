@@ -24,7 +24,7 @@ def confirm_execution(action, notice):
     print("-" * 64)
     print(notice)
     print(f"操作：{action}")
-    answer = input("输入 YES 确认执行，其他输入取消: ").strip().lower()
+    answer = input("输入 YES/Y（不区分大小写）确认执行，其他输入取消: ").strip().lower()
     if answer not in ("yes", "y"):
         print("已取消。")
         input("按回车返回。")
