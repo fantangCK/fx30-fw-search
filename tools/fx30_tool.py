@@ -103,7 +103,8 @@ def reexec_in_venv(entry=None):
     python = bootstrap_venv()
     target = Path(entry).resolve() if entry is not None else Path(__file__).resolve()
     print_step("切换到 .venv Python")
-    os.execv(str(python), [str(python), str(target), *sys.argv[1:]])
+    result = subprocess.run([str(python), str(target), *sys.argv[1:]], cwd=REPO_ROOT)
+    raise SystemExit(result.returncode)
 
 
 def prepare(entry=None):
