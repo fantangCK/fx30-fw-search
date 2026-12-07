@@ -2,3 +2,12 @@ __pycache__/
 *.py[cod]
 dumps/
 .venv/
+
+# qemu/ 是本地模拟器与固件产物区（qemu/README.md 说明布局与再生成）。
+# 固件二进制、分区镜像、qemu 构建树、运行日志都不进仓库。
+qemu/*
+!qemu/README.md
+!qemu/fx30-start.bat
+!qemu/kit/
+!qemu/kit/**
+reference/fx30-qemu/

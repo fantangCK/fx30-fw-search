@@ -4,6 +4,20 @@ FX30 固件研究工程。工程围绕 FX30 6.00/6.01 的固件结构、服务�
 
 仓库保存范围限定为文档、实验脚本和参考资料索引。固件二进制、PDT/BK4 备份、机身唯一信息和解密后的完整分区留在本地实验环境。
 
+## QEMU 模拟验证（新主线）
+
+FX30 6.01 官方固件现在可以在 QEMU 里完整启动到原厂菜单——基于上游
+[chocotan/fx30-qemu](https://github.com/chocotan/fx30-qemu)（MIT）的 WSL2 增强部署：
+
+- 原厂启动链端到端跑通：内核 → bootin/im → appFw.so → 菜单真实渲染，WSLg 窗口直出 Windows 桌面
+- 队列式按键注入 + 终端键盘映射（`qemu/kit/keypad.py`），开机宏自动重放
+- RAW 文件类型菜单 5 字节补丁 + 连拍补丁链式组合打包
+- 一键启动：`qemu/fx30-start.bat`（Windows）或 WSL 内 `/root/fx30-start.sh`
+
+部署与复现：[`docs/10-qemu-wsl2-deployment.md`](docs/10-qemu-wsl2-deployment.md)（完整部署指南）、
+[`AGENTS.md`](AGENTS.md)（agent 复现手册）、[`docs/09-qemu-wsl2-status.md`](docs/09-qemu-wsl2-status.md)（踩坑交接）。
+增强套件在 [`qemu/kit/`](qemu/kit/)，含 install.sh 一键安装。固件二进制是索尼版权物，不入库，需自备官方包。
+
 ## 当前状态
 
 - 无损压缩 RAW 具备继续验证价值。FX30 6.01 的应用层已经包含完整 RAW type 模型，`LOSSLESS`、`LOSSLESS_L/M/S`、`STILL_RAW_FORMAT_LLC` 都存在；PDT/BK4 里已经存在持久化 RAW type 属性，出厂值是 compressed；FX30 CP 固件也包含 LLC 控制代码，关键区域与 A6700 高度一致。

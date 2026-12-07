@@ -1,0 +1,91 @@
+# AGENTS.md — FX30 固件逆向与 QEMU 模拟项目
+
+索尼 ILME-FX30 6.01 固件逆向工程：菜单解锁补丁（RAW 文件类型/连拍速度）、
+QEMU 全系统模拟验证、真机部署工具链。
+
+## 仓库结构速查
+
+```
+tools/                    # Windows 侧固件分析/补丁工具（纯 Python 提取链、PDT 工具）
+  patch_appfw_rawmenu.py  # RAW 菜单补丁器（Windows 原版，qemu kit 里是克隆内副本）
+  fx30_tool.py, pdt_*.py  # 真机 PDT 读写工具
+docs/                     # 分析与部署文档（01-10）
+qemu/                     # QEMU 模拟器区（大产物已 gitignore）
+  kit/                    # ★ 可发布的增强套件（overlay + 交互工具 + install.sh）
+  fx30-start.bat          # Windows 一键启动
+  workspace/              # 本地工作区（不入库）
+dumps/                    # 固件 dump（不入库）
+```
+
+上游基础：[chocotan/fx30-qemu](https://github.com/chocotan/fx30-qemu)（MIT），
+本仓库的 QEMU 工作是对它的增强（RAW 补丁、交互导航、速度优化、组合补丁）。
+
+## 关键工作流（agent 复现用）
+
+### 构建/部署（完整流程见 docs/10-qemu-wsl2-deployment.md）
+
+```bash
+# WSL2 Ubuntu 内，以 root：
+# 1. 编译 QEMU 11.1.2 + 三个索尼补丁（qemu/build-qemu-wsl2.sh 参考）
+# 2. 固件导入（必须在 WSL 原生文件系统！）
+cd /root/fx30/fx30-qemu/runtime/analysis && python3 fx30_import.py
+# 3. 安装本仓库 kit
+bash /path/to/qemu/kit/install.sh /root/fx30/fx30-qemu
+# 4. guest 注入件 + 打包
+bash tools/build-ui.sh && FX30_RAW_MENU=1 python3 tools/stage-ui.py
+# 5. 启动
+/root/fx30-start.sh
+```
+
+### 验证命令
+
+- boot 成功标志：console.log 出现 `FX30_GUEST_READY` → `FULL_SOUND_OWNER_READY` → `FX30_SESSION_APP_STARTED`
+- 帧验证：`menu-runs/<run>/frame-*.ppm` → `python3 ../../ppm2png.py .` 转 PNG 查看
+- 探针：keypad 按 `p` → `cat /root/probe.txt`（产品列=7/模式证据/线程状态）
+
+### 补丁工作流
+
+```
+tools/patch-appfw-rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, audit)
+  - 5 字节等长补丁: 支持表 0x37e0894 + 父项可见性 0x43f687a + 3 叶行 (uncompressed/lossless/compressed)
+  - 全部结构校验 (pre-image assert), 拒绝覆盖原件
+  - 可与连拍补丁链式组合 (字节不重叠): FX30_APPFW_BURST=1 FX30_RAW_MENU=1
+```
+
+## 血泪教训（别再踩）
+
+1. **权限/符号链接**：固件解包/打包必须在 WSL 原生 ext4 里做。Windows 或 /mnt/x 会丢执行位、符号链接变复制 → `Failed to execute /init (error -13)` 内核恐慌
+2. **.interp 陷阱**：Windows MSYS2 交叉编译的 aarch64 二进制 ELF 解释器嵌入 `E:/...` 路径，guest 里 `not found`。必须在 WSL 里跑 `build-ui.sh`
+3. **CRLF**：Windows 检出的 `.sh`/`.py` 带 CRLF，`set: pipefail: invalid option` 这类错就是它。全部 `sed -i 's/\r$//'`
+4. **声效内存保留**：cmdline 必须带 `memrsv=0x00020000@0x41d000000:uc fullsystem.sound-owner=1`（见 run-ui.py 的 EXTRA），否则 `FULL_SOUND_OWNER_FAILED` 且 session.sh exit 1，AP 永远不起
+5. **stale FAT**：`ui-card.fat` 全零残次文件会让 mkfs 跳过、fsck 报 `Logical sector size is zero`——删掉重跑
+6. **smp=1**：`smp=4` MTTCG 同步开销拖垮串口往返，输入超时。一次只改一个变量
+7. **注入白名单**：`fx30-input.c key_mask()` 硬编码只放行 nav 六键+0x7095+门控项，任意键码扫描前必须先修这个，否则试验注定失败
+8. **像素映射对话框**：取消键默认高亮，直接回车；先按方向键会选中 OK，无传感器像素映射永远卡死，只能重启
+9. **pkill 自杀**：`pkill -f navdriver` 会匹配自己命令行。用 `pkill -f 'navdriv[e]r'` 且同一命令行里不得出现裸字样
+10. **wsl 变量展开**：`wsl bash -c "...$VAR..."` 嵌套层会提前展开/吞掉变量——脚本里写全路径，或用 `<<'EOF'` 单引号 heredoc
+11. **守护化**：WSL 会话回收会连坐杀进程——`setsid nohup ... </dev/null` 完全脱离
+12. **会话外拷文件**：`/mnt/e/...` 偶发静默失败，拷贝后必须 `ls` 验证
+
+## QEMU 运行架构要点
+
+- 交互链：keypad.py → `/tmp/navq/` 队列文件（纳秒时间戳命名）→ navdriver.py 按序消费 → 串口 shell 写 `/tmp/fx30-key.request` → guest fx30-input 注入原厂回调
+- 显示：`-display gtk,gl=off` + ramfb 帧缓冲 → WSLg 直出 Windows 桌面；窗口键鼠对相机**永远无意义**（相机无键盘驱动），操控只走注入链
+- `-m 24576`（24GB）硬需求；`.wslconfig` 需配 memory≥27GB
+- 速度优化已应用：loglevel=3、去 initcall_debug、tb-size=1024（在 overlay 的 fx30_qemu.py）
+
+## 未完成事项（接手先看）
+
+1. 动态订阅表（fx30-input.c SetEventKeyList 钩子记录真实键表）→ MODE 等任意键可用
+2. `Backup_sync_all` 持久化链路（参数/语言跨重启保存）
+3. vpool_alloc 渲染停顿根治（上游未解）
+4. RAW 菜单运行时逐值有效性字节（ENTER 禁用门，需 VM 内观察定位）
+5. 0x38d/0x393 槽位变体（可能与位深耦合）
+
+详细状态交接：`docs/09-qemu-wsl2-status.md`；完整部署：`docs/10-qemu-wsl2-deployment.md`
+
+## 真机部署红线
+
+任何固件修改后上真机前**必须清理 WBI**（Warm Boot Image），否则相机从旧快照恢复
+等于没改。流程见上游 report/2026-11-04-fx30-device-burst/。QEMU 验证≠出片验证：
+无 CMOS 不能真拍，RAW 实际编码只能真机验收。

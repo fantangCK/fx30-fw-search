@@ -1,0 +1,4 @@
+# WSL/Linux 脚本必须保持 LF，否则 bash 报 pipefail 等错（见 AGENTS.md 教训）
+*.sh        text eol=lf
+*.py        text eol=lf
+qemu/kit/** text eol=lf
