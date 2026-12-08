@@ -6,6 +6,10 @@ FX30 固件研究工程。工程围绕 FX30 6.00/6.01 的固件结构、服务�
 
 ## QEMU 模拟验证（新主线）
 
+**🏆 2026-12-08：无损压缩 RAW 菜单解锁 QEMU 验证成功**——15 字节等长补丁，
+菜单出现 `非圧縮/ロスレス圧縮/圧縮` 且无损压缩可选中。
+完整方法纪录：[docs/13-rawmenu-how-it-was-done.md](docs/13-rawmenu-how-it-was-done.md)
+
 FX30 6.01 官方固件现在可以在 QEMU 里完整启动到原厂菜单——基于上游
 [chocotan/fx30-qemu](https://github.com/chocotan/fx30-qemu)（MIT）的 WSL2 增强部署：
 
