@@ -26,12 +26,16 @@ from pdt_common import (
     write_and_verify,
 )
 
+# QEMU oracle 实验（docs/16）测定：原厂菜单 setter 选中无损压缩时
+# 唯一写入的是单字节"当前值"属性 0x913a2（BKID 0x2cf01d3），
+# 4 字节数组 0x913a4-7（BKID 0x2cf01d4）保持不动——6.00 阴性根因即写错目标。
+SINGLETON_TARGET_OFFSET = 0x913A2
 TARGET_ARRAY_OFFSETS = range(0x913A4, 0x913A8)
-ACTIVE_TARGET_OFFSET = 0x913A4
+ACTIVE_TARGET_OFFSET = SINGLETON_TARGET_OFFSET
 
 
 def target_bytes(blob):
-    return bytes(blob[o] for o in TARGET_ARRAY_OFFSETS)
+    return bytes([blob[SINGLETON_TARGET_OFFSET]]) + bytes(blob[o] for o in TARGET_ARRAY_OFFSETS)
 
 
 def decode_raw_type(value):
@@ -48,7 +52,7 @@ def decode_raw_type(value):
 
 def print_target_state(blob, label):
     raw = target_bytes(blob)
-    ok(f"{label}: index0={raw[0]:02x} ({decode_raw_type(raw[0])}) array={raw.hex()}")
+    ok(f"{label}: singleton(0x913a2)={raw[0]:02x} ({decode_raw_type(raw[0])}) array(0x913a4-7)={raw[1:].hex()}")
 
 
 def command_env(_args):
@@ -67,12 +71,13 @@ def command_probe(_args):
 
 
 def target_offsets(all_slots):
-    return list(TARGET_ARRAY_OFFSETS) if all_slots else [ACTIVE_TARGET_OFFSET]
+    # oracle: 写入集=单值; --all-slots 时附加数组槽做对照写入(可选实验)
+    return [SINGLETON_TARGET_OFFSET] + (list(TARGET_ARRAY_OFFSETS) if all_slots else [])
 
 
 def command_write(args, value):
     if value == 0x01:
-        warn("实机结论：RAW type 只改 PDT、不改菜单时无法实际使用。本操作只验证/保留参数。")
+        warn("oracle 修正：目标为单值 0x913a2（6.00 写数组属目标错误）。管线是否纯 backup 驱动由本写入验证。")
     pmca, dev = open_checked_session(write_mode=True)
     step("Reading live mem1 PDT before write.")
     before = read_pdt(pmca, dev, from_memory=True)
