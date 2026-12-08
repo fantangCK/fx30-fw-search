@@ -108,6 +108,20 @@ def main():
                 print('PROBE rc', rc, '-> /root/probe.txt', flush=True)
             except Exception as exc:
                 print('PROBE_TIMEOUT', exc, flush=True)
+        elif text.startswith('SH:'):
+            import base64 as _b64
+            try:
+                cmd = _b64.b64decode(text[3:].strip()).decode()
+            except Exception as exc:
+                print('SH_BAD_B64', exc, flush=True)
+                return True
+            print('SH_EXEC', cmd[:80], flush=True)
+            try:
+                out, rc = vm.run(cmd, timeout=180)
+                Path('/root/sh-out.txt').write_bytes(out if isinstance(out, bytes) else str(out).encode())
+                print('SH_DONE rc', rc, '-> /root/sh-out.txt', flush=True)
+            except Exception as exc:
+                print('SH_TIMEOUT', exc, flush=True)
         else:
             print('UNKNOWN_CMD', text, flush=True)
         return True

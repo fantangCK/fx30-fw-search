@@ -6,7 +6,7 @@ pkill -f 'navdriv[e]r' 2>/dev/null
 pkill -f 'qemu-system-aarc[h]64' 2>/dev/null
 sleep 1
 rm -rf /tmp/navq /tmp/navcmd
-echo 'ENTER,MENU,LEFT,DOWN,RIGHT,DOWN,ENTER,ENTER,UP,UP,ENTER,DOWN,DOWN,DOWN,ENTER' > /root/bootseq.txt
+echo 'ENTER,MENU,LEFT,DOWN,RIGHT,DOWN,ENTER,ENTER,UP,UP,ENTER,DOWN,DOWN,ENTER' > /root/bootseq.txt
 NAME="${1:-nav}$(date +%H%M%S)"
 SETTLE="${2:-10}"
 RUN="menu-runs/$NAME"

@@ -47,7 +47,25 @@ rawmenu 审计 enabled:False。
 
 ## 启动脚本演进
 
-`fx30-start.sh` 现固化开机序列（每次启动自动写入 /root/bootseq.txt）：
+## 启动脚本序列（2026-12-09 修正定稿，必须保留）
+
+三个启动脚本变体（文件名区分，不是命令行参数），install.sh 全部部署到 /root/：
+
+| 脚本 | 序列 | 用途 |
+|---|---|---|
+| `fx30-start-rawtest.sh` | `ENTER,MENU,LEFT,DOWN,RIGHT,DOWN,ENTER,ENTER,UP,UP,ENTER,DOWN,DOWN,ENTER`（**14 键**） | RAW 测试：落点=RAW 质量选择器（compressed 出厂选中态） |
+| `fx30-start-shoot.sh` | `ENTER,MENU,LEFT,DOWN,RIGHT,LEFT,DOWN,DOWN,DOWN,DOWN,RIGHT,ENTER,DOWN,RIGHT,RIGHT,ENTER,MENU,MENU,ENTER`（连拍楔形序列） | 连拍/静态影像模式楔入 |
+| `fx30-start.sh` | 同 rawtest（默认=主线） | 默认启动 |
+
+**rawtest 14 键逐键分解**：ENTER(取消像素映射) MENU(开菜单) LEFT(侧边栏)
+DOWN(撮影大类) RIGHT(进页面) DOWN(行下移) ENTER(进画質/画像サイズ設定)
+ENTER(开ファイル形式选择器) UP,UP(移到RAW) ENTER(确认RAW格式→RAW記録方式行动态出现)
+DOWN,DOWN(光标到RAW記録方式行) ENTER(打开RAW质量选择器)。
+
+**修正记录**：旧版为 15 键（尾部 DOWN,DOWN,DOWN,ENTER），用户实测确认
+**DOWN×2+ENTER 即到达**（13=DOWN 14=ENTER），多按的一个 DOWN 会错位，已修正。
+
+旧文档原文：
 
 ```
 ENTER,MENU,LEFT,DOWN,RIGHT,DOWN,ENTER,ENTER,UP,UP,ENTER,DOWN,DOWN,DOWN,ENTER
