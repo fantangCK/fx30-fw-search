@@ -1,0 +1,1852 @@
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=234 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=234 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=235 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=235 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=235 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=235 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=-1022 reply_code=0 bytes=0
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=14 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+echo CAPTURE_BEGIN
+CAPTURE_BEGIN
+/ # echo MARK01c3
+MARK01c3
+/ # /simulation/backup-dump 0x2cf01c3
+o MARK01ca
+/simulation/backup-dump 0x2cf01ca
+echo MARK01cb
+/simulation/backup-dump 0x2cf01cb
+echo MARK01cc
+/simulation/backup-dump 0x2cf01cc
+echo MARK01cd
+/simulation/backup-dump 0x2cf01cd
+echo MARK01ce
+/simulation/backup-dump 0x2cf01ce
+echo MARK01cf
+/simulation/backup-dump 0x2cf01cf
+echo MARK01d0
+/simulation/backup-dump 0x2cf01d0
+echo MARK01d1
+/simulation/backup-dump 0x2cf01d1
+echo MARK01d2
+/simulation/backup-dump 0x2cf01d2
+echo MARK01d3
+/simulation/backup-dump 0x2cfOBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=14 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+01d3
+echo MARK01d4
+/simulation/backup-dump 0x2cf01d4
+echo MARK01d5
+/simulation/backup-dump 0x2cf01d5
+echo MARK01d6
+/simulation/backup-dump 0x2cf01d6
+echo MARK01d7
+/simulation/backup-dump 0x2cf01d7
+echo MARK01d8
+/simulation/backup-dump 0x2cf01d8
+echo MARK01d9
+/simulation/backup-dump 0x2cf01d9
+echo MARK01da
+/simulation/backup-dump 0x2cf01da
+echo MARK01db
+/simulation/backup-dump 0x2cf01db
+echo MARK01dc
+/simulation/backup-dump 0x2cf01dc
+echo MARK01dd
+/simulation/backup-dump 0x2cf01dd
+echo MARK01de
+/simulation/backup-dump 0x2cf01de
+echo MARK01df
+/simulation/backup-dump 0x2cf01df
+echo MARK01e0
+/simulation/backup-dump 0x2cf01e0
+echo MARK01e1
+/simulation/backup-dump 0x2cf01e1
+echo MARK01e2
+/simulation/backup-dump 0x2cf01e2
+echo MARK01e3
+/simulation/backup-dump 0x2cf01e3
+echo MARK01e4
+/simulation/backup-dump 0x2cf01e4
+echo MARK01e5
+/simulation/backup-dump 0x2cf01e5
+echo MARK01e6
+/simulation/backup-dump 0x2cf01e6
+echo MARK01e7
+/simulation/backup-dump 0x2cf01e7
+echo MARK01e8
+/simulation/backup-dump 0x2cf01e8
+echo MARK01e9
+/simulation/backup-dump 0x2cf01e9
+echo MARK01ea
+/simulation/backup-dump 0x2cf01ea
+echo MARK01eb
+/simulation/backup-dump 0x2cf01eb
+echo MARK01ec
+/simulation/backup-dump 0x2cf01ec
+echo MARK01ed
+/simulation/backup-dump 0x2cf01ed
+echo MARK01ee
+/simulation/backup-dump 0x2cf01ee
+echo MARK01ef
+/simulation/backup-dump 0x2cf01ef
+echo MARK01f0
+/simulation/backup-dump 0x2cf01f0
+echo MARK01f1
+/simulation/backup-dump 0x2cf01f1
+echo MARK01f2
+/simulation/backup-dump 0x2cf01f2
+echo MARK01f3
+/simulation/backup-dump 0x2cf01f3
+echo MARK01f4
+/simulation/backup-dump 0x2cf01f4
+echo MARK01f5
+/simulation/backup-dump 0x2cf01f5
+echo MARK01f6
+/simulation/backup-dump 0x2cf01f6
+echo MARK01f7
+/simulation/backup-dump 0x2cf01f7
+echo MARK01f8
+/simulation/backup-dump 0x2cf01f8
+echo MARK01f9
+/simulation/backup-dump 0x2cf01f9
+echo MARK01fa
+/simulation/backup-dump 0x2cf01fa
+echo MARK01fb
+/simulation/backup-dump 0x2cf01fb
+echo MARK01fc
+/simulation/backup-dump 0x2cf01fc
+echo MARK01fd
+/simulation/backup-dump 0x2cf01fd
+echo MARK01fe
+/simulation/backup-dump 0x2cf01fe
+echo MARK01ff
+/simulation/backup-dump 0x2cf01ff
+echo MARK0200
+/simulation/backup-dump 0x2cf0200
+echo MARK0201
+/simulation/backup-dump 0x2cf0201
+echo MARK0202
+/simulation/backup-dump 0x2cf0202
+echo MARK0203
+/simulation/backup-dump 0x2cf0203
+echo MARK0204
+/simulation/backup-dump 0x2cf0204
+echo CAPTURE_END; rc=$?; echo; echo FX30_DONE_2fb47c418c067c60:$rc
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=6 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01c3 datasize=4
+BACKUP_DUMP read=4
+00000000: 40 01 00 00
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01c4
+MARK01c4
+/ # /simulation/backup-dump OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=6 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+0x2cf01c4
+BACKUP_DUMP id=0x2cf01c4 datasize=16
+BACKUP_DUMP read=16
+00000000: 40 01 00 00 40 01 00 00 40 01 00 00 40 01 00 00
+BACKUP_DUMP_DONE shown=16
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=4 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=4 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=17 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01c5
+MARK01c5
+/ # /simulation/backup-dump 0x2cf01c5
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=17 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=16 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01c5 datasize=4
+BACKUP_DUMP read=4
+00000000: 40 01 00 00
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01c6
+MARK01c6
+/ # /simulation/backup-dump 0x2cf01c6
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=16 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01c6 datasize=16
+BACKUP_DUMP read=16
+00000000: 40 01 00 00 40 01 00 00 40 01 00 00 40 01 00 00
+BACKUP_DUMP_DONE shown=16
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=7 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=239 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=239 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+/ # echo MARK01c7
+MARK01c7
+/ # /simulation/backup-dump 0x2cf01c7
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=7 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=7 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=7 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=17 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01c7 datasize=4
+BACKUP_DUMP read=4
+00000000: f0 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=17 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01c8
+MARK01c8
+/ # /simulation/backup-dump 0x2cf01c8
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01c8 datasize=16
+BACKUP_DUMP read=16
+00000000: f0 00 00 00 f0 00 00 00 f0 00 00 00 f0 00 00 00
+BACKUP_DUMP_DONE shown=16
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01c9
+MARK01c9
+/ # /simulation/backup-dump 0x2cf01c9
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=17 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01c9 datasize=4
+BACKUP_DUMP read=4
+00000000: f0 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=17 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01ca
+MARK01ca
+/ # /simulation/backup-dump 0x2cf01ca
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01ca datasize=16
+BACKUP_DUMP read=16
+00000000: f0 00 00 00 f0 00 00 00 f0 00 00 00 f0 00 00 00
+BACKUP_DUMP_DONE shown=16
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01cb
+MARK01cb
+/ # /simulation/backup-dump 0x2cf01cb
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01cb datasize=4
+BACKUP_DUMP read=4
+00000000: f0 00 00 00
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01cc
+MARK01cc
+/ # /simulation/backup-dump 0x2cf01cc
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=16 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01cc datasize=16
+BACKUP_DUMP read=16
+00000000: f0 00 00 00 f0 00 00 00 f0 00 00 00 f0 00 00 00
+BACKUP_DUMP_DONE shown=16
+/ # echo MARK01cd
+MARK01cd
+/ # /simulation/backup-dump 0x2cf01cd
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=16 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01cd datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=8 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=8 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01ce
+MARK01ce
+/ # /simulation/backup-dump 0x2cf01ce
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01ce datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01cf
+MARK01cf
+/ # /simulation/backup-dump 0x2cf01cf
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01cf datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK01d0
+MARK01d0
+/ # /simulation/backup-dump 0x2cf01d0
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01d0 datasize=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=19 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=19 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01d1
+MARK01d1
+/ # /simulation/backup-dump 0x2cf01d1
+BACKUP_DUMP id=0x2cf01d1 datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01d2
+MARK01d2
+/ # /simulation/backup-dump 0x2cf01d2
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01d2 datasize=4
+BACKUP_DUMP read=4
+00000000: 03 03 03 03
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01d3
+MARK01d3
+/ # /simulation/backup-dump 0x2cfOBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+01d3
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01d3 datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+/ # echo MARK01d4
+MARK01d4
+/ # /simulation/backup-dump 0x2cf01d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=8 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=8 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01d4 datasize=4
+BACKUP_DUMP read=4
+00000000: 05 05 05 05
+BACKUP_DUMP_DONE shown=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01d5
+MARK01d5
+/ # /simulation/backup-dump 0x2cf01d5
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01d5 datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01d6
+MARK01d6
+/ # /simulation/backup-dump 0x2cf01d6
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01d6 datasize=4
+BACKUP_DUMP read=4
+00000000: 01 01 01 01
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01d7
+MARK01d7
+/ # /simulation/backup-dump 0x2cf01d7
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01d7 datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=20 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01d8
+MARK01d8
+/ # /simulation/backup-dump 0x2cf01d8
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=20 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01d8 datasize=4
+BACKUP_DUMP read=4
+00000000: 01 01 01 01
+BACKUP_DUMP_DONE shown=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=19 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01d9
+MARK01d9
+/ # /simulation/backup-dump 0x2cf01d9
+BACKUP_DUMP id=0x2cf01d9 datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=19 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01da
+MARK01da
+/ # /simulation/backup-dump 0x2cf01da
+BACKUP_DUMP id=0x2cf01da datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=13 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=13 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01db
+MARK01db
+/ # /simulation/backup-dump 0x2cf01db
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=7 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=7 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=19 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01db datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK01dc
+MARK01dc
+/ # /simulation/backup-dump 0x2cf01dc
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=19 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01dc datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01dd
+MARK01dd
+/ # /simulation/backup-dump 0x2cf01dd
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=3 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01dd datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=3 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=17 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01de
+MARK01de
+/ # /simulation/backup-dump 0x2cf01de
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=17 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=7 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01de datasize=4
+BACKUP_DUMP read=4
+00000000: 01 01 01 01
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01df
+MARK01df
+/ # /simulation/backup-dump 0x2cf01df
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=7 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01df datasize=1
+BACKUP_DUMP read=1
+00000000: 05
+BACKUP_DUMP_DONE shown=1
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01e0
+MARK01e0
+/ # /simulation/backup-dump 0x2cf01e0
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01e0 datasize=4
+BACKUP_DUMP read=4
+00000000: 05 05 05 05
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01e1
+MARK01e1
+/ # /simulation/backup-dump 0x2cf01e1
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01e1 datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=14 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01e2
+MARK01e2
+/ # /simulation/backup-dump 0x2cf01e2
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=14 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=8 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01e2 datasize=4
+BACKUP_DUMP read=4
+00000000: 01 01 01 01
+BACKUP_DUMP_DONE shown=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=8 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01e3
+MARK01e3
+/ # /simulation/backup-dump 0x2cf01e3
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01e3 datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=16 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01e4
+MARK01e4
+/ # /simulation/backup-dump 0x2cf01e4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=16 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01e4 datasize=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+BACKUP_DUMP read=4
+00000000: 01 01 01 01
+BACKUP_DUMP_DONE shown=4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01e5
+MARK01e5
+/ # /simulation/backup-dump 0x2cf01e5
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=8 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01e5 datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK01e6
+MARK01e6
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=8 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+/ # /simulation/backup-dump 0x2cf01e6
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=17 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01e6 datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=17 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01e7
+MARK01e7
+/ # /simulation/backup-dump 0x2cf01e7
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=5 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01e7 datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=5 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=17 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01e8
+MARK01e8
+/ # /simulation/backup-dump 0x2cf01e8
+BACKUP_DUMP id=0x2cf01e8 datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=17 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01e9
+MARK01e9
+/ # /simulation/backup-dump 0x2cf01e9
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=7 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01e9 datasize=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=7 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=20 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=20 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01ea
+MARK01ea
+/ # /simulation/backup-dump 0x2cf01ea
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=19 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01ea datasize=4
+BACKUP_DUMP read=4
+00000000: 01 01 01 01
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=19 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01eb
+MARK01eb
+/ # /simulation/backup-dump 0x2cf01eb
+BACKUP_DUMP id=0x2cf01eb datasize=1
+BACKUP_DUMP read=1
+00000000: 05
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=10 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01ec
+MARK01ec
+/ # /simulation/backup-dump 0x2cf01ec
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=10 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=7 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01ec datasize=4
+BACKUP_DUMP read=4
+00000000: 05 05 05 05
+BACKUP_DUMP_DONE shown=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=7 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01ed
+MARK01ed
+/ # /simulation/backup-dump 0x2cf01ed
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01ed datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK01ee
+MARK01ee
+/ # /simulation/backup-dump 0x2cf01ee
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=14 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01ee datasize=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=14 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP read=4
+00000000: 01 01 01 01
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01ef
+MARK01ef
+/ # /simulation/backup-dump 0x2cf01ef
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=19 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=19 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01ef datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK01f0
+MARK01f0
+/ # /simulation/backup-dump 0x2cf01f0
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=14 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01f0 datasize=4
+BACKUP_DUMP read=4
+00000000: 01 01 01 01
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=14 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01f1
+MARK01f1
+/ # /simulation/backup-dump 0x2cf01f1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=20 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=20 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01f1 datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=19 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01f2
+MARK01f2
+/ # /simulation/backup-dump 0x2cf01f2
+BACKUP_DUMP id=0x2cf01f2 datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=19 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01f3
+MARK01f3
+/ # /simulation/backup-dump 0x2cf01f3
+BACKUP_DUMP id=0x2cf01f3 datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=16 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+/ # echo MARK01f4
+MARK01f4
+/ # /simulation/backOBS SND_MSG_OTHER tid=234 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=234 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+up-dump 0x2cf01f4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=16 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=10 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01f4 datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=10 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01f5
+MARK01f5
+/ # /simulation/backup-dump 0x2cf01f5
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01f5 datasize=1
+BACKUP_DUMP read=1
+00000000: 00
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK01f6
+MARK01f6
+/ # /simulation/backup-dump 0x2cf01f6
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=10 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=10 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=3 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01f6 datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=3 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=16 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=16 result=0 reply_code=0x15 bytes=28
+/ # echo MARK01f7
+MARK01f7
+/ # /simulation/backup-dump 0x2cf01f7
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=10 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01f7 datasize=1
+BACKUP_DUMP read=1
+00000000: 08
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK01f8
+MARK01f8
+/ # /simulation/backup-dump 0x2cf01f8
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=10 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01f8 datasize=4
+BACKUP_DUMP read=4
+00000000: 08 08 08 08
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01f9
+MARK01f9
+/ # /simulation/backup-dump 0x2cf01f9
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=19 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=19 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01f9 datasize=1
+BACKUP_DUMP read=1
+00000000: 03
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK01fa
+MARK01fa
+/ # /simulation/backup-dump 0x2cf01fa
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=6 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=6 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01fa datasize=4
+BACKUP_DUMP read=4
+00000000: 02 02 02 02
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01fb
+MARK01fb
+/ # /simulation/backup-dump 0x2cf01fb
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01fb datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK01fc
+MARK01fc
+/ # /simulation/backup-dump 0x2cf01fc
+BACKUP_DUMP id=0x2cf01fc datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=17 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01fd
+MARK01fd
+/ # /simulation/backup-dump 0x2cf01fd
+BACKUP_DUMP id=0x2cf01fd datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=17 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=234 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=234 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=6 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=6 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK01fe
+MARK01fe
+/ # /simulation/backup-dump 0x2cf01fe
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf01fe datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK01ff
+MARK01ff
+/ # /OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+simulation/backup-dump 0x2cf01ff
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=16 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf01ff datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=16 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo MARK0200
+MARK0200
+/ # /simulation/backup-dump 0x2cf0200
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=15 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf0200 datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=15 result=0 reply_code=0x15 bytes=28
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=234 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=234 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=0 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=0 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=6 enter caller=/usr/lib/appFw.so+0x16f1de4
+/ # echo MARK0201
+MARK0201
+/ # /simulation/backup-dump 0x2cf0201
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=6 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf0201 datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+/ # echo MARK0202
+MARK0202
+/ # /simulation/backup-dump 0x2cf0202
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=2 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+BACKUP_DUMP id=0x2cf0202 datasize=4
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=2 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+/ # echo MARK0203
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=18 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=1 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+MARK0203
+/ # /simulation/backup-dump 0x2cf0203
+BACKUP_DUMP id=0x2cf0203 datasize=1
+BACKUP_DUMP read=1
+00000000: 01
+BACKUP_DUMP_DONE shown=1
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=1 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=5 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=5 result=0 reply_code=0x15 bytes=28
+/ # echo MARK0204
+MARK0204
+/ # /simulation/backup-dump 0x2cf0204
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+BACKUP_DUMP id=0x2cf0204 datasize=4
+BACKUP_DUMP read=4
+00000000: 00 00 00 00
+BACKUP_DUMP_DONE shown=4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=8 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+/ # echo CAPTURE_END; rc=$?; echo; echo FX30_DONE_2fb47c418c067c60:$rc
+CAPTURE_END
+
+FX30_DONE_2fb47c418c067c60:0
+/ # OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=8 result=-1022 reply_code=0 bytes=0
+OBS SND_MSG_OTHER tid=320 dest=0x8288076c code=0 bytes=40 source=0x8288076c caller=0x7fa287a368
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS SND_MSG_OTHER tid=258 dest=0x8280074d code=0 bytes=12 source=0x8288076c caller=0x7fa287a620
+OBS SND_MSG_OTHER tid=258 dest=0x8280084e code=0 bytes=8 source=0x8288076c caller=0x7fa287a7d4
+OBS SND_MSG_OTHER tid=233 dest=0x5503e0 code=0x15 bytes=28 source=0x830128 caller=0x7f63962784
+OBS SND_MSG_PAYLOAD tid=233 dest=0x5503e0 code=0x15 payload=000015000000000000000000000000000000000000000000
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=25 enter caller=/usr/lib/appFw.so+0x16f1de4
+OBS KEY_RECV tid=320 pid=230 code=0x150000 status=0 bytes=28
+OBS RCV_MSG_TMO tid=320 queue=0x5503e0 timeout=25 result=0 reply_code=0x15 bytes=28
+OBS SND_SYNC_OTHER tid=428 dest=0x3e014d code=0 bytes=112 source=0xa5a5a5a5 caller=0x7fb7e8dae4
+OBS RCV_MSG_WAIT tid=320 queue=0x5503e0 timeout=18 enter caller=/usr/lib/appFw.so+0x16f1de4
