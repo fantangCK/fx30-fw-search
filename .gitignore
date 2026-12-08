@@ -11,3 +11,4 @@ qemu/*
 !qemu/kit/
 !qemu/kit/**
 reference/fx30-qemu/
+reference/pilot/

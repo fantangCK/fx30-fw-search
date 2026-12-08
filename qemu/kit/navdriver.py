@@ -63,7 +63,8 @@ def main():
         return True
 
     def handle(vm, text):
-        text = text.strip().upper()
+        rawtext = text.strip()
+        text = rawtext.upper()
         if not text:
             return True
         if text == 'QUIT':
@@ -108,20 +109,22 @@ def main():
                 print('PROBE rc', rc, '-> /root/probe.txt', flush=True)
             except Exception as exc:
                 print('PROBE_TIMEOUT', exc, flush=True)
-        elif text.startswith('SH:'):
-            import base64 as _b64
+        elif rawtext.startswith('SHX:'):
             try:
-                cmd = _b64.b64decode(text[3:].strip()).decode()
+                cmd = bytes.fromhex(rawtext[4:].strip()).decode()
             except Exception as exc:
-                print('SH_BAD_B64', exc, flush=True)
+                print('SHX_BAD_HEX', exc, flush=True)
                 return True
-            print('SH_EXEC', cmd[:80], flush=True)
+            print('SHX_EXEC len', len(cmd), flush=True)
             try:
-                out, rc = vm.run(cmd, timeout=180)
-                Path('/root/sh-out.txt').write_bytes(out if isinstance(out, bytes) else str(out).encode())
-                print('SH_DONE rc', rc, '-> /root/sh-out.txt', flush=True)
+                out, rc = vm.run(cmd, timeout=300)
+                n = len(list(Path('/root').glob('sh-out-*.txt')))
+                data = out if isinstance(out, bytes) else str(out).encode()
+                (Path('/root') / ('sh-out-%02d.txt' % n)).write_bytes(data)
+                Path('/root/sh-out.txt').write_bytes(data)
+                print('SHX_DONE rc', rc, flush=True)
             except Exception as exc:
-                print('SH_TIMEOUT', exc, flush=True)
+                print('SHX_TIMEOUT', exc, flush=True)
         else:
             print('UNKNOWN_CMD', text, flush=True)
         return True
