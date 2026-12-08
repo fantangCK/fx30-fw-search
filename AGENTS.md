@@ -79,8 +79,11 @@ tools/patch-appfw-rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, 
 1. 动态订阅表（fx30-input.c SetEventKeyList 钩子记录真实键表）→ MODE 等任意键可用
 2. `Backup_sync_all` 持久化链路（参数/语言跨重启保存）
 3. vpool_alloc 渲染停顿根治（上游未解）
-4. RAW 菜单运行时逐值有效性字节（ENTER 禁用门，需 VM 内观察定位）
-5. 0x38d/0x393 槽位变体（可能与位深耦合）
+
+~~RAW 菜单~~ **已于 2026-12-08 QEMU 验证通过**（v2 三槽 15 字节补丁）：
+菜单行出现/三选项齐全/无损压缩可选中。见 `docs/12-rawmenu-v2-success.md`。
+注意：三槽是状态互斥切换（运行时状态=3 → 0x38d/0x393 组，≠3 → 0x387 组），
+只补单槽必然阴性。真机出片验证仍未做（capture_verified=false）。
 
 详细状态交接：`docs/09-qemu-wsl2-status.md`；完整部署：`docs/10-qemu-wsl2-deployment.md`
 

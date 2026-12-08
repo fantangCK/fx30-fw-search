@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Offline FX30 RAW File Type menu exposure patch builder (equal-length).
+"""Offline FX30 RAW File Type menu exposure patch builder v2 (equal-length).
 
-Derived from the static evidence chain in docs/04/05 and the upstream
-hidden-menu scan. The patch mirrors the product-8 row set of the original
-menu (Uncompressed / Lossless Comp / Compressed): it flips the whole-parameter
-support byte for param 0x387, the parent-record product column byte, and the
-three leaf-record product column bytes. Everything else - original callbacks,
-validity logic, runtime inhibition - stays untouched.
-
-Iteration-1 scope decisions (documented in docs/08):
-- only the 0x387 group; the 0x38d/0x393 slot groups keep original gating
-- Lossless Comp L/M/S rows stay hidden (high-resolution-body rows)
-- duplicate Compressed row 0x10 (product-6 row) must NOT be flipped, or the
-  menu would show two Compressed entries
+v2 iteration: extends the v1 single-slot patch to all three RAW File Type
+slot-parameter groups (0x387 / 0x38d / 0x393). Rationale: the FX30 consolidated
+cinema menu does not document which slot the stills quality page binds; v1
+patched only 0x387 and the entry did not appear (QEMU rawauto233032 evidence).
+Each slot gets the same 5-byte treatment: whole-parameter support byte, parent
+product-column byte, and three leaf product-column bytes (Uncompressed /
+Lossless Comp / Compressed). Lossless Comp L/M/S rows and the duplicate
+product-6 Compressed rows stay hidden in every slot.
 
 This tool only reads/writes local files. It never touches a camera.
 """
@@ -27,7 +23,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 for candidate in (REPO_ROOT / "qemu" / "workspace" / "fx30-qemu" / "tools",
-                  REPO_ROOT / "reference" / "fx30-qemu" / "tools"):
+                  REPO_ROOT / "reference" / "fx30-qemu" / "tools",
+                  Path(__file__).resolve().parent):
     if (candidate / "fx30_elf.py").exists():
         sys.path.insert(0, str(candidate))
         break
@@ -36,28 +33,48 @@ from fx30_elf import Elf, RELA  # noqa: E402
 
 APPFW_SHA256 = "72d9136ff0ace1a10220f3da354fb61b1b8aa61236b62f5a42d5cbe4afb24883"
 APPFW_SIZE = 79_032_104
-PROFILE = "appfw-native-rawmenu-v1"
+PROFILE = "appfw-native-rawmenu-v2"
 FX30_PRODUCT_COLUMN = 7
 MENU_FILE_DELTA = 0x10000
 
-# param 0x387 group (main RAW File Type menu records)
-PARENT = 0x4406848
-ROWS = {
-    "uncompressed": 0x43EB038,   # id 0xa, model value 0
-    "lossless": 0x43EB0D0,       # id 0xb, model value 1
-    "compressed": 0x43EB330,     # id 0xf, model value 5
+# slot parameter groups: parent VA, parent display callback, support byte VA,
+# rows keyed by type -> (row VA, row id, model value, validity callback)
+SLOTS = {
+    0x387: {
+        "parent": 0x4406848, "parent_display": 0x1DE42D0, "support": 0x37E0894,
+        "rows": {
+            "uncompressed": (0x43EB038, 0x0A, 0, 0x1E31268),
+            "lossless":     (0x43EB0D0, 0x0B, 1, 0x1E31230),
+            "compressed":   (0x43EB330, 0x0F, 5, 0x1E31150),
+        },
+    },
+    0x38D: {
+        "parent": 0x44072A0, "parent_display": 0x1E339CC, "support": 0x37E089C,
+        "rows": {
+            "uncompressed": (0x43F4408, 0x26, 0, 0x1E30CF0),
+            "lossless":     (0x43F44A0, 0x27, 1, 0x1E30CB8),
+            "compressed":   (0x43F4700, 0x2B, 5, 0x1E30BD8),
+        },
+    },
+    0x393: {
+        "parent": 0x4407340, "parent_display": 0x1DE4310, "support": 0x37E08A4,
+        "rows": {
+            "uncompressed": (0x43F4830, 0x42, 0, 0x1E304D8),
+            "lossless":     (0x43F48C8, 0x43, 1, 0x1E304A0),
+            "compressed":   (0x43F4B28, 0x47, 5, 0x1E303C0),
+        },
+    },
 }
-ROW_IDS = {"uncompressed": 0xA, "lossless": 0xB, "compressed": 0xF}
-ROW_VALUES = {"uncompressed": 0, "lossless": 1, "compressed": 5}
-ROW_VALIDITY = {"uncompressed": 0x1E31268, "lossless": 0x1E31230, "compressed": 0x1E31150}
-PARAM_SUPPORT = 0x37E0894  # (0x387, 0) entry value byte; VA == FILE in this LOAD
 
-# reference-only rows that must stay hidden in this profile
+# reference-only rows that must stay hidden in this profile (all slots):
+# lossless L/M/S resolution variants + duplicate product-6 compressed rows
 NEGATIVE_ROWS = {
-    "lossless_l": 0x43EB168,
-    "lossless_m": 0x43EB200,
-    "lossless_s": 0x43EB298,
-    "compressed_dup": 0x43EB3C8,
+    "387_lossless_l": 0x43EB168, "387_lossless_m": 0x43EB200,
+    "387_lossless_s": 0x43EB298, "387_compressed_dup": 0x43EB3C8,
+    "38d_lossless_l": 0x43F4538, "38d_lossless_m": 0x43F45D0,
+    "38d_lossless_s": 0x43F4668, "38d_compressed_dup": 0x43F4798,
+    "393_lossless_l": 0x43F4960, "393_lossless_m": 0x43F49F8,
+    "393_lossless_s": 0x43F4A90, "393_compressed_dup": 0x43F4BC0,
 }
 
 
@@ -82,25 +99,23 @@ def patch_bytes(source, expected_sha256=APPFW_SHA256):
         return elf.file_offset(va)
 
     # ---- structural identity checks -------------------------------------
-    require(off(PARENT) == PARENT - MENU_FILE_DELTA, "parent FILE/VA mapping mismatch")
-    require(read(PARENT + 0x34, "<I")[0] >= 3, "parent item count implausible")
-    require(read(PARENT + 0x44, "<I") == (0x387,), "parent parameter mismatch")
-    # parent callbacks: display/getter/setter/command are the audited originals
-    require(read(PARENT + 0x50, "<Q") == (0x1DE42D0,), "parent display callback mismatch")
-    require(read(PARENT + 0x58, "<Q") == (0x1E312A0,), "parent getter mismatch")
-    require(read(PARENT + 0x60, "<Q") == (0x1E48E90,), "parent setter mismatch")
-
-    for name, row in ROWS.items():
-        require(read(row, "<I") == (ROW_IDS[name],), f"{name} row id mismatch")
-        require(read(row + 0x40, "<III")[:2] == (ROW_VALUES[name], 0x387),
-                f"{name} row value/parameter mismatch")
-        require(read(row + 0x38, "<Q") == (0x1E34708,), f"{name} display callback not constant-true")
-        require(read(row + 0x78, "<Q") == (ROW_VALIDITY[name],), f"{name} validity callback mismatch")
+    for param, slot in SLOTS.items():
+        parent = slot["parent"]
+        require(off(parent) == parent - MENU_FILE_DELTA, hex(param) + " parent FILE/VA mapping mismatch")
+        require(read(parent + 0x34, "<I")[0] >= 3, hex(param) + " parent item count implausible")
+        require(read(parent + 0x44, "<I") == (param,), hex(param) + " parent parameter mismatch")
+        require(read(parent + 0x50, "<Q") == (slot["parent_display"],),
+                hex(param) + " parent display callback mismatch")
+        for name, (row, row_id, value, validity) in slot["rows"].items():
+            tag = hex(param) + " " + name
+            require(read(row, "<I") == (row_id,), tag + " row id mismatch")
+            require(read(row + 0x40, "<III")[:2] == (value, param), tag + " row value/parameter mismatch")
+            require(read(row + 0x38, "<Q") == (0x1E34708,), tag + " display callback not constant-true")
+            require(read(row + 0x78, "<Q") == (validity,), tag + " validity callback mismatch")
+        require(read(slot["support"] - 4, "<II") == (param, 0),
+                hex(param) + " whole-parameter support entry mismatch")
     for name, row in NEGATIVE_ROWS.items():
-        require(read(row + 0x40, "<III")[:1][0] in (2, 3, 4, 5), f"{name} negative row drifted")
-
-    require(read(PARAM_SUPPORT - 4, "<II") == (0x387, 0),
-            "whole-parameter support entry mismatch")
+        require(read(row + 0x40, "<III")[:1][0] in (2, 3, 4, 5), name + " negative row drifted")
 
     # ---- gate byte collection -------------------------------------------
     gates = []
@@ -112,18 +127,20 @@ def patch_bytes(source, expected_sha256=APPFW_SHA256):
                       "parameter_id": hex(parameter), "model_value": value,
                       "before": "00", "after": "01"})
 
-    gate("whole_parameter_support", PARAM_SUPPORT, 0x387)
-    gate("parent_visibility", PARENT + 0x2B + FX30_PRODUCT_COLUMN, 0x387)
-    for name, row in ROWS.items():
-        gate("leaf_visibility_" + name, row + 0x1B + FX30_PRODUCT_COLUMN, 0x387, ROW_VALUES[name])
+    for param, slot in SLOTS.items():
+        gate("whole_parameter_support_" + hex(param), slot["support"], param)
+        gate("parent_visibility_" + hex(param), slot["parent"] + 0x2B + FX30_PRODUCT_COLUMN, param)
+        for name, (row, row_id, value, validity) in slot["rows"].items():
+            gate("leaf_visibility_" + hex(param) + "_" + name,
+                 row + 0x1B + FX30_PRODUCT_COLUMN, param, value)
 
     gate_vas = sorted(int(entry["va"], 16) for entry in gates)
-    require(len(gates) == len(set(gate_vas)) == 5, "unexpected product gate count")
+    require(len(gates) == len(set(gate_vas)) == 15, "unexpected product gate count")
 
     # no active R_AARCH64_RELATIVE relocation may overlap a patched byte
-    for slot, kind, target in RELA.iter_unpack(elf.rela_bytes):
-        index = bisect_left(gate_vas, slot)
-        require(index == len(gate_vas) or gate_vas[index] >= slot + 8,
+    for slot_va, kind, target in RELA.iter_unpack(elf.rela_bytes):
+        index = bisect_left(gate_vas, slot_va)
+        require(index == len(gate_vas) or gate_vas[index] >= slot_va + 8,
                 "relocation overwrites a product gate")
 
     output = bytearray(source)
@@ -132,12 +149,10 @@ def patch_bytes(source, expected_sha256=APPFW_SHA256):
     changed = [index for index, (before, after) in enumerate(zip(source, output)) if before != after]
     require(changed == sorted(int(entry["file_offset"], 16) for entry in gates),
             "patch escaped the approved bytes")
-    # negative control: hidden rows untouched
+    # negative control: hidden rows untouched in every slot
     for row in NEGATIVE_ROWS.values():
         require(output[off(row + 0x1B + FX30_PRODUCT_COLUMN)] == 0,
                 "negative-control row was modified")
-    require(output[off(0x37E089C)] == 0 and output[off(0x37E08A4)] == 0,
-            "slot support bytes must stay pristine in this profile")
 
     audit = {
         "profile": PROFILE,
@@ -146,8 +161,8 @@ def patch_bytes(source, expected_sha256=APPFW_SHA256):
         "changed_file_offsets": [hex(index) for index in changed],
         "gates": gates,
         "product_column": FX30_PRODUCT_COLUMN,
-        "row_set": "product-8 mirror: uncompressed/lossless/compressed",
-        "deferred": ["param 0x38d/0x393 slot groups", "lossless L/M/S rows",
+        "row_set": "product-8 mirror x3 slots: uncompressed/lossless/compressed",
+        "deferred": ["lossless L/M/S rows",
                      "runtime per-value validity bytes (observed in VM, not patched)"],
         "runtime_exclusion_preserved": True,
         "resources_preserved": True,
