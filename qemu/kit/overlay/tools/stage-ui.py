@@ -31,6 +31,10 @@ hevc_compact=os.environ.get('FX30_HEVC_COMPACT') == '1'
 pixel_enabled=os.environ.get('FX30_PIXEL_SHIFT') == '1'
 focus_enabled=os.environ.get('FX30_MOVIE_FOCUS') == '1'
 rawmenu_enabled=os.environ.get('FX30_RAW_MENU') == '1'
+pilot_enabled=os.environ.get('FX30_PILOT') == '1'
+pilot_audit={'enabled':pilot_enabled}
+if pilot_enabled and (burst_enabled or hevc_enabled or pixel_enabled or focus_enabled):
+    raise ValueError('FX30_PILOT currently composes only with FX30_RAW_MENU')
 if hevc_compact and not hevc_enabled:
     raise ValueError('FX30_HEVC_COMPACT requires FX30_HEVC30')
 combo = appfw_enabled and rawmenu_enabled and not (hevc_enabled or pixel_enabled or focus_enabled or burst_enabled)
@@ -113,24 +117,62 @@ if focus_enabled:
         raise ValueError('derived movie-focus appFw.so readback mismatch')
     focus_audit['enabled']=True
     derived_manifest.write_text(json.dumps(focus_audit,indent=2,sort_keys=True)+'\n')
+if pilot_enabled:
+    spec=importlib.util.spec_from_file_location('patch_appfw_pilot', ROOT/'tools/patch-appfw-pilot.py')
+    pilot_module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pilot_module)
+    base_bytes=original_appfw.read_bytes()
+    patched,pilot_audit=pilot_module.patch_bytes(base_bytes, expected_sha256=pilot_module.APPFW_SHA256)
+    pilot_derived=KIT/'appfw-pilot'/'appFw.so'
+    if pilot_derived.is_symlink() or (pilot_derived.exists() and pilot_derived.samefile(original_appfw)):
+        raise ValueError('refusing pilot appFw output alias')
+    pilot_derived.parent.mkdir(exist_ok=True)
+    pilot_derived.write_bytes(patched)
+    if pilot_derived.read_bytes() != patched:
+        raise ValueError('derived pilot appFw.so readback mismatch')
+    pilot_audit['enabled']=True
+    pilot_audit['chained_on']='pristine'
+    (pilot_derived.parent/'manifest.json').write_text(json.dumps(pilot_audit,indent=2,sort_keys=True)+'\n')
 if rawmenu_enabled:
     spec=importlib.util.spec_from_file_location('patch_appfw_rawmenu', ROOT/'tools/patch-appfw-rawmenu.py')
     rawmenu_module=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rawmenu_module)
-    base_bytes=derived_appfw.read_bytes() if appfw_enabled else original_appfw.read_bytes()
-    patched,rawmenu_audit=rawmenu_module.patch_bytes(base_bytes, expected_sha256=(None if appfw_enabled else rawmenu_module.APPFW_SHA256))
+    if pilot_enabled:
+        base_bytes=(KIT/'appfw-pilot'/'appFw.so').read_bytes()
+    elif appfw_enabled:
+        base_bytes=derived_appfw.read_bytes()
+    else:
+        base_bytes=original_appfw.read_bytes()
+    patched,rawmenu_audit=rawmenu_module.patch_bytes(base_bytes, expected_sha256=(None if (appfw_enabled or pilot_enabled) else rawmenu_module.APPFW_SHA256))
     derived_appfw.parent.mkdir(exist_ok=True)
     derived_appfw.write_bytes(patched)
     if derived_appfw.read_bytes() != patched:
         raise ValueError('derived rawmenu appFw.so readback mismatch')
     rawmenu_audit['enabled']=True
     derived_manifest.write_text(json.dumps(rawmenu_audit,indent=2,sort_keys=True)+'\n')
-appfw_source=derived_appfw if appfw_enabled or hevc_enabled or pixel_enabled or focus_enabled or rawmenu_enabled else original_appfw
+if appfw_enabled or hevc_enabled or pixel_enabled or focus_enabled or rawmenu_enabled:
+    appfw_source=derived_appfw
+elif pilot_enabled:
+    appfw_source=KIT/'appfw-pilot'/'appFw.so'
+else:
+    appfw_source=original_appfw
 appfw_target.chmod(0o755)
 shutil.copy2(appfw_source,appfw_target)
 appfw_target.chmod(0o555)
 if sha256_file(appfw_target) != sha256_file(appfw_source):
     raise ValueError('staged appFw.so readback mismatch')
+pilotso_target=root/'usr/lib/pilot_fx30.so'
+if pilot_enabled:
+    pilotso_src=KIT/'pilot_fx30.so'
+    if not pilotso_src.exists() or pilotso_src.is_symlink():
+        raise ValueError('runtime/analysis/pilot_fx30.so missing; re-run install.sh')
+    if pilotso_target.exists(): pilotso_target.chmod(0o755)
+    shutil.copy2(pilotso_src,pilotso_target)
+    pilotso_target.chmod(0o555)
+else:
+    if pilotso_target.exists():
+        pilotso_target.chmod(0o755)
+        pilotso_target.unlink()
 for source in (KIT/'ui').iterdir():
     if source.is_file():
         shutil.copy2(source, root/'simulation'/source.name)
@@ -232,7 +274,7 @@ if os.environ.get('FX30_CAPTURE_INPUT_PROBE') == '1':
 if burst_enabled:
     settings=settings.replace('export LD_PRELOAD=', 'export FX30_BURST_CONFIG=1\nexport LD_PRELOAD=', 1)
     settings += '(sleep 8; /simulation/backup-dump 0x02cf013b 1; /simulation/backup-dump 0x02cf02ae 1) &\n'
-if appfw_enabled or pixel_enabled:
+if appfw_enabled or pixel_enabled or pilot_enabled:
     settings=settings.replace('export LD_PRELOAD=', 'export FX30_NATIVE_STILL=1\nexport LD_PRELOAD=', 1)
 if pixel_enabled:
     settings=settings.replace('export LD_PRELOAD=', 'export FX30_PIXEL_SHIFT_OBSERVE=1\nexport LD_PRELOAD=', 1)
@@ -269,6 +311,7 @@ manifest={'schema':1,'model':'0x11030082','version':'6.01',
           'appfw_pixel_shift':pixel_audit,
           'appfw_movie_focus':focus_audit,
           'appfw_rawmenu':rawmenu_audit,
+          'appfw_pilot':pilot_audit,
           'cpio':{'path':output.name,'size':size,'sha256':sha256_file(output)},
           'guest_files':{str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest()
                          for p in [root/'cp/SysSound.bin',target,usb_target,*sorted((root/'simulation').glob('*.so')),
@@ -277,7 +320,9 @@ if burst_enabled:
     manifest['guest_files']['simulation/Backup-burst.bin']=sha256_file(burst_image)
 if ntsc_enabled:
     manifest['guest_files']['simulation/Backup-ntsc.bin']=sha256_file(ntsc_image)
-if appfw_enabled or hevc_enabled or pixel_enabled or focus_enabled or rawmenu_enabled:
+if appfw_enabled or hevc_enabled or pixel_enabled or focus_enabled or rawmenu_enabled or pilot_enabled:
     manifest['guest_files']['usr/lib/appFw.so']=sha256_file(appfw_target)
+if pilot_enabled:
+    manifest['guest_files']['usr/lib/pilot_fx30.so']=sha256_file(pilotso_target)
 (KIT/'ui-assets.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
 print('UI_CPIO',size)
