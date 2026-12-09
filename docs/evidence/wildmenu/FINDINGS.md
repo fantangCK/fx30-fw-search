@@ -328,3 +328,29 @@ pilot_worker started
 - dumps/md nothing deleted, organized only (dumps/ sorted into frames/pdt/scripts/misc)
 - exfat QEMU: theoretical sparse-image trick exists but deprioritized - fat32 proven sufficient
 - every test must boot from zero (user directive)
+
+## ROUND 12 - OFFICIAL LOG CONFIRMATION + FAST EXTRACTION PIPELINE (2026-12-09)
+
+### DEFINITIVE PROOF — module log.txt extracted from virtual SD card:
+```
+Pilot startup: Fsys mount succeeded on drive A (mount_flags=0, optional_features=enabled, gate=open)
+Pilot modules.json loaded count=1
+name=menuui.so Pilot module loading index=1/1 path=/tmp_wbshd/pilot/modules/menuui.so
+1970-01-01T00:00:12Z PILOT_UI_READY group=0x535 list=0x293 detail=0x1c3 nav=lifecycle-v1 focus=typed-layout-v2 lv=text-widget-v5
+1970-01-01T00:00:12Z name=menuui.so Pilot module initialized index=1/1 status=0
+PILOT_FUSE state=COMPLETE package=7A91C65EAF02ACB3
+```
+- NOTE: runtime ids (group=0x535 list=0x293) differ from release-notes (0x31/0x277) — likely dynamic or build-variant; detail=0x1c3 matches
+- MODULES dir contains MENUUI + MENU_UI subdirs
+
+### fast extraction pipeline (answers "speedup guest->WSL")
+channel: SHX hex-encoded probe -> guest `dd skip=X count=N | gzip` -> serial -> ONLCR reversal -> FAT32 parse
+- serial carries binary fine BUT tty ONLCR corrupts \n -> \r\n; reversal is deterministic (\r followed by \n = delete \r), verified by gzip CRC
+- key trick: FAT table from one full capture lets you compute exact dd skip/count windows later - transfers shrink to <1KB compressed
+- guest busybox lacks: head tail wc strings od hexdump base64 stty gzip-HAS dd cat ls echo printf
+- SHX protocol: queue file content must be `SHX:` + hex(command); $variables get eaten in transit - no shell loops with vars
+- tool: qemu/kit/overlay/tools/extract-mmca.py
+
+### remaining
+- visual confirmation still blocked (key injection broken when module active)
+- card layout: LOG.TXT fragmented (clusters 133 + 19029) - camera PRIVATE allocations push pilot files high
