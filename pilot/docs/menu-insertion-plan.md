@@ -141,3 +141,13 @@ FX30 是否也有 libJiritsu/JIT 加载链? 若有则零刷机交付路径成立
 - Pilot 菜单用英文命名
 - 两个开关: RAW file type menu ON/OFF, burst menu ON/OFF
 - 最终交付基于 Pilot 框架(boot hook+pilot.so+modules),非定制hack
+
+## 产品规格定案（用户 2025-12-09 最终确认）
+```
+插入位置: 主菜单最后一个大类「セットアップ(设置)」的子菜单里新增一行 "Pilot"
+          —— 不是顶层大类行!
+Pilot 页面内容(英文):
+  RAW Menu   ON/OFF   → 写15字节可见性组(字节表在 pilotmod-preload.c)
+  Burst Menu ON/OFF   → 写连拍可见性字节组
+参考: a6700 wildcard 即放在 Setup→Operation Customize 组,同思路
+```
