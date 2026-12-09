@@ -71,3 +71,88 @@
 - menu insertion proper impl = modules/menu_ui/pilot_menu_ui.c (a6700-only, needs sdk/pilot_target_fx30_fw601.h port)
 - FX30 island dlopens /usr/lib/pilot_fx30.so (validated in QEMU earlier)
 - user direction: firmware injection + SD card JSON driven modules for menu
+
+## ROUND 4 - real framework + module loading (2026-12-09 late)
+
+### user provided REAL binaries (drop at E:\ root, copied to WSL /root/)
+- pilot_fx30.so = real Pilot framework v0.2.0 FX30 build (exports pilot_fx30_get_api/v1_on_mount/v1_marker, GLIBC max 2.17 safe)
+- pilot_menu_ui_fx30.so = menu_ui module FX30 port (HAS FX30-specific impl: g_fx30_nonsetting_array 64KB buffer, install_pilot_menu_ui fxns, full validation chain)
+- module LACKS pilot_module_model_fx30 symbol (framework string present) - possible silent skip cause, unverified
+
+### FSYS_FILE_TRACE in console.log = decisive evidence channel (file-media-config.so preload shim)
+- drive letter is A: (mount /nondev/rm3 file-backed media backed by /image_mmca copied from simulation/ui-card.fat)
+- framework chain observed: Mkdir /pilot -> open disable -> create log.txt OK -> open modules.json
+
+### FAT image pitfalls (SOLVED iteratively)
+- original ui-card.fat was FAT16 - irrelevant, same error on FAT32
+- ROOT CAUSE 1: ".json" = 4-char extension - NOT 8.3 clean! Linux writes LFN entries + mangled SFN MODULE~1JSO. QEMU file-media backend CANNOT resolve. Camera ecosystem is all-8.3 (DSC00001.ARW)
+- FIX 1: patched framework binary string "modules.json"->"modules.jsn" (pilot_fx30_patched.so), card uses clean 8.3 names (MODULES.JSN, MENUUI.SO uppercase-written to avoid LFN)
+- RESULT: modules.jsn opened successfully!
+- ROOT CAUSE 2: modules go DIRECTLY in /pilot/ not /pilot/modules/ (trace showed A:/pilot/menuui.so access)
+- ROOT CAUSE 3: modules.json format = OBJECT MAP not array: {"modules":{"menuui.so":true}} (from gui/src-tauri/sdcard.rs - authoritative)
+- array format guess {"modules":["menuui.so"]} gets silently rejected
+
+### open questions
+- does module init run now? (pilot_module_init has api version checks cmp#0x1/cmp#0x57)
+- model symbol absence effect unknown
+- where does menu_ui insert visually (maybe not page44!)
+
+## ROUND 5 critical reasoning (2026-12-09 end of session)
+
+### json format confirmed (gui/src-tauri/sdcard.rs authoritative)
+{"modules":{"<filename.so>":true}} - OBJECT MAP, values are enable booleans
+
+### KEY THEORY (untested): filename case mismatch
+- framework ENUMERATES /pilot/ dir for .so files (proven: boot A accessed menuui.so even when json named pilot_menu_ui.so)
+- QEMU file-media backend reports FAT raw names = UPPERCASE "MENUUI.SO"
+- json key "menuui.so" lowercase != enum result "MENUUI.SO" -> treated as DISABLED/unlisted -> never loaded
+- NEXT EXPERIMENT: json key uppercase {"modules":{"MENUUI.SO":true}}
+
+### evidence channels ranked
+1. FSYS_FILE_TRACE in console.log - RELIABLE, cheap, use this first
+2. memory oracle scanning - works but scan scripts need correct VMA detection (largest rw vma >1GB, NO early break)
+3. SHX serial shell - VERY slow, dangerous (128MB grep killed qemu via memory pressure), avoid large outputs
+4. sh-out.txt files accumulate across boots - CHECK TIMESTAMPS, stale outputs mislead (PILOT_FX30_STUB_ALIVE red herring)
+
+### QEMU stability
+- guest-side grep of /image_mmca killed qemu (memory pressure) - never scan big files in guest
+- instance died at ~19GB used of 27GB
+
+### next boot checklist
+1. wsl full restart (rule 0)
+2. json uppercase key in ui-card.fat /PILOT/MODULES.JSN
+3. repack cpio, boot, wait for 27-key seq
+4. read FSYS trace: expect A:/pilot/MENUUI.SO open + reads
+5. check frames for Pilot menu entry (may be on ANY page - scan all pages or check memory table)
+6. if loaded but no menu: module init validation failing - need module log (tmp_wbshd/pilot/modules/)
+
+## ROUND 5 results (2026-12-09 final)
+
+### experiment: uppercase json key {"modules":{"MENUUI.SO":true}} - NEGATIVE
+- no menuui.so/MENUUI.SO open attempt in FSYS trace, same as lowercase object format
+- ONLY boot A (array format {"modules":["pilot_menu_ui.so"]}) ever triggered menuui.so open!
+
+### PARADOX (central open question)
+- array format (invalid per gui) -> module file open attempted
+- object format (valid per gui, upper/lowercase) -> NO open attempt
+- hypothesis A: framework parser is custom/primitive, expects neither - array accidental hit
+- hypothesis B: parse failure fallback = enumerate+try-load all .so; valid json with no matching key = load nothing
+- hypothesis C: key must be exact enum-reported name (unknown normalization)
+- DECISIVE NEXT STEP: static RE of framework module loader (binary only 51KB, strings at 0x72b8-0x7a68 region reference the logic)
+
+### memory scan intelligence (contamination warning!)
+- guest RAM pages retain STALE data from dead previous qemu processes (host page reuse) - multiple json versions ghosts
+- PILOT_GATE=open reason=disable_marker_absent confirmed in runtime memory
+- new framework strings revealed: "json not found; no modules loaded", "Pilot module staging failed status=%d", staging limit 2MiB/module 8MiB total, staging dest /tmp_wbshd/pilot/modules/%s
+- framework log format: "%s Pilot startup: Fsys mount succeeded on drive %c (mount_flags=%u, optional_features=enabled...)"
+- NO substituted "on drive A" log line found = mount success log possibly never written OR hit-limit artifact (camera UI Indonesian text floods "drive A" needle)
+
+### boot artifact paths (WSL)
+- framework: /root/pilot_fx30.so (orig) /root/pilot_fx30_patched.so (modules.jsn patch) - deployed copy in menu-root/usr/lib/pilot_fx30.so = patched (sha 166d0afc...)
+- module: /root/pilot_menu_ui_fx30.so -> card image /PILOT/MENUUI.SO
+- scanners: /root/memscan4.py (multi-needle, VMA>1GB detection WORKS), /root/logdump.py, /root/modscan.py
+- SHX injection: write file "SHX:<hex>" to /tmp/navq/<nsec> -> output /root/sh-out.txt (SLOW, avoid big output)
+
+### instance state at session end
+- wildK1170035 booted healthy, 27-key seq done, sitting at menu page 44
+- qemu pid fresh, memory scan infrastructure verified working
