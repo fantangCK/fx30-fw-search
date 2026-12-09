@@ -1,0 +1,45 @@
+{
+  "schema": "pilot.patch-map.v1",
+  "title": "FX30 6.01 DT_INIT Pilot startup hook (DRAFT v1 - offsets extracted, island pending)",
+  "target": {
+    "model": "Sony ILME-FX30",
+    "firmware": "6.01",
+    "binary_size": 79032104,
+    "coordinate_rule": "PT_LOAD[0] p_offset=0 p_vaddr=0: VA equals file offset (verified same as A6700)",
+    "binary_sha256_note": "fill from pristine 6.01 appFw.so; analyzed copy was menu-patched (sha 25f514bb...), hook region unaffected"
+  },
+  "analysis": {
+    "dt_init_va": "0x1591cc0",
+    "hook_site_va": "0x1591ccc",
+    "hook_instruction": "ldp x29, x30, [sp], #0x10 (encoding fd7bc1a8, followed by ret c0035fd6) - SAME pattern as A6700",
+    "loader_calls": {
+      "dlopen_got_va": "0x47d0868",
+      "dlsym_got_va": "0x47d09f0",
+      "note": "PLT entries not yet extracted (objdump -R shows GOT reloc slots); island should load via GOT like A6700"
+    },
+    "module_path": "/usr/lib/pilot.so",
+    "marker_symbol": "pilot_fx30_v1_marker",
+    "mount_callback_symbol": "pilot_fx30_v1_on_mount"
+  },
+  "segment": {
+    "pt_load0_filesz": "0x3d1392d",
+    "pt_load0_end": "0x3d1392d",
+    "next_load_file_offset": "0x3d13d38",
+    "slack_bytes": 1035,
+    "island_size_needed": 1280,
+    "CONSTRAINT": "slack 1035 < 1280 needed. Options: (a) compact island (~700B code+strings fits), (b) find zero cave inside executable segment, (c) scan alignment padding. TODO: analyze-fx30.py cave-scan pass"
+  },
+  "patches": [
+    {
+      "id": "dt_init_hook_branch",
+      "kind": "AArch64 B immediate",
+      "va": "0x1591ccc",
+      "file_offset": "0x1591ccc",
+      "length": 4,
+      "original_bytes": "fd7bc1a8",
+      "target_bytes": "TODO - depends on island location",
+      "role": "Enter the DT_INIT startup hook"
+    }
+  ],
+  "status": "v1 draft 2026-12-09: hook site + geometry + GOT extracted from real FX30 6.01 binary. Remaining: island placement decision, island target_bytes generation, PLT crosscheck, pristine-sha verification"
+}
