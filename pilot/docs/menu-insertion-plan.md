@@ -151,3 +151,22 @@ Pilot 页面内容(英文):
   Burst Menu ON/OFF   → 写连拍可见性字节组
 参考: a6700 wildcard 即放在 Setup→Operation Customize 组,同思路
 ```
+
+## ★★ 段地址转换修正（2026-12-09 v6 破案，推翻既往内存模型）
+
+appFw.so 程序头实测：
+
+```
+LOAD R E  p_offset=0x0       p_vaddr=0x0        恒等映射
+LOAD RW   p_offset=0x3d13d38 p_vaddr=0x3d23d38  vaddr = fileoff + 0x10000
+```
+
+**所有 RW 段目标（描述符 0x43xxxxx、id 表 0x48xxxxx 等）的内存地址
+= base + fileoff + 0x10000**，不是 base + fileoff！
+
+- 文件偏移 < 0x3d13d38（text 段，含支持表 0x37e08xx）：不加
+- 文件偏移 >= 0x3d13d38（RW 数据段）：加 0x10000
+- 内存中的指针值用的是 vaddr——扫描/校验时同样要加
+
+既往"base+静态偏移验证通过"的记录需按此重新校验。
+v3/v5 补丁超时根因即此（写偏 64KB，pre-image 永远不符）。
