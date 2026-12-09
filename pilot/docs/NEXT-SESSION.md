@@ -35,3 +35,9 @@ pilotmod v7(侦察仪器)已部署启动, 实例 v7test —— 开局先收测�
 3. v8 = v7 + 真插入(空槽写id+克隆desc+行数+1)
 4. 帧验证行出现 → 文本注入("Pilot"英文,uxc字符串方案)
 5. 固化+防变砖校验全挂
+
+## ★ 新情报: Pilot-fx30 官方移植已出现
+- 仓库: https://github.com/giggity-flip/Pilot-fx30 (commit 495970b "Add Sony ILME-FX30 AP and CP UIPC v4 patch support")
+- 已入库为 submodule: `reference/pilot-fx30/` (克隆: `git submodule update --init reference/pilot-fx30`)
+- 开局口令 "测试Pilot-fx30官方移植": 从 `reference/pilot-fx30/targets/fx30/patch.json` 解剖,
+  与本仓库 `pilot/targets/fx30/patch.json` (DRAFT v1, 岛空间 1035<1280 未解决) 对照, 再决定 v8 路线
