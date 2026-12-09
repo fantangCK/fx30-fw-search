@@ -1,5 +1,9 @@
-/* pilotmod-preload.c v3 — race-free: /proc/self/mem writes (no mprotect),
- * pre-image verify + retry-until-verified. QEMU prototype for Pilot rawmenu. */
+/* pilotmod-preload.c v5 — thread-polling design (v3 architecture, which was
+ * innocent) + .symver forcing to glibc 2.17 so camera glibc 2.25 can load it.
+ * Root cause of all previous failures: symbols bound to GLIBC_2.34 at link
+ * time (modern glibc merged pthread/dl into libc) -> camera linker refused
+ * to load the .so at all, bootin.elf died before main.
+ */
 #define _GNU_SOURCE
 #include <pthread.h>
 #include <stdint.h>
@@ -8,6 +12,10 @@
 #include <string.h>
 #include <fcntl.h>
 #include <unistd.h>
+
+/* force ancient symbol versions — camera glibc is 2.25 */
+__asm__(".symver pthread_create,pthread_create@GLIBC_2.17");
+__asm__(".symver pthread_detach,pthread_detach@GLIBC_2.17");
 
 static const struct { uint32_t off; uint8_t val; } PATCHES[] = {
     { 0x37e0894, 1 }, { 0x37e089c, 1 }, { 0x37e08a4, 1 },
@@ -63,17 +71,14 @@ static int is_imelf(void) {
     ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
     if (n <= 0) return 0;
     buf[n] = 0;
-    fprintf(stderr, "PILOTMOD_EXE:%s\n", buf);
     return strstr(buf, "im.elf") != NULL;
 }
 
-/* 单字节安全写入: pread 校验预像(0x00), pwrite, 读回验证
-   返回 1=已写入或已是目标值, 0=条件未就绪 */
 static int patch_byte(int mfd, uintptr_t addr, uint8_t val) {
     uint8_t cur = 0xff;
     if (pread(mfd, &cur, 1, (off_t)addr) != 1) return 0;
-    if (cur == val) return 1;          /* 已是目标态 */
-    if (cur != 0x00) return 0;         /* 预像不符: 重试(可能relocation未完) */
+    if (cur == val) return 1;          /* already in target state */
+    if (cur != 0x00) return 0;         /* pre-image mismatch: refuse, retry later */
     if (pwrite(mfd, &val, 1, (off_t)addr) != 1) return 0;
     uint8_t chk = 0xff;
     if (pread(mfd, &chk, 1, (off_t)addr) != 1) return 0;
@@ -102,7 +107,7 @@ static void *pilot_worker(void *arg) {
                 return NULL;
             }
         }
-        usleep(50000);   /* 50ms 轮询, 最长 60s */
+        usleep(50000);
     }
     fprintf(stderr, "PILOTMOD_TIMEOUT\n");
     close(mfd);
@@ -110,11 +115,8 @@ static void *pilot_worker(void *arg) {
 }
 
 __attribute__((constructor)) static void pilot_init(void) {
+    if (!is_imelf()) return;
     fprintf(stderr, "PILOTMOD_CTOR\n");
-    if (!is_imelf()) {
-        fprintf(stderr, "PILOTMOD_SKIP_NOT_IMELF\n");
-        return;
-    }
     pthread_t t;
     if (pthread_create(&t, NULL, pilot_worker, NULL) == 0) {
         pthread_detach(t);
