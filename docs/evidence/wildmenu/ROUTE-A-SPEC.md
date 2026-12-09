@@ -43,3 +43,27 @@ constructor tasks:
 - build script: git show 93d16c7:pilot/tools/stub/build-stub.sh
 - cross compiler in WSL: aarch64-linux-gnu-gcc present
 - reference/pilot-fx30 submodule re-added (official repo, a6700 menu_ui impl + porting guide)
+
+## EXECUTION STATE (2026-12-09 end of session) - resume here
+DONE:
+- payload written+compiled: qemu/kit/payload/pilot_fx30_menu.c -> /root/pilot_fx30.so in WSL (68272B, aarch64 zero-libc)
+  - constructor: parses /proc/self/maps for appFw rw mapping, verifies hdr type4 cnt2 gids,
+    clones slot0 desc (0x98B) into spare slot10 area, writes slot2 {NEWGID 0x1cf, clone, 0}, cnt 2->3
+  - evidence log: guest /tmp/wildmenu-insert.log
+- patcher+json restored in WSL /root/
+
+REMAINING STEPS (exact commands):
+1. chain patch (input output args required):
+   cd /root/fx30/fx30-qemu/runtime/analysis
+   python3 /root/patch-appfw-pilot.py menu-root/usr/lib/appFw.so /tmp/appFw-patched.so
+   cp /tmp/appFw-patched.so menu-root/usr/lib/appFw.so
+   (pilot patch chains onto rawmenu-patched binary - disjoint windows, order-independent)
+2. install payload: cp /root/pilot_fx30.so menu-root/usr/lib/pilot_fx30.so && chmod 755 it
+3. repack cpio: use the same cpio build step as stage-ui.py does (find it: grep cpio stage-ui.py / build-ui.sh) - ui.cpio must be plain newc NOT gzip
+4. boot with /root/fx30-start-wild.sh (27-key seq lands page44)
+5. SUCCESS CRITERIA: page 44 shows THREE rows (third = duplicate of row1 label)
+6. evidence: SHX cat /tmp/wildmenu-insert.log via serial, frames in menu-runs
+
+IF row missing: constructor ran? check log first - if log absent, dlopen failed (check .so deps:
+readelf -d, must have no NEEDED libc). If log shows E: messages, layout differs - rescan.
+IF row shows: customize desc fields (label rid, item id) for real menu entry.
