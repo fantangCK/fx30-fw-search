@@ -97,3 +97,35 @@ addend 可重建完整指针图。
   —— 推测经表对象间接引用, 或入口非基址引用（指针运算）
 - entry index 与菜单行 ID/参数 ID 的映射规则（246 ↔ 0x387?）
 - nonsetting tree / page table / screen factories —— menu_ui 清单其余项
+
+## 测绘第三轮——活内存模型验证 ✅（2025-12-09）
+
+**决定性验证**: pilotmod095220 实例实测 entry[246] 内存值 `0x7f65e27840`
+与预测 `bias + 0x43f6840` 完全一致 —— 主索引表=重定位指针数组的模型坐实。
+
+### 已定位清单（FX30 6.01 appFw.so）
+| 结构 | 位置 | 备注 |
+|---|---|---|
+| 主描述符指针数组 | `0x4807000..0x480fe50` | 4554 项×8B, stride-8 |
+| 描述符实体区 | `0x43xxxxx` | stride 0x98, 含回调/参数ID/可见性 |
+| RAW 父行 desc | `0x43f6840` | = entry[246], 参数 0x387 |
+| 描述符布局 | +0x30 可见性12B, +0x40 子结构ptr, +0x4c 参数ID, +0x58..+0x90 回调×5 | 部分推测 |
+
+### menu_ui 插入机制（A6700 模板已吃透）
+最小里程碑（行可见）只需 4 步:
+1. 克隆 nonsetting desc 模板, 改 label RID/screen id/可见性函数
+2. 菜单表拷 RAM, 目标组追加行条目 {group_id, 0, desc_ptr}
+3. tree_insert 注册运行时树
+4. GOT 重定向菜单表指针
+
+### 下一轮待解（按依赖序）
+1. **菜单表定位** —— 0x4807000 纯指针数组≠A6700 式 24B 行条目表;
+   它更可能是 nonsetting tree 的静态种子或 param index 表。
+   需找到真正含 {group_id, desc} 行条目的组表（可能也在 rela 可重建区）
+2. 运行时 tree 对象位置 + tree_insert 函数（adrp 无直引→经 GOT/表对象间接）
+3. 行在菜单页内的位置决定机制（页表/组序）
+4. 空 slot 组 or 追加方式的选择
+
+### 验证用基础设施（已就绪）
+- probe-table2.guest.sh: 活内存表项读取探针（menu-readmem 走 SHX 通道）
+- enqueue.py: 零转义 SHX 入队器——guest 脚本写文件再编码, 根治转义地狱
