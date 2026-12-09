@@ -18,6 +18,7 @@ cp "$KIT/overlay/tools/stage-ui.py"           "$CLONE/tools/stage-ui.py"
 cp "$KIT/overlay/tools/run-ui.py"             "$CLONE/tools/run-ui.py"
 cp "$KIT/overlay/tools/patch-appfw-rawmenu.py" "$CLONE/tools/patch-appfw-rawmenu.py"
 cp "$KIT/overlay/runtime/analysis/fx30_qemu.py" "$CLONE/runtime/analysis/fx30_qemu.py"
+cp "$KIT/overlay/guest/ui/fx30-input.c"       "$CLONE/guest/ui/fx30-input.c"
 
 # 2. interactive navigation + helpers into runtime/analysis
 cp "$KIT/navdriver.py" "$CLONE/runtime/analysis/navdriver.py"

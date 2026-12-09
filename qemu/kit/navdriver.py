@@ -16,7 +16,7 @@ from fx30_qemu import Guest
 
 CMDS = {'MENU': '1ab', 'FN': '7095', 'ENTER': '1ac', 'UP': '3', 'DOWN': '30',
         'LEFT': '15', 'RIGHT': '1af', 'EXPOSURE_MODE': '71c7', 'SHUTTER': 'a7',
-        'SHUTTER_HALF': '1f1'}
+        'SHUTTER_HALF': '1f1', 'DELETE': '1f1'}
 
 EXTRA = ('fx30.run=1 memrsv=0x00020000@0x41d000000:uc fullsystem.sound-owner=1 '
          'memrsv=0x00500000@0x41e100000:uc memrsv=0x00160000@0x41c000000:uc '

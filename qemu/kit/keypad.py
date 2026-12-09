@@ -2,7 +2,7 @@
 """FX30 keypad: type keys here, they queue into the camera navigator.
 
 Arrow keys = direction pad, Enter = ENTER, m = MENU, f = FN,
-h = shutter half, s = shutter full, d = dump screen, q = quit keypad.
+h = shutter half, s = shutter full, t = delete/trash, d = dump screen, q = quit keypad.
 Keys queue up in /tmp/navq/ and execute in order - type ahead freely.
 """
 import os
@@ -15,6 +15,7 @@ QDIR = '/tmp/navq'
 ARROWS = {'\x1b[A': 'UP', '\x1b[B': 'DOWN', '\x1b[C': 'RIGHT', '\x1b[D': 'LEFT'}
 KEYS = {'\r': 'ENTER', '\n': 'ENTER', 'm': 'MENU', 'M': 'MENU',
         'f': 'FN', 'F': 'FN', 'h': 'SHUTTER_HALF', 'H': 'SHUTTER_HALF',
+        't': 'DELETE', 'T': 'DELETE',
         's': 'SHUTTER', 'S': 'SHUTTER', 'd': 'DUMP', 'D': 'DUMP', 'p': 'PROBE', 'P': 'PROBE', 'v': 'EXPOSURE_MODE', 'V': 'EXPOSURE_MODE',
         'w': 'UP', 'a': 'LEFT', 'x': 'DOWN', 'e': 'RIGHT',
         '1': 'RAW:1a5', '2': 'RAW:1f4', '3': 'RAW:3e8', '4': 'RAW:1a7', '5': 'RAW:1a9',
@@ -29,7 +30,7 @@ def send(cmd):
 
 
 def main():
-    print('FX30 keypad (queue): arrows/enter/m/f/h/s/d, q quits keypad', flush=True)
+    print('FX30 keypad (queue): arrows/enter/m/f/h/s/t/d, q quits keypad', flush=True)
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd)
     try:

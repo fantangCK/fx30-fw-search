@@ -238,7 +238,7 @@ if os.environ.get('FX30_CAPTURE_INPUT_PROBE') == '1':
 if burst_enabled:
     settings=settings.replace('export LD_PRELOAD=', 'export FX30_BURST_CONFIG=1\nexport LD_PRELOAD=', 1)
     settings += '(sleep 8; /simulation/backup-dump 0x02cf013b 1; /simulation/backup-dump 0x02cf02ae 1) &\n'
-if appfw_enabled or pixel_enabled:
+if appfw_enabled or pixel_enabled or rawmenu_enabled:
     settings=settings.replace('export LD_PRELOAD=', 'export FX30_NATIVE_STILL=1\nexport LD_PRELOAD=', 1)
 if pixel_enabled:
     settings=settings.replace('export LD_PRELOAD=', 'export FX30_PIXEL_SHIFT_OBSERVE=1\nexport LD_PRELOAD=', 1)

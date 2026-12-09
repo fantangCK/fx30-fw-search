@@ -1,14 +1,13 @@
 #!/bin/bash
-# FX30 QEMU launcher - pilot variant. Minimal bootseq: dismiss pixel-mapping
-# dialog (ENTER), then MENU wedges into static photo mode via FX30_NATIVE_STILL.
-# Sequence: rawtest 14 keys (still wedge + RAW quality picker) then
-# LEFT,LEFT,UP,UP,RIGHT,DOWN,DOWN,DOWN,RIGHT,UP to the menu-injection target.
+# FX30 QEMU launcher - pilot variant. ENTER accepts the initial setup page,
+# DELETE skips the Creators' App wizard into the shooting screen, MENU opens the
+# last menu page, and UP normalizes to the operation-customize page.
 cd /root/fx30/fx30-qemu/runtime/analysis || exit 1
 pkill -f 'navdriv[e]r' 2>/dev/null
 pkill -f 'qemu-system-aarc[h]64' 2>/dev/null
 sleep 1
 rm -rf /tmp/navq /tmp/navcmd
-echo 'ENTER,MENU,LEFT,DOWN,RIGHT,DOWN,ENTER,ENTER,UP,UP,ENTER,DOWN,DOWN,ENTER,LEFT,LEFT,UP,UP,RIGHT,DOWN,DOWN,DOWN,RIGHT,UP' > /root/bootseq.txt
+echo 'ENTER,DELETE,MENU,UP' > /root/bootseq.txt
 NAME="${1:-pilot}$(date +%H%M%S)"
 SETTLE="${2:-20}"
 RUN="menu-runs/$NAME"
