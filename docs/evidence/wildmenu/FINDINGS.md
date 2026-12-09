@@ -242,3 +242,48 @@
 1. boot with module, skip/shorten key sequence, SHX read pilot logs FIRST - decisive module internal state
 2. if log shows insert success: problem is only display/input; if PILOT_UI_ERR chain: address constants wrong for our fw build
 3. test whether database-hang resolves by waiting longer (emulation is slow) or needs framework log throttling
+
+## ROUND 8.5 - user intel on module design (authoritative)
+
+two .so are "Experimental ILME-FX30 pre-release":
+- module inserts into **Group 0x31** (NOT 操作カスタマイズ 0xd0/0xd1 - we watched wrong page all along!)
+- gid 0x277 = list row, gid 0x1C3 = detail row
+- module hooks BUTTON NAVIGATION - key injection death is EXPECTED side effect, not failure!
+- LiveView text widget disabled
+
+### verification strategy pivot
+- keys useless with module active -> VERIFY BY MEMORY SCAN for gids 0x277/0x1c3 in live menu table
+- boot WITHOUT 27-key sequence (avoids navq timeout jam, frees SHX channel for log reading)
+- then SHX cat pilot logs early
+
+## ROUND 9 - UNIFIED THEORY (2026-12-09 final, strongest evidence)
+
+### SMOKING GUN: pilot-runtime.log via SHX (first successful read!)
+```
+pilot.so constructor entered
+pilot_worker started
+(EOF - 50 bytes total, nothing more EVER)
+```
+- /tmp_wbshd/pilot/ contains ONLY pilot-runtime.log - NO modules/ staging dir
+- NO module logs exist
+- yet FSYS trace shows full open chain succeeding (modules.jsn, menuui.so handle=61)
+
+### UNIFIED THEORY: worker stuck in Fsys READ of multi-cluster file
+- trace shim only logs Open/Mkdir/Seek/Write/GetFreeSpace - NOT reads
+- framework opens menuui.so OK (handle 61) then READS it for staging - NEVER completes
+- small files work: modules.jsn (39B = 1 cluster) parses fine
+- module = 65176B spanning MANY clusters - QEMU file-media backend likely has broken/incomplete FAT cluster-chain following
+- worker thread blocked in read -> holds Fsys serialization -> camera database init queued behind forever -> 管理ファイル準備中 hang -> unified explanation for ALL symptoms
+- boot-to-boot variance (sometimes reaching language screen) = race between worker stuck-state and camera init
+
+### exFAT dead end in QEMU
+- exfat image: GetFreeSpace fails 0x80000040 everywhere, mount never happens
+- backend is simplified FAT-only implementation (confirmed by 8.3/LFN limitation - real Sony Fsys would handle LFN)
+- official "must use exFAT" applies to real hardware only
+- backup of fat32 image: /root/ui-card-fat32-backup.img
+
+### NEXT SESSION decisive experiments (in priority order)
+1. TEST cluster-chain theory: write module file CONTIGUOUSLY in FAT image (fresh image, copy module FIRST before any other file -> contiguous allocation), or pad/split
+2. alternative test: pre-stage the module in rootfs /tmpwbshd-equivalent? or test if a small test .so (< 1 cluster, ~4KB) loads - if yes cluster theory confirmed
+3. read fuse.log content on card via SHX strings extraction of /image_mmca region (dd small windows, NOT full grep)
+4. if cluster theory confirmed: solution = re-order image creation so MENUUI.SO is first contiguous file, or investigate backend chain-following requirements
