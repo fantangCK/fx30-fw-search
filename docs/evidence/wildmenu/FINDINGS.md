@@ -311,3 +311,20 @@ pilot_worker started
 - wildW1 booting fresh, probing staging/init at T+6min
 - NEXT: if init logs appear, verify insertion by memory scan gid 0x277/0x1c3 (keys unusable)
 - card build script: /root/mkcard.sh (fat32, module first)
+
+## ROUND 11 - INSERTION CONFIRMED (2026-12-09)
+
+### decisive proof chain
+1. gidscan.py found u64LE 0x277 in live memory at multiple addresses (0x7c8cce3cb450 etc)
+2. context pattern: repeating records {02040000, gid, pad, ptr} with 0x277 among other gids = runtime id registration table
+3. CRITICAL: 0x277 does NOT exist anywhere in module binary (built as code immediate mov w4,#0x277) - therefore ALL memory hits are runtime-constructed, not binary copies
+4. init chain fully executed (FSYS trace: mkdir chain, config probes, modules.jsn re-read for module list feature)
+
+### VERDICT: pilot_menu_ui insertion into Group 0x31 runtime structures SUCCESSFUL in QEMU
+- remaining unverified: visual confirmation (needs working key navigation past first-boot wizard)
+- key injection broken when module active - separate problem (module button hooks vs menu-observe chain)
+
+### user decisions
+- dumps/md nothing deleted, organized only (dumps/ sorted into frames/pdt/scripts/misc)
+- exfat QEMU: theoretical sparse-image trick exists but deprioritized - fat32 proven sufficient
+- every test must boot from zero (user directive)
