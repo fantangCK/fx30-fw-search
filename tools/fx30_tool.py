@@ -194,22 +194,27 @@ def usage():
   python3 tools/fx30_tool.py burst ...    转发到 fx30_burst_write.py
   python3 tools/fx30_tool.py inspect ...  转发到 pdt_inspect.py
   python3 tools/fx30_tool.py og ...       转发到 fx30_open_gate.py
+  python3 tools/fx30_tool.py pilot ...    转发到 fx30_pilot.py
 
 示例：
   python3 tools/fx30_tool.py raw probe
   python3 tools/fx30_tool.py raw write-lossless --dry-run
   python3 tools/fx30_tool.py burst burst --dry-run
   python3 tools/fx30_tool.py inspect probe
+  python3 tools/fx30_tool.py pilot doctor
 """.strip()
     )
 
 
 def main():
     try:
+        args = sys.argv[1:]
+        if args[:1] == ["pilot"]:
+            return run_tool("fx30_pilot.py", args[1:] or ["--help"])
+
         reexec_in_venv()
         ensure_pmca()
 
-        args = sys.argv[1:]
         if not args:
             usage()
             print_fail("交互入口在仓库根目录：python3 fx30.py")
@@ -242,7 +247,6 @@ def main():
                 print_fail("og 后面需要子命令。")
                 return 2
             return run_tool("fx30_open_gate.py", args[1:])
-
         print_fail(f"未知参数: {args[0]}")
         usage()
         return 2

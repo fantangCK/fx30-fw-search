@@ -269,6 +269,124 @@ FEATURE_ITEMS = [
 FEATURE_BY_ID = {str(item["num"]): item for item in FEATURE_ITEMS}
 
 
+PILOT_ITEMS = [
+    {
+        "num": 1,
+        "command": "PILOT: plan",
+        "description": "查看 SD 卡部署流程和验证边界。",
+        "notice": "只显示流程，不连接相机，不写 SD 卡或固件。",
+        "args": ["plan"],
+    },
+    {
+        "num": 2,
+        "command": "PILOT: doctor",
+        "description": "检查本地 Pilot 工具和 FX30 参考映射。",
+        "notice": "只检查本地文件，不连接相机。",
+        "args": ["doctor"],
+    },
+    {
+        "num": 3,
+        "command": "PILOT: sd-list",
+        "description": "读取 SD 卡 /pilot/modules.json 模块列表。",
+        "notice": "只读取 SD 卡，不修改 SD 卡或相机。SD 卡建议使用 exFAT。",
+        "args": ["sd-list"],
+        "card": True,
+    },
+    {
+        "num": 4,
+        "command": "PILOT: sd-deploy",
+        "description": "校验并部署指定的兼容 Pilot 模块。",
+        "notice": "写入所选 SD 卡的 /pilot 目录并更新 modules.json；备份已有同名模块及清单。不安装 Pilot 框架。",
+        "args": ["sd-deploy"],
+        "card": True,
+    },
+    {
+        "num": 5,
+        "command": "PILOT: sd-logs",
+        "description": "导出 SD 卡上的 Pilot 日志。",
+        "notice": "只读取 SD 卡日志并保存到本地 dumps/pilot-real。",
+        "args": ["sd-logs"],
+        "card": True,
+    },
+    {
+        "num": 6,
+        "command": "PILOT: fw-check",
+        "description": "核对本地 appFw.so 的大小与 SHA-256。",
+        "notice": "只读本地文件。参考映射版本标为 unknown，哈希命中不代表真机兼容。",
+        "args": ["fw-check"],
+    },
+]
+
+PILOT_BY_ID = {str(item["num"]): item for item in PILOT_ITEMS}
+
+
+def prompt_path(prompt):
+    return input(prompt).strip().strip('"')
+
+
+def prompt_card_root():
+    answer = prompt_path("输入 SD 卡根路径（例如 F:\\，留空取消）: ")
+    if len(answer) == 2 and answer[1] == ":":
+        answer += "\\"
+    return answer
+
+
+def execute_pilot(choice):
+    item = PILOT_BY_ID.get(choice)
+    if item is None:
+        print("无效选择。")
+        input("按回车继续。")
+        return
+
+    args = list(item["args"])
+    notice = item["notice"]
+    if item.get("card"):
+        card = prompt_card_root()
+        if not card:
+            return
+        args.extend(["--card", card])
+        notice += f"\n目标 SD 卡：{card}"
+    if args[0] == "sd-deploy":
+        module = prompt_path("输入兼容的 Pilot .so 路径（留空取消）: ")
+        if not module:
+            return
+        digest = input("输入来自可信来源的模块 SHA-256: ").strip()
+        args.extend([module, "--sha256", digest])
+        if core.run_tool("fx30_pilot.py", [*args, "--dry-run"]) != 0:
+            input("\n按回车返回。")
+            return
+        notice += f"\n模块：{module}\nSHA-256：{digest}"
+        args.append("--yes")
+    elif args[0] == "fw-check":
+        image = prompt_path("输入本地 appFw.so 路径（留空取消）: ")
+        if not image:
+            return
+        args.append(image)
+
+    action = f'{item["command"]} --- {item["description"]}'
+    if confirm_execution(action, notice):
+        core.run_tool("fx30_pilot.py", args)
+        input("\n按回车返回。")
+
+
+def pilot_menu():
+    while True:
+        clear_screen()
+        print("=" * 64)
+        print("Pilot SD 卡 / 离线固件检查")
+        print("=" * 64)
+        print("SD 部署需要相机已安装兼容的 Pilot 框架。不连接 USB，不写固件。")
+        print("-" * 64)
+        for item in PILOT_ITEMS:
+            print_feature_row(item["num"], item["command"], item["description"])
+        print("  0. 返回")
+
+        choice = input("输入数字: ").strip()
+        if choice == "0":
+            return
+        execute_pilot(choice)
+
+
 def execute(choice):
     if choice == "2":
         snapshot = core.choose_snapshot()
@@ -348,6 +466,7 @@ def menu():
         print("  2. 检查环境")
         print("  3. 功能解锁")
         print("  4. 卸载 libusbK")
+        print("  5. Pilot SD 卡与离线检查")
         print("  0. 关闭")
 
         choice = input("输入数字: ").strip()
@@ -363,6 +482,8 @@ def menu():
         elif choice == "4":
             if confirm_execution("卸载 libusbK", "需要管理员 PowerShell。脚本会删除检测到的 libusbK 驱动包。"):
                 uninstall_libusbk()
+        elif choice == "5":
+            pilot_menu()
         elif choice == "0":
             return 0
         else:

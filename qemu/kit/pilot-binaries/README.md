@@ -58,3 +58,5 @@ mkcard.sh（WSL内运行）：FAT32 128MB，模块文件首拷（连续分配）
 验证：QEMU `vtpl3222233`，bootseq `ENTER,DELETE,MENU,UP`，44/56
 「操作カスタマイズ」第三行出现红色高亮 `Pilot`。证据：
 `docs/evidence/wildmenu/pilot-menu-visible-vtpl3222233.png`。
+
+真机 SD 卡的格式、文件命名和验证边界见 [Pilot SD 卡指南](../../../docs/17-pilot-sd.md)。
