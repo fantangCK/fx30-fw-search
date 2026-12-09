@@ -92,3 +92,26 @@ tools/patch-appfw-rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, 
 任何固件修改后上真机前**必须清理 WBI**（Warm Boot Image），否则相机从旧快照恢复
 等于没改。流程见上游 report/2026-11-04-fx30-device-burst/。QEMU 验证≠出片验证：
 无 CMOS 不能真拍，RAW 实际编码只能真机验收。
+
+## pilotmod 血泪教训（2026-12-09 破案）
+
+- **GLIBC 版本陷阱**：WSL 编译的 aarch64 .so 若引用 GLIBC_2.34+ 符号
+  （pthread_create/dlopen/dlsym 在 2.34 并入了 libc），相机 glibc 2.25 的
+  动态链接器直接拒绝加载，进程开场即死无任何输出。验证方法：
+  `objdump -T x.so | grep -o 'GLIBC_2\.[0-9]*' | sort -Vu | tail -1` 必须 ≤2.17
+- 修复：`.symver` 强制绑老版本（见 pilotmod-preload.c）
+- **appFw.so 不是 im.elf 的 NEEDED 依赖**，是运行时 dlopen 的——
+  构造函数同步补丁注定失败，必须延迟机制（线程轮询或 dlopen 拦截）
+- guest shell 是裁剪 busybox：**没有 wc/tail**，探针脚本只用 cat/grep/ls/echo
+- im.elf 的输出（含 preload 库 stderr）在 **/tmp/im.log**，不在 console.log
+
+## 环境稳定性教训（2026-12-09 第二轮）
+
+- **D-state 僵尸**：QEMU 大内存进程在内存压力下会进入不可杀状态
+  （kill -9 无效，/proc/pid/maps 读空）——WSL2 痼疾，唯一解法是
+  预防：单实例纪律 + 启动前确认内存充足 + 内存压力大时先杀旧实例
+- **24GB 实例 + WSL 自身开销逼近宿主极限时 WSLg 必先崩**——
+  实验验证不依赖显示：帧 ppm + console.log + 内存扫描三件套足够，
+  GTK 窗口只是用户体验层
+- 后台启动连锁失败排查顺序：cpio格式(必须plain newc,禁gzip) →
+  navdriver孤儿(会偷吃navq) → D-state残留 → 内存余量
