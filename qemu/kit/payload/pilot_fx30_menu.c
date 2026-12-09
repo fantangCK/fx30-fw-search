@@ -77,7 +77,7 @@ static u64 find_rw_base(char *buf, s64 n) {
         int rw = 0, appfw = 0;
         s64 ls = i;
         while (i < n && buf[i] != '\n') {
-            if (buf[i] == 'r' && buf[i+1] == 'w' && buf[i+2] == 'p') rw = 1;
+            if (buf[i] == 'r' && buf[i+1] == 'w' && buf[i+2] == '-' && buf[i+3] == 'p') rw = 1;
             if (buf[i] == 'a' && buf[i+1] == 'p' && buf[i+2] == 'p' && buf[i+3] == 'F') appfw = 1;
             i++;
         }

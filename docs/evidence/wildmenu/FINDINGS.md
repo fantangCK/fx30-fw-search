@@ -354,3 +354,110 @@ channel: SHX hex-encoded probe -> guest `dd skip=X count=N | gzip` -> serial -> 
 ### remaining
 - visual confirmation still blocked (key injection broken when module active)
 - card layout: LOG.TXT fragmented (clusters 133 + 19029) - camera PRIVATE allocations push pilot files high
+
+## round12-13 突破（2026-12-09 晚）
+- SHX协议：/tmp/navq 文件内容必须是 SHX: + hex编码命令，裸文本被静默忽略
+- 高速通道完全打通：guest dd if=/image_mmca of=/dev/mem bs=1M seek=16642 到
+  memrsv phys 0x410200000，host 直接读 /proc/qemu-pid/mem，
+  线性映射 vma_offset = phys - 0x40000000。128MB 全卡 dump 0.2秒。
+  双向可用（host写mem 然后 guest dd回卡 = 活体改卡）
+- ONLCR 串口腐蚀可逆（CRLF 修复），gzip CRC 验证通过
+- 播种卡机制成立：DATABASE.BIN 以 flag=0x3 打开（已有）而非 0x7（创建），
+  boot 几分钟到向导（原25分钟+）。备份 /root/card-seeded-backup.img 及
+  Windows侧 dumps/card-seeded-backup.img.gz
+- 数据库卡死真相：不是死锁是慢（无模块boot25分钟也到主界面）
+- 官方日志实锤模块成功：PILOT_UI_READY group=0x535 list=0x293 detail=0x1c3
+  module initialized status=0 PILOT_FUSE state=COMPLETE（运行时ID动态分配，
+  非release notes的0x31/0x277）
+- 新问题：带pilot模块时向导日期格式确认后出 システムエラー 不消除。
+  对照实验（无模块卡 nopil boot）进行中
+- settle 限制：用户要求不超过60s
+
+## round14 关键发现：官方 patch.json 有两个补丁，我们漏了 CP 侧！
+- reference/pilot-fx30/targets/fx30/patch.json 的 cp 段：cpapp-b.bin 补丁
+  fx30-cp-uipc-v4 = receiver-hook @3510274 + uipc-v4-handler @10950576（Thumb代码）
+- CP 是相机协处理器，UIPC 是 AP<->CP 核间通信。pilot 框架需要 CP 侧 handler
+- 原 cpapp-b.bin sha256=2877ba56332e9157... 补丁后 fc4cda0ea998e3f8...（官方值验证一致）
+- 已于 cpatch boot 应用。假设：之前向导期 システムエラー 可能是 pilot 框架
+  与 CP 通信无 handler 所致——待验证
+- cpapp-b.bin 位置：menu-root/cp/cpapp-b.bin（重打包 cpio 前必须确认补丁在位）
+- 用户确认的跳过向导序列：ENTER,ENTER,ENTER,DOWN,ENTER（30秒间隔后执行）
+
+## round15 决定性现场（manual201655 boot, cp补丁+pilot）
+- 用户手动逐键过向导：语言→creators→日期格式→区域日期时间确认对话框
+- 按下确认ENTER后：按键消费链死亡（全部rc1），console出现消息风暴——
+  tid=321 对 dest=0x8280074d 重复狂发 bytes=96 同一消息（tight loop, CPU 110%）
+- cp补丁改变了失败模式：系统错误→消息风暴活锁。CP通信通了但交互不收敛
+- 对照仍成立：无pilot boot 用户手动过向导到主界面成功（设置写入OK）
+- 未解：pilot框架+设置写入路径冲突的活锁根因。
+  嫌疑1: pilot nav/lifecycle钩子拦截了设置写入完成事件
+  嫌疑2: cp uipc handler 版本/协议与 6.01 固件不匹配（patch.json firmware=unknown!）
+- 关键线索：patch.json target firmware 字段是 unknown——官方可能开发自
+  其他固件版本，fx30 6.01 的 CP 协议可能不同
+- 下一步候选：1) 备份种子方案（跳过向导彻底绕开写入路径）
+  2) 分析 pilot_fx30.so 的 uipc 使用 3) 上游仓库找 cp 补丁的固件版本线索
+
+## round16 交接状态（2026-12-09 深夜，新会话续接）
+- 当前 boot: r1205337 或之后重启的实例，pilot卡+cp补丁+部分种子全在位
+- 卡在 Creators App 配对流程：「カメラで設定する」需要 DELETE(垃圾桶)键触发
+  （底部栏垃圾桶图标），MENU=返回 DOWN无效
+- DELETE 不在 fx30-input.c 白名单。白名单机制：nav_keys={0x1ab,0x1ac,0x3,0x30,
+  0x15,0x1af} + 0x7095(Fn)。ENTER=0x1ac。navdriver 支持 RAW:<hexcode> 注入任意键码
+- 下一步核心任务：找到 Sony raw DELETE 键码（appFw raw表 +0x2f9d320 附近，
+  UIBIZ_KEY_TACT_DELETE 或类似），加进 key_mask 白名单重编译 fx30-input，或先试 RAW: 注入
+- 备选：真机 FX30 的删除键与 Fn 共用? 先试 RAW 注入 0x7095 看反应
+- 备份种子部分生效（语言页已跳过），根因分析见 UIPC-ANALYSIS.md：
+  menuui 是 a6700 模块硬编码 offset 在 FX30 全错——即使过了向导菜单导航仍可能异常
+- 重要工具：host直读 /proc/qemu-pid/mem (vma_off=phys-0x40000000)；
+  memrsv backup 区在 0x404000000；/root/Backup-wizard-complete.bin 已生成
+
+## round17 双突破：DELETE 可用 + Pilot 菜单画面出现（2026-12-09 深夜）
+
+### DELETE 输入链已打通
+- appFw raw 键表解析结果：`UIBIZ_KEY_TACT_DELETE` 枚举序号为 `0x1e`，
+  对应物理 raw key `0x1f1`；`0x1f1` 同时是 PLAY/DELETE 复用键。
+- `guest/ui/fx30-input.c` 白名单已放行 `0x1f1`（`key_mask()` 返回 bit10），
+  navdriver 增加 `DELETE=0x1f1`，keypad 用 `t/T` 发送 DELETE。
+- 已验证 bootseq：`ENTER,DELETE,MENU,UP`
+  - ENTER：过初始确认
+  - DELETE：跳过 Creators' App 配对页
+  - MENU：进菜单
+  - UP：归一到 44/56「操作カスタマイズ」
+- 用户明确确认：**不要**在这四键后接旧版 10 键导航；旧序列属于另一菜单上下文，
+  串接会弄巧成拙。
+
+### QEMU 稳定性修复（测试环境专用）
+- 两次全新 boot 都在 bootseq 前崩进 exception monitor：
+  `/usr/bin/get_finger_print.sh` 触发 guest kernel `mm/slab.c:2984` BUG。
+- 该脚本只做 SSH host-key fingerprint，和菜单/Pilot 无关。
+- QEMU 测试镜像内已把它替换为 `#!/bin/sh; exit 0`（原文件备份为
+  `get_finger_print.sh.orig`），随后 `vtpl3222233` 正常完成 bootseq。
+- 这只是 QEMU 实验环境稳定化，不是固件功能补丁。
+
+### Pilot 菜单渲染根因与修复
+1. **插入位置错误**：menuui 原二进制把 row `0x535` 插入 FX30 menu-table
+   slot102/group `0x31`（触摸操作），不是 slot100/group `0x2f`
+   （操作カスタマイズ）。live memory 已见过 clone table 但 44/56 不显示。
+   - 修复后 clone table 目标：`group=0x2f,count=13,row12=[0x535,0,desc]`
+   - 二进制 patching：count offset `#1584→#592`，stock count `10→11`
+     改为 `12→13`，row write offsets `#18216/#18224/#18232` 改为
+     `#17272/#17280/#17288`
+2. **父行模板错误**：slot100 修正后插入成功但画面仍无 row。原模板
+   `0x43a8180` 只在空 slot85/group `0x1dd` 被引用，不是可见的
+   操作自定义分支行；复制它会带上不适配的布局/状态字段。
+   - 改为 `0x43c1ef0`：slot100 row1 / row id `0x27a` 的原生可见
+     Custom Key 分支行模板
+   - 二进制 immediate：`0x86ac/0x86b0` 从 `0x43a8180` 改为 `0x43c1ef0`
+3. 最终模块：`qemu/kit/pilot-binaries/pilot_menu_ui_fx30_slot100_vistpl.so`
+   sha256 `f6aac5bc19417a4f915accd83e0b991e3454bd03b40ec3fd66508a100b4c17fa`
+
+### 视觉确认
+- 实例：`menu-runs/vtpl3222233`
+- bootseq：`ENTER,DELETE,MENU,UP`，全部 `rc 0`
+- 画面：44/56「操作カスタマイズ」第三行出现红色高亮 `Pilot`
+- 证据图：`docs/evidence/wildmenu/pilot-menu-visible-vtpl3222233.png`
+
+### 当前边界
+- 这里确认的是 **Pilot 菜单入口渲染成功**；点击进入后的 list/detail 页面、
+  模块开关交互、真机部署仍待验证。
+- 每次新 QEMU boot 仍必须先完整重启 WSL；只读内存扫描不算新 boot。

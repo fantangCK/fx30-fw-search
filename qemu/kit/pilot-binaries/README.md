@@ -29,3 +29,32 @@ mkcard.sh（WSL内运行）：FAT32 128MB，模块文件首拷（连续分配）
 ## 验证状态（2026-12-09）
 全链验证通过：staging→dlopen→init→gid 0x277 注册进运行时结构（内存实锤）
 详见 docs/evidence/wildmenu/FINDINGS.md round11
+
+## FX30 menu-rendering fixes（2026-12-09 深夜，QEMU 画面确认）
+
+`pilot_menu_ui_fx30_slot100_vistpl.so` 是当前可用版本：
+
+- sha256 `f6aac5bc19417a4f915accd83e0b991e3454bd03b40ec3fd66508a100b4c17fa`
+- 基线：`pilot_menu_ui_fx30.so`（官方 FX30 pre-release + 8.3 文件名补丁）
+
+两处追加二进制修复：
+
+1. **插入菜单组修正（slot100）**
+   - 原逻辑把 Pilot 插进 FX30 menu-table slot102 / group `0x31`（触摸操作），
+     因此 44/56「操作カスタマイズ」永远看不到。
+   - 改为 slot100 / group `0x2f`（操作カスタマイズ）：
+     - row-count 偏移 `#1584` → `#592`
+     - stock count 校验 `10→11` 改为 `12→13`
+     - empty-row 写入偏移 `#18216/#18224/#18232` → `#17272/#17280/#17288`
+   - live memory 曾确认 clone table `group=0x2f,count=13,row12=[0x535,0,desc]`。
+
+2. **可见行模板修正（vistpl）**
+   - 原 parent non-setting descriptor 模板 `0x43a8180` 只在空 slot85/group `0x1dd`
+     被引用，不是操作自定义里的可见行；拷贝它会带上不适配的布局/状态字段。
+   - 改为 `0x43c1ef0`：slot100 row1 / row id `0x27a` 的原生可见
+     Custom Key 分支行模板。
+   - 二进制位置：`0x86ac/0x86b0` 的 immediate 从 `0x43a8180` 改为 `0x43c1ef0`。
+
+验证：QEMU `vtpl3222233`，bootseq `ENTER,DELETE,MENU,UP`，44/56
+「操作カスタマイズ」第三行出现红色高亮 `Pilot`。证据：
+`docs/evidence/wildmenu/pilot-menu-visible-vtpl3222233.png`。
