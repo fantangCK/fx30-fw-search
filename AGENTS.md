@@ -54,6 +54,12 @@ tools/patch-appfw-rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, 
 
 ## 血泪教训（别再踩）
 
+0. **每次启动 QEMU 实验前完整重启 WSL**：Windows PowerShell 执行
+   ，等 10 秒再重开 Ubuntu。隔夜/多次实验后的 WSL 必然
+   积累 D-state 僵尸、/proc 抖动、WSLg 衰竭——不重启就是拿实验周期喂bug。
+   2026-12-09 一天塌 6 次的教训。用户明确要求。
+
+
 1. **权限/符号链接**：固件解包/打包必须在 WSL 原生 ext4 里做。Windows 或 /mnt/x 会丢执行位、符号链接变复制 → `Failed to execute /init (error -13)` 内核恐慌
 2. **.interp 陷阱**：Windows MSYS2 交叉编译的 aarch64 二进制 ELF 解释器嵌入 `E:/...` 路径，guest 里 `not found`。必须在 WSL 里跑 `build-ui.sh`
 3. **CRLF**：Windows 检出的 `.sh`/`.py` 带 CRLF，`set: pipefail: invalid option` 这类错就是它。全部 `sed -i 's/\r$//'`
@@ -115,3 +121,21 @@ tools/patch-appfw-rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, 
   GTK 窗口只是用户体验层
 - 后台启动连锁失败排查顺序：cpio格式(必须plain newc,禁gzip) →
   navdriver孤儿(会偷吃navq) → D-state残留 → 内存余量
+
+## pilot 提取管线血泪教训（2026-12-09 第三轮）
+
+- **SHX 协议格式**：navq 投送的 shell 命令必须是 `SHX:` + hex(命令字符串)，
+  裸文本会被 navdriver 静默忽略（文件被消费但零执行）
+- **SHX 传输中 `$变量` 会被吃掉**——禁止 shell 循环变量，全部手动展开；
+  反引号命令替换也会返回空——用 pidof 等单行命令直接输出
+- **guest→host 二进制提取管线**（替代内存扫描，快且结果无歧义）：
+  `dd if=/image_mmca bs=512 skip=X count=N | gzip` → 串口 → host 侧 ONLCR 逆转
+  → FAT32 python 解析。tty ONLCR 把 `\n`→`\r\n` 腐蚀二进制，但变换可逆
+  （`\r` 后紧跟 `\n` 则删 `\r`，gzip CRC 可验证）。工具 qemu/kit/overlay/tools/extract-mmca.py
+- **关键提速**：第一次抓 FAT 表后任何文件可算精确 dd skip/count 窗口，
+  100KB 原始数据 gzip 后 <1KB
+- **busybox 有**: dd cat ls echo printf gzip pidof；
+  **没有**: head tail wc strings od hexdump base64 stty uuencode
+- **卡镜像簇大小必须用 32KB**（`mkfs.vfat -F 32 -s 64`）：默认 512 字节簇
+  产生 26 万簇，相机 GetFreeSpace 扫 FAT 巨慢，数据库初始化死循环卡死
+  （"管理ファイル準備中" 进度条满但过不去）。真 SD 卡标准就是 32KB 簇
