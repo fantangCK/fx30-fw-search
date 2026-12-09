@@ -1,12 +1,12 @@
-/* pilotmod-preload.c v2 — hardened: im.elf-only activation, checkpoint logging,
- * single-region mprotect, per-byte write logging. */
+/* pilotmod-preload.c v3 — race-free: /proc/self/mem writes (no mprotect),
+ * pre-image verify + retry-until-verified. QEMU prototype for Pilot rawmenu. */
 #define _GNU_SOURCE
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mman.h>
+#include <fcntl.h>
 #include <unistd.h>
 
 static const struct { uint32_t off; uint8_t val; } PATCHES[] = {
@@ -17,8 +17,6 @@ static const struct { uint32_t off; uint8_t val; } PATCHES[] = {
     { 0x43e4852, 1 }, { 0x43e48ea, 1 }, { 0x43e4b4a, 1 },
 };
 #define NPATCHES (sizeof(PATCHES) / sizeof(PATCHES[0]))
-#define PATCH_LO 0x37e0894u
-#define PATCH_HI 0x43e4b4au
 
 static unsigned long long hexparse(const char *s) {
     unsigned long long v = 0;
@@ -69,36 +67,45 @@ static int is_imelf(void) {
     return strstr(buf, "im.elf") != NULL;
 }
 
+/* 单字节安全写入: pread 校验预像(0x00), pwrite, 读回验证
+   返回 1=已写入或已是目标值, 0=条件未就绪 */
+static int patch_byte(int mfd, uintptr_t addr, uint8_t val) {
+    uint8_t cur = 0xff;
+    if (pread(mfd, &cur, 1, (off_t)addr) != 1) return 0;
+    if (cur == val) return 1;          /* 已是目标态 */
+    if (cur != 0x00) return 0;         /* 预像不符: 重试(可能relocation未完) */
+    if (pwrite(mfd, &val, 1, (off_t)addr) != 1) return 0;
+    uint8_t chk = 0xff;
+    if (pread(mfd, &chk, 1, (off_t)addr) != 1) return 0;
+    return chk == val;
+}
+
 static void *pilot_worker(void *arg) {
     (void)arg;
     fprintf(stderr, "PILOTMOD_WORKER_START\n");
-    for (int i = 0; i < 600; i++) {
+    int mfd = open("/proc/self/mem", O_RDWR);
+    if (mfd < 0) {
+        fprintf(stderr, "PILOTMOD_MEM_OPEN_FAIL\n");
+        return NULL;
+    }
+    for (int i = 0; i < 1200; i++) {
         uintptr_t base = find_appfw_base();
         if (base) {
-            fprintf(stderr, "PILOTMOD_BASE:%lx\n", (unsigned long)base);
-            /* 一次性 mprotect 覆盖全部目标页范围 */
-            uintptr_t lo = (base + PATCH_LO) & ~(uintptr_t)4095;
-            uintptr_t hi = ((base + PATCH_HI) & ~(uintptr_t)4095) + 4096;
-            size_t len = hi - lo;
-            if (mprotect((void *)lo, len, PROT_READ | PROT_WRITE) != 0) {
-                fprintf(stderr, "PILOTMOD_MPROTECT_FAIL lo=%lx len=%zx\n",
-                        (unsigned long)lo, len);
+            int done = 0;
+            for (size_t k = 0; k < NPATCHES; k++)
+                if (patch_byte(mfd, base + PATCHES[k].off, PATCHES[k].val))
+                    done++;
+            if (done == (int)NPATCHES) {
+                fprintf(stderr, "PILOTMOD_PATCHED n=%d/%zu base=%lx iter=%d\n",
+                        done, NPATCHES, (unsigned long)base, i);
+                close(mfd);
                 return NULL;
             }
-            fprintf(stderr, "PILOTMOD_MPROTECT_OK len=%zx\n", len);
-            int done = 0;
-            for (size_t k = 0; k < NPATCHES; k++) {
-                uintptr_t addr = base + PATCHES[k].off;
-                *(volatile uint8_t *)addr = PATCHES[k].val;
-                done++;
-                fprintf(stderr, "PILOTMOD_W%d ok\n", done);
-            }
-            fprintf(stderr, "PILOTMOD_PATCHED n=%d/%zu base=%lx\n", done, NPATCHES, (unsigned long)base);
-            return NULL;
         }
-        usleep(100000);
+        usleep(50000);   /* 50ms 轮询, 最长 60s */
     }
     fprintf(stderr, "PILOTMOD_TIMEOUT\n");
+    close(mfd);
     return NULL;
 }
 
