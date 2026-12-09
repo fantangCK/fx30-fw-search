@@ -101,3 +101,43 @@ FX30 是否也有 libJiritsu/JIT 加载链? 若有则零刷机交付路径成立
 +0x00: 0xffffffff 标记; +0x04: 0x56e(屏幕/参数?); +0x08: 0x1e71 条目id
 +0x10/18/20: 三个 text 回调; +0x50: 0x1e71+0x4ba 对; +0x58: text ptr
 ```
+
+## 测绘第五轮——id 引用全图（2025-12-09 傍晚）★验证候选已定位
+
+### hostfindid 扫描结果（id 0x11e=RAW 行, 上下±4 邻居）
+```
+静态枚举表(rodata COW, 5ae2xx 区):
+  @5ae2365bc398: 11a 11b 11c 11d [11e] 11f 120 121 122  ← 连续递增序列
+  @5ae2374a267c: ...11d 1e [11e] 1f 11f 20...           ← id+序号对表?
+  @5ae23750f3f8: 2 11d 1d 2 [11e] 1e 2 11f 1f           ← 三联结构表
+
+运行时表(堆, 78ea 区) ★减法实验目标:
+  @78eaac8007ac: 66 95 c4 f1 [11e] 149 174 19d 1c7     ← ★非顺序显示序行表!
+  @78eaac7b0270 / @78eaac7b3ba8: c6 db f2 108 [11e] 137 14e 164 174 (双份)
+  @78eaac839130+828+bf20: 10a 10f 114 119 [11e] 123 128 12d 132 (三份,+5等差)
+  @78eaac6c1a2c: 11a..11d [11e] 11f 114..116           ← 排序向量群一员
+```
+
+### 减法实验——下轮开局第一件事（15分钟可完成）
+```
+平台: gdbrun104918 实例(无 pilotmod, 稳定) + 15字节已注入(PATCHDONE✓)
+      RAW行当前应可见
+步骤:
+  1. hostwrite 2533 78eaac8007ac 00000000   (零掉显示序行表里的0x11e)
+     —— 注意: pid/地址以重新扫描为准,实例若重启需重扫
+  2. keypad 导航: MENU→撮影→画質/記録tab→画質/画像サイズ設定
+  3. 观察: RAW記録方式行消失 = 行表驱动渲染实证 = 插入只需反向操作
+     若仍在 = 该行表不是渲染源,试下一个候选(78eaac7b0270 双份表)
+```
+
+### 本轮工具资产（全部入库 qemu/workspace/）
+- hostscan/hostrscan/hosttree/hostmem/hostwrite/hostfindid —— 宿主侧全内存IO套件
+- findid.py/subtract-exp.py —— python 版(慢,留档)
+- gdbstart.sh —— gdb stub 启动器(FX30_GDB=1)
+- memscan.c —— guest 内扫描器(备用)
+- 稳定平台 cpio: 已剔除 pilotmod(竞态崩溃),preload=menu-observe+file-media-config
+
+### 用户已定产品需求（勿忘）
+- Pilot 菜单用英文命名
+- 两个开关: RAW file type menu ON/OFF, burst menu ON/OFF
+- 最终交付基于 Pilot 框架(boot hook+pilot.so+modules),非定制hack
