@@ -214,3 +214,31 @@
 - NEED: read module runtime log (tmp_wbshd/pilot/modules/*/module.log in guest memory) - scan needles failed so far, try scanning for newline-rich small regions or SHX cat if posix path exists in guest
 - NEED: understand rc1 - check navdriver press() impl vs fx30-input guest daemon state
 - MAYBE: module config.txt/config.jsn optional but pilot_menu_ui dir is 8.3 violation (13 chars) - if needed use short dir name
+
+## ROUND 8 - bisect conclusive + database hang (2026-12-09)
+
+### BISECT RESULT (definitive)
+- wildQ1: patched2 framework + NO module on card -> NORMAL boot, keys rc 0, menu reached 44/56, no language screen
+- wildN1/wildP1/wildR1: patched2 framework + module -> boot anomalies
+- CONCLUSION: module init is the sole cause of all boot anomalies
+
+### symptom progression with module active
+1. boot hangs at "管理ファイル準備中" (database preparation, progress bar full but never completes) - wildR1
+2. OR reaches first-boot language screen (wildN1) - variance/timing dependent
+3. key injection dead rc 1 = /tmp/fx30-key.request never consumed (consumer thread lives inside im.elf via menu-observe.so preload, NOT a separate process)
+4. im.elf alive, SHX shell works fine throughout
+
+### hypothesis for hang
+- framework card-log worker writes log.txt/fuse.log CONTINUOUSLY to card (FSYS trace: repeated opens handles 41/e1/121/141...)
+- camera database initialization runs on SAME card concurrently -> contention/serialization breakdown in file-media backend or Fsys
+- OR module config operations interfere with db init
+
+### critical untried evidence channel
+- SHX cat /tmp_wbshd/pilot/pilot-runtime.log and /tmp_wbshd/pilot/modules/*/module.log - posix tmpfs, shell-readable regardless of key state!
+- blocked only because navq jammed with 27x 5s-timeout keys - next boot use SHORTER navseq or queue SHX first
+- navdriver press(): writes key.request, waits consumption 5s -> each failed key costs ~10s
+
+### next session priorities
+1. boot with module, skip/shorten key sequence, SHX read pilot logs FIRST - decisive module internal state
+2. if log shows insert success: problem is only display/input; if PILOT_UI_ERR chain: address constants wrong for our fw build
+3. test whether database-hang resolves by waiting longer (emulation is slow) or needs framework log throttling
