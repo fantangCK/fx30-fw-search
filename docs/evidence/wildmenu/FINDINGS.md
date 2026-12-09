@@ -156,3 +156,61 @@
 ### instance state at session end
 - wildK1170035 booted healthy, 27-key seq done, sitting at menu page 44
 - qemu pid fresh, memory scan infrastructure verified working
+
+## ROUND 6 - static RE breakthroughs (2026-12-09)
+
+### json format SOLVED by disassembly (pilot_load_modules @0x6010 size 4256)
+- json_expect (@0x5df0) = primitive whitespace-skip single-char matcher
+- expected char sequence: { " : [ " ] } = ARRAY FORMAT {"modules":["name.so"]}
+- gui object format {"modules":{"x.so":true}} is for OFFICIAL pilot, NOT this fx30 custom build
+- array format confirmed working: menuui.so open result=0 in FSYS trace
+
+### framework internals (symbols NOT stripped!)
+- pilot_load_modules flow: parse json -> for each entry open %c:/pilot/%s -> stage to /tmp_wbshd/pilot/modules/ (posix, INVISIBLE to FSYS trace!) -> dlopen -> dlsym checks -> init
+- module file copies found in memory = staging WORKS even when no visible trace activity
+
+### ROOT CAUSE CANDIDATE: model symbol check
+- @65ac dlopen(handle, 0x102)
+- @65b8-65c4 dlsym(handle, "pilot_module_model_fx30")  [str @0x7c98]
+- @65c8 cbz x0, 6b98 -> if symbol ABSENT jump to skip path (6b98 = mismatch log + skip)
+- module pilot_menu_ui_fx30.so LACKS pilot_module_model_fx30 in .dynsym (only exports pilot_module_init + pilot_ui_*_v1)
+- FIX PATCH: framework @0x65c8 cbz->nop (bytes 802e00b4 -> 1f2003d5), vaddr==file offset for text segment
+- patched framework: /root/pilot_fx30_patched2.so deployed to menu-root/usr/lib/pilot_fx30.so
+
+### module binary patches (8.3 violations)
+- original size 65176, EQUAL-LENGTH patch required (first attempt corrupted by slice length mismatch +2 bytes!)
+- correct patch: "json"->"jsn\0" (4 bytes each) at: modules.json@0x9ada+8, config.json@0x9b59+7
+- patched module: /root/pilot_menu_ui_patched.so -> card /PILOT/MENUUI.SO
+- module WRITES modules.jsn too (PILOT_UI_ERR modules.json write failed + [_ON]/[OFF] toggle strings) = module manager feature
+
+### key strings in module rodata
+- "Pilot Version", "Language", title/description/desc = full menu system
+- PILOT_UI_ERR chain: list cursor / unexpected table GOT / desc read / menu table read / custom group mismatch / layout read / fx30 nonsetting array read / fx30 nonsetting GOT patch / page GOT patch / setString GOT patch
+
+## ROUND 7 - module INIT CONFIRMED RUNNING + new mystery (2026-12-09 final)
+
+### confirmed working (wildN1172923 boot)
+- model-check bypass patch WORKS: framework @0x65c8 cbz->nop deployed
+- module init EXECUTED - evidence chain in FSYS trace:
+  Mkdir A:/pilot/modules OK + Mkdir modules/menuui OK + Mkdir modules/menu_ui OK
+  config open attempts: pilot_menu_ui/config.txt (fails 8.3 violation 0x80000041), menuui.so/config.jsn, menuui/config.jsn (both 0x80000051 absent=optional fine)
+- im.elf ALIVE (pidof=230 via SHX) - no crash
+
+### NEW BLOCKER: first-boot language screen + dead keys
+- camera shows native 言語 selection screen FROM BOOT START (frame-003 already)
+- ALL key injections fail rc 1 from the very first key (compare: wildM2/wildL1 unpatched-framework boots = rc 0)
+- DOWN does not move highlight - keys truly dead
+- HYPOTHESES:
+  A) module input hooks (btn_right etc GOT patches) shadow the fx30-input injection chain
+  B) module triggers genuine first-boot/reset state whose input path differs
+  C) language screen is module's own first-run wizard (has Language feature + custom input)
+- previous successful boots did NOT have this screen with same card = NOT a database issue
+- 27-key navseq useless until keys work again
+
+### for next session
+- deploy chain verified working: patch framework+module -> menu-root + card image -> repack cpio -> fx30-start-wild.sh
+- binaries: /root/pilot_fx30_patched2.so (fw, modules.jsn+modelcheck-nop), /root/pilot_menu_ui_patched.so (module, json->jsn x2)
+- json format: {"modules":["menuui.so"]} array CONFIRMED by disassembly+trace
+- NEED: read module runtime log (tmp_wbshd/pilot/modules/*/module.log in guest memory) - scan needles failed so far, try scanning for newline-rich small regions or SHX cat if posix path exists in guest
+- NEED: understand rc1 - check navdriver press() impl vs fx30-input guest daemon state
+- MAYBE: module config.txt/config.jsn optional but pilot_menu_ui dir is 8.3 violation (13 chars) - if needed use short dir name
