@@ -287,3 +287,27 @@ pilot_worker started
 2. alternative test: pre-stage the module in rootfs /tmpwbshd-equivalent? or test if a small test .so (< 1 cluster, ~4KB) loads - if yes cluster theory confirmed
 3. read fuse.log content on card via SHX strings extraction of /image_mmca region (dd small windows, NOT full grep)
 4. if cluster theory confirmed: solution = re-order image creation so MENUUI.SO is first contiguous file, or investigate backend chain-following requirements
+
+## ROUND 10 - SLOW-NOT-STUCK CONFIRMED (2026-12-09)
+
+### decisive evidence
+- /tmp_wbshd/pilot/modules/menuui.so STAGING EXISTS (SHX ls) - chain works end-to-end, just SLOW
+- previous "stuck worker" theory WRONG - we simply probed too early
+- emulation speed makes every stage minutes-long
+- contiguous-cluster copy unnecessary (same behavior either way)
+
+### revised understanding
+- runtime log frozen at 50 bytes is NORMAL - detailed logs go to card log.txt not tmpfs runtime log
+- chain: json parse OK -> open OK -> read (minutes) -> staging -> dlopen -> model nop -> init
+- language screen appearance = timing side effect of slowed boot (seed-date-clock races)
+- keys rc1 = input chain interference from module hooks OR wizard state input path difference
+
+### boot/test discipline (user directives)
+- EVERY test from zero: full wsl shutdown + fresh boot, never reuse instances
+- nokey boot variant: /root/fx30-start-nokey.sh (empty bootseq), settle param $2 (use 0)
+- exfat impossible in QEMU backend (fat-only simplified impl)
+
+### current state
+- wildW1 booting fresh, probing staging/init at T+6min
+- NEXT: if init logs appear, verify insertion by memory scan gid 0x277/0x1c3 (keys unusable)
+- card build script: /root/mkcard.sh (fat32, module first)
