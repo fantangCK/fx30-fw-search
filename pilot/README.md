@@ -3,6 +3,8 @@
 将 [Himpq/Pilot](https://github.com/Himpq/Pilot)（`reference/pilot/` 有克隆）移植到
 ILME-FX30 6.01，实现**免刷固件、拔卡可逆**的菜单解锁与功能模块。
 
+**核心目标：新增自定义菜单**（不止解锁已有项）——机制分析见 docs/new-menu-analysis.md。
+
 ## 目录
 
 ```
@@ -23,6 +25,8 @@ pilot/
 | 2. 岛代码适配 | 📋 A6700 island 可近乎照抄 | patch.json target_bytes |
 | 3. pilot.so FX30 构建 | ⬜ 需 sdk 头文件 | pilot_target_fx30_fw601.h |
 | 4. rawmenu 模块 | 🔨 骨架已建,补丁表已内置 | modules/rawmenu/ |
+| 5. **menu_ui 移植(新增菜单核心)** | 📋 机制已解析,见 docs/new-menu-analysis.md | P2 硬仗 |
+| 6. 自主菜单项 | 📋 P2 之后近免费(模块注册机制) | RAW直选/连拍快捷档 |
 | 5. QEMU 验证 | ⬜ 虚拟 SD 注入 | 帧证据链复用 |
 | 6. 真机 preflight | ⬜ | tools/pilot.py flash prepare-ap |
 
