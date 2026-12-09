@@ -77,7 +77,9 @@ def target_offsets(all_slots):
 
 def command_write(args, value):
     if value == 0x01:
-        warn("oracle 修正：目标为单值 0x913a2（6.00 写数组属目标错误）。管线是否纯 backup 驱动由本写入验证。")
+        warn("oracle 修正：目标为单值 0x913a2（6.00 写数组属目标错误）。无损压缩已实机验证出片。")
+    elif value == 0x00:
+        warn("无压缩为实验项：oracle 只测定了无损写入位置，0x00 取自同一解码表。实机出片待验证。")
     pmca, dev = open_checked_session(write_mode=True)
     step("Reading live mem1 PDT before write.")
     before = read_pdt(pmca, dev, from_memory=True)
@@ -158,7 +160,8 @@ def build_parser():
     p.set_defaults(func=command_probe)
 
     for name, value, help_text in [
-        ("write-lossless", 0x01, "write generic lossless RAW type"),
+        ("write-lossless", 0x01, "write lossless compressed RAW type (verified on device)"),
+        ("write-uncompressed", 0x00, "write uncompressed RAW type (experimental)"),
         ("write-compressed", 0x05, "restore compressed RAW type"),
     ]:
         p = sub.add_parser(name, help=help_text)
