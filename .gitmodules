@@ -12,6 +12,3 @@
 	path = reference/fx30-open-gate-test
 	url = https://github.com/ArcaneLantern/fx30-open-gate-test.git
 	branch = main
-[submodule "reference/pilot-fx30"]
-	path = reference/pilot-fx30
-	url = https://github.com/giggity-flip/Pilot-fx30.git

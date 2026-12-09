@@ -25,7 +25,6 @@ p.add_argument('--hevc30',action='store_true',help='require the derived native H
 p.add_argument('--pixel-shift',action='store_true',help='require the derived original 4/16-shot Pixel Shift menu profile')
 p.add_argument('--movie-focus',action='store_true',help='require the derived burst-v7 appFw Movie Focus Mode profile')
 p.add_argument('--raw-menu',action='store_true',help='require the derived appFw RAW File Type menu profile')
-p.add_argument('--pilot',action='store_true',help='require the official Pilot-fx30 DT_INIT hook profile')
 p.add_argument('--display',default='none',help='QEMU display backend, e.g. none or gtk,gl=off')
 a=p.parse_args()
 if sum((a.burst_config,a.appfw_burst,a.hevc30,a.pixel_shift,a.movie_focus,a.raw_menu)) > 1:
@@ -51,8 +50,6 @@ if assets.get('appfw_movie_focus',{}).get('enabled',False) != a.movie_focus:
     p.error('staging/run movie-focus mismatch; run FX30_MOVIE_FOCUS=%d tools/stage-ui.py first' % a.movie_focus)
 if assets.get('appfw_rawmenu',{}).get('enabled',False) != a.raw_menu:
     p.error('staging/run raw-menu mismatch; run FX30_RAW_MENU=%d tools/stage-ui.py first' % a.raw_menu)
-if assets.get('appfw_pilot',{}).get('enabled',False) != a.pilot:
-    p.error('staging/run pilot mismatch; run FX30_PILOT=%d tools/stage-ui.py first' % a.pilot)
 cpio=KIT/'ui.cpio'
 if cpio.stat().st_size != assets['cpio']['size']:
     p.error('staged CPIO size differs from ui-assets.json; restage before running')
@@ -100,10 +97,6 @@ with Guest(run, KIT/'ui.cpio', smp=a.smp, display=a.display, extra_cmdline='fx30
     try:
         if fault: raise RuntimeError('Firmware exception; original console retained')
         diag='echo FINAL_DIAG; cat /tmp/menu-load.log; cat /tmp/im.log; cat /tmp/ramfb.log; cat /tmp/ramfb-viewer.status; cat /tmp/ramfb-viewer.log; P=$(pidof im.elf); echo FX30_PRODUCT_COLUMN; /simulation/menu-readmem /proc/$P/mem 0x47d20b0 4 appFw.so; echo FX30_PENDING_INPUT; cat /tmp/fx30-key.request; echo FX30_FINAL_THREAD_WAITS; for t in /proc/$P/task/*; do read N < $t/comm; read W < $t/wchan; echo $t $N $W; done; ls -l /tmp/headless*'
-        if a.pilot:
-            diag+=('; echo PILOT_EVIDENCE_BEGIN; ls -l /usr/lib/pilot_fx30.so; ls -l /tmp_wbshd/; '
-                   'cat /tmp/pilot-fx30-stub-ready.txt; cat /tmp/pilot-fx30-stub-onmount.txt; '
-                   'echo PILOT_BOOT_TRACE; od -A x -t x1 /tmp_wbshd/pilot-fx30-boot.bin; echo PILOT_EVIDENCE_END')
         out,rc=vm.run(diag,timeout=15)
         (run/'ui-log.txt').write_bytes(out)
         print('FINAL_DIAG_RC',rc,flush=True)
