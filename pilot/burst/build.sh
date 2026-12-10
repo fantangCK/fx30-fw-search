@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build pilot_rawburst.so for FX30. Mirrors the menu_ui toolchain settings.
+# Build pilot_burst.so for FX30. Mirrors the menu_ui toolchain settings.
 # Requires: PILOT_A6700_SYSROOT pointing at the extracted FX30 firmware root
 # (the variable name is upstream convention; the FX30 libs live there too).
 set -euo pipefail
@@ -9,22 +9,22 @@ UPSTREAM="$ROOT/../upstream"
 SYSROOT="${PILOT_A6700_SYSROOT:?set PILOT_A6700_SYSROOT to the extracted firmware root}"
 CC="${AARCH64_CC:-aarch64-linux-gnu-gcc}"
 MODEL_MACRO="${PILOT_MODEL_MACRO:-PILOT_MODEL_FX30}"
-OUT="${1:-$ROOT/build/pilot_rawburst.so}"
+OUT="${1:-$ROOT/build/pilot_burst.so}"
 
-TMP="$(mktemp -d /tmp/pilot-rawburst.XXXXXX)"
+TMP="$(mktemp -d /tmp/pilot-burst.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$(dirname "$OUT")"
 "$CC" -std=c11 -O2 -march=armv8-a -mno-outline-atomics \
     -fno-stack-protector -fPIC -fvisibility=hidden -Wall -Wextra -Werror \
     -D"$MODEL_MACRO" \
-    -I "$UPSTREAM/patch" -c "$ROOT/pilot_rawburst.c" \
-    -o "$TMP/pilot_rawburst.o"
+    -I "$UPSTREAM/patch" -c "$ROOT/pilot_burst.c" \
+    -o "$TMP/pilot_burst.o"
 
-"$CC" -shared -nostdlib -Wl,-soname,pilot_rawburst.so \
+"$CC" -shared -nostdlib -Wl,-soname,pilot_burst.so \
     -Wl,--no-undefined -Wl,--no-as-needed -Wl,--build-id=none \
     -Wl,-z,max-page-size=0x1000 \
-    -L"$SYSROOT/lib" -o "$OUT" "$TMP/pilot_rawburst.o" \
+    -L"$SYSROOT/lib" -o "$OUT" "$TMP/pilot_burst.o" \
     -l:libpthread.so.0 -l:libdl.so.2 -l:libc.so.6 -lgcc
 
 readelf -h "$OUT" | grep -q AArch64

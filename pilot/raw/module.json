@@ -1,0 +1,13 @@
+{
+  "name": "raw",
+  "description": "FX30 RAW File Type menu (Uncompressed/Lossless/Compressed) exposure, three-slot runtime patch at load",
+  "version": "0.1.0",
+  "abi": 2,
+  "devices": [
+    "fx30"
+  ],
+  "modules": [
+    "pilot_raw.so"
+  ],
+  "requires": []
+}
