@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Measure Sony ARW color depth from decoded pixel data.
 
-The TIFF/EXIF bit-depth tags are treated as hints only.  For uncompressed and
-lossless-compressed ARW data this tool decodes real samples and checks their
-quantization/low-bit behavior.  Sony's lossy cRAW is reported as a companded
-encoding rather than being forced into a misleading integer bit depth.
+By default, verify the entire RAW payload with the encoding-specific decoder.
+Use --quick for a Python-only sample check. TIFF/EXIF bit-depth tags are
+treated as hints only.
 
 Usage:
-    python tools/arw_color_depth.py image.ARW [more.ARW ...]
-    python tools/arw_color_depth.py dumps/arw --json
+    python tools/arw_check.py image.ARW [more.ARW ...]
+    python tools/arw_check.py dumps/arw --json
 """
 
 import argparse
@@ -1246,13 +1245,14 @@ def collect_paths(paths):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Measure Sony ARW color depth from decoded pixels; metadata is only corroborating evidence."
+        description="Verify the full Sony ARW payload (default), or sample it with --quick."
     )
     parser.add_argument("files", nargs="+", help="ARW files or directories containing ARW files")
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
-    parser.add_argument("--sample-rows", type=int, default=64, help="rows sampled for uncompressed/cRAW data (default: 64)")
-    parser.add_argument("--max-tiles", type=int, default=5, help="lossless JPEG tiles sampled (default: 5)")
-    parser.add_argument("--rows-per-tile", type=int, default=128, help="rows decoded per lossless JPEG tile (default: 128)")
+    parser.add_argument("--quick", action="store_true", help="sample pixels using Python only")
+    parser.add_argument("--sample-rows", type=int, help="quick mode: rows sampled for uncompressed/cRAW data (default: 64)")
+    parser.add_argument("--max-tiles", type=int, help="quick mode: lossless RAW tiles sampled (default: 5)")
+    parser.add_argument("--rows-per-tile", type=int, help="quick mode: rows decoded per tile (default: 128)")
     return parser
 
 
@@ -1260,11 +1260,23 @@ def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    for name, default in (("sample_rows", 64), ("max_tiles", 5), ("rows_per_tile", 128)):
+        value = getattr(args, name)
+        if value is not None and (not args.quick or value < 1):
+            parser.error(f"--{name.replace('_', '-')} requires --quick and a positive count")
+        if value is None:
+            setattr(args, name, default)
     paths = collect_paths(args.files)
     if not paths:
         print("no ARW files found", file=sys.stderr)
         return 2
+    if not args.quick:
+        # The full verifier also imports the shared TIFF helpers in this file.
+        from arw.verify_arw_bitdepth import report_files
+
+        return report_files(paths, json_output=args.json)
     results = []
     for path in paths:
         try:

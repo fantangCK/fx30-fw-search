@@ -2,7 +2,7 @@
 (2026-12-09, user-selected route: firmware injection + rootfs modules, skip SD card)
 
 ## Architecture
-1. appFw.so patched with official targets/fx30/patch.json (toolchain at `pilot/qemu/patch-appfw-pilot.py` + `pilot-fx30-patch.json`)
+1. appFw.so patched with official targets/fx30/patch.json (toolchain at `pilot/modules/qemu/patch-appfw-pilot.py` + `pilot-fx30-patch.json`)
 2. island dlopens /usr/lib/pilot_fx30.so at DT_INIT time (BEFORE menu system init!)
 3. pilot_fx30.so constructor performs in-memory menu insertion EARLY - before menu structures are built from table data. This sidesteps the render-cache problem entirely.
 4. modules.json-equivalent config can live in rootfs /usr/lib/pilot/ if needed later
@@ -37,8 +37,8 @@ constructor tasks:
 - which desc field is item id: diff the two live descs (slot0/slot1) byte-by-byte - fields that differ are candidates
 
 ## files restored from git 93d16c7
-- `pilot/qemu/patch-appfw-pilot.py`, `pilot/qemu/pilot-fx30-patch.json`
-- `pilot/qemu/pilot_fx30.so` (stub), `pilot/qemu/fx30-start-pilot.sh`
+- `pilot/modules/qemu/patch-appfw-pilot.py`, `pilot/modules/qemu/pilot-fx30-patch.json`
+- `pilot/modules/qemu/pilot_fx30.so` (stub), `pilot/modules/qemu/fx30-start-pilot.sh`
 - stub source: git show 93d16c7:pilot/tools/stub/pilot_fx30_stub.c
 - build script: git show 93d16c7:pilot/tools/stub/build-stub.sh
 - cross compiler in WSL: aarch64-linux-gnu-gcc present
@@ -46,7 +46,7 @@ constructor tasks:
 
 ## EXECUTION STATE (2026-12-09 end of session) - resume here
 DONE:
-- payload written+compiled: `pilot/qemu/payload/pilot_fx30_menu.c` -> `/root/pilot_fx30.so` in WSL (68272B, aarch64 zero-libc)
+- payload written+compiled: `pilot/modules/qemu/payload/pilot_fx30_menu.c` -> `/root/pilot_fx30.so` in WSL (68272B, aarch64 zero-libc)
   - constructor: parses /proc/self/maps for appFw rw mapping, verifies hdr type4 cnt2 gids,
     clones slot0 desc (0x98B) into spare slot10 area, writes slot2 {NEWGID 0x1cf, clone, 0}, cnt 2->3
   - evidence log: guest /tmp/wildmenu-insert.log

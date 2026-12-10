@@ -138,7 +138,7 @@ fi
 if [[ "$mode" == entry-preview ]]; then
     echo "Entry-only preview: look for RAMFX in Operation Customize. Do not press ENTER on it."
 elif [[ "$mode" == native-menu ]]; then
-    echo "Read-only native menu: verify RAMFX is highlighted in the frame before pressing ENTER."
+    echo "Native RAMFX: verify the entry is highlighted before pressing ENTER; selecting a setting calls the stock setter."
 elif [[ "$mode" == layout-probe ]]; then
     echo "Read-only layout probe: look for FX30_RAMFX_LAYOUT in the guest app log."
 elif (( wildcard )); then

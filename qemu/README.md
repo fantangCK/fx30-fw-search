@@ -13,7 +13,7 @@ qemu/
   build-qemu-wsl*.sh  QEMU 编译参考脚本
   kit/                增强套件：overlay、交互工具和安装脚本
     install.sh        安装到 fx30-qemu 克隆
-    navdriver.py      队列式按键导航、bootseq 宏、帧转储
+    navdriver.py      队列式按键导航、bootseq 宏、帧/IMLOG 转储
     keypad.py         终端键盘映射
     fx30-start*.sh    WSL 启动脚本
     ppm2png.py        纯 Python PPM→PNG

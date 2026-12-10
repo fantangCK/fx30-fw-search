@@ -175,6 +175,8 @@ keypad 常用键：
 python3 ../../ppm2png.py .
 ```
 
+队列还支持 `DUMP` 和 `IMLOG` 特殊命令。`IMLOG` 经串口读取 guest `/tmp/im.log` 中的标记日志，要求收到完整定界后才写入 run 目录；异常监视器下不应继续发送 shell 命令。RAMFX 的采集封装见 `ramfx/menu-back-probe.sh` 和 `ramfx/menu-back-collect.sh`。
+
 开机宏写在 `/root/bootseq.txt`，用逗号分隔：
 
 ```bash

@@ -78,13 +78,13 @@ python tools/pdt_lossless_raw.py write-uncompressed --yes
 exiftool -RAWFileType -FileFormat -BitsPerSample -Compression image.ARW
 ```
 
-更可靠的样本解码检查：
+全量解码检查（压缩格式需先构建解码器）：
 
 ```bash
-python tools/arw_color_depth.py image.ARW
+python tools/arw_check.py image.ARW
 ```
 
-文件体积只能作辅助判断；优先看实际编码和样本解码结果。
+文件体积只能作辅助判断；优先看实际编码和解码结果。加 `--quick` 可改用 Python 抽样，不需要构建解码器。构建步骤见 [ARW 验证工具](../tools/arw/README.md)。
 
 ## 4. 隐藏连拍
 

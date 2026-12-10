@@ -6,7 +6,7 @@ set -e
 
 CLONE="${1:-/root/fx30/fx30-qemu}"
 KIT="$(cd "$(dirname "$0")" && pwd)"
-PILOT="$(cd "$KIT/../.." && pwd)/pilot/qemu"
+PILOT="$(cd "$KIT/../.." && pwd)/pilot/modules/qemu"
 
 if [ ! -d "$CLONE/runtime/analysis" ]; then
   echo "ERROR: $CLONE does not look like the fx30-qemu clone (runtime/analysis missing)."

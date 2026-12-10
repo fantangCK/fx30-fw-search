@@ -1,4 +1,4 @@
-/* FX30 6.01 QEMU: independent, read-only native RAMFX menu. */
+/* FX30 6.01 QEMU: independent native RAMFX menu. */
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
@@ -11,9 +11,9 @@
 
 #define LABEL_RID 0x02fffd00u
 #define EMPTY_RID 0x02fffd01u
-#define STATUS_RID 0x02fffd02u
+#define ACTION_RID 0x02fffd02u
 #define PREVIEW_GID 0x4b7u
-#define LIST_SCREEN 0x277u
+#define LIST_SCREEN 0x276u
 #define SCREEN_NONE 0x407u
 
 typedef void *(*lookup_fn)(void *, const char *);
@@ -22,40 +22,118 @@ typedef void (*text_cstr_fn)(void *, const char *);
 
 static text_rid_fn original_rid;
 static text_cstr_fn original_cstr;
-static _Alignas(8) unsigned char descriptor[0x60];
 #ifdef RAMFX_SUBMENU
-/* Stock 0x277 already uses 0x1fc. Borrow its cursor token, not its action. */
-#define STATUS_GID 0x1fcu
+#define FIRST_GID 0x1fcu
 #define STATE_COUNT 0x4b8u
-#define STOCK_STATUS_LABEL_RID 0x021c62b0u
-_Static_assert(STATUS_GID < STATE_COUNT && PREVIEW_GID < STATE_COUNT,
+enum { RAW, BURST, BACK };
+static const struct {
+    const char *label;
+    uint32_t stock_rid, action, value;
+} actions[] = {
+    {"RAW: Lossless",     0x021c62b0, RAW, 1},
+    {"RAW: Compressed",   0x021c6d68, RAW, 5},
+    {"RAW: Uncompressed", 0x021c647e, RAW, 0},
+    {"Burst: Hi+",        0x021c641b, BURST, 0},
+    {"Burst: Hi",         0x021c63bb, BURST, 1},
+    {"Burst: Mid",        0x021c6522, BURST, 2},
+    {"Burst: Lo",         0x021c6432, BURST, 3},
+    {"Drive: Single",     0x021c6ba1, BURST, 4},
+    {"Back",              0x021c7ae8, BACK, 0},
+};
+#define ACTION_COUNT (sizeof(actions) / sizeof(actions[0]))
+_Static_assert(FIRST_GID + ACTION_COUNT <= STATE_COUNT && PREVIEW_GID < STATE_COUNT,
                "RAMFX IDs must fit the stock state table");
+static _Alignas(8) unsigned char descriptor[0x50 + ACTION_COUNT * 0x10];
 typedef void *(*ctrl_fn)(void *, void *, void *, void *, uint32_t);
 typedef void *(*view_fn)(void *, void *, void *, uint32_t, uint32_t);
 typedef uint32_t (*event_fn)(void *, void *);
 typedef void (*leave_fn)(void *, void *);
 typedef uint32_t *(*id_fn)(void);
+typedef uint32_t (*get_fn)(void);
+typedef void (*set_fn)(uint32_t);
+typedef void (*close_fn)(void *, void *);
+typedef void (*refresh_fn)(void *, uint32_t);
+typedef const void *(*setting_fn)(void *, uint32_t);
 static ctrl_fn original_ctrl;
 static view_fn original_view;
-static event_fn original_confirm, original_shortcut, original_back, original_back2, original_event;
+static event_fn original_confirm, original_shortcut, original_shortcut2, original_event;
 static leave_fn original_leave;
+static refresh_fn original_refresh;
+static setting_fn original_setting;
 static void *list_owner;
 static uintptr_t app_base;
-static _Alignas(8) unsigned char status_row[0xa0];
+static _Alignas(8) unsigned char action_rows[ACTION_COUNT][0xa0];
+static _Alignas(8) unsigned char paint_rows[ACTION_COUNT][0xa0];
 static uintptr_t list_vtable[0xb8 / sizeof(uintptr_t)];
+static uintptr_t view_vtable[9];
+static uintptr_t settings_vtable[0x930 / sizeof(uintptr_t)];
 static _Alignas(8) unsigned char pages[0x407 * 0x58];
-static _Alignas(8) unsigned char list_layout[20 * 0x58];
-static size_t guest_page_size;
+static char action_text[ACTION_COUNT][32];
+static _Thread_local int rendering_actions;
 
 static int our_group(void)
 {
     return *((id_fn)(app_base + 0x29338e8))() == PREVIEW_GID;
 }
 
-static void select_status(void)
+static void select_first(void)
 {
-    *((id_fn)(app_base + 0x2933938))() = STATUS_GID;
-    *((id_fn)(app_base + 0x2933988))() = STATUS_GID;
+    *((id_fn)(app_base + 0x2933938))() = FIRST_GID;
+    *((id_fn)(app_base + 0x2933988))() = FIRST_GID;
+}
+
+static int still_mode(void)
+{
+    return *((id_fn)(app_base + 0x293c9e4))() == 0;
+}
+
+static uint32_t raw_available(void)
+{
+    return still_mode() && ((get_fn)(app_base + 0x1de42d0))();
+}
+
+static uint32_t burst_available(void)
+{
+    return still_mode() && ((get_fn)(app_base + 0x1e231fc))() <= 1 &&
+           ((get_fn)(app_base + 0x1e25684))() <= 3;
+}
+
+static uint32_t always_available(void)
+{
+    return 1;
+}
+
+static const void *presentation_setting(void *model, uint32_t gid)
+{
+    uint32_t row = gid - FIRST_GID;
+    if (rendering_actions && row < ACTION_COUNT && our_group())
+        return paint_rows[row];
+    return original_setting(model, gid);
+}
+
+static void refresh_list(void *view, uint32_t flags)
+{
+    int previous = rendering_actions;
+    rendering_actions = our_group();
+    original_refresh(view, flags);
+    rendering_actions = previous;
+}
+
+static void snapshot_labels(void)
+{
+    uint32_t raw = ((get_fn)(app_base + 0x1e312a0))();
+    uint32_t drive = ((get_fn)(app_base + 0x1e231fc))();
+    uint32_t speed = ((get_fn)(app_base + 0x1e25684))();
+    int still = still_mode();
+    int main_raw = raw_available();
+    for (size_t i = 0; i < ACTION_COUNT; ++i) {
+        uint32_t value = actions[i].value;
+        int active = actions[i].action == RAW ? main_raw && raw == value :
+                     actions[i].action == BURST && still &&
+                     (value == 4 ? drive == 0 : drive == 1 && speed == value);
+        snprintf(action_text[i], sizeof(action_text[i]), "%s%s",
+                 actions[i].label, active ? " *" : "");
+    }
 }
 
 static void list_leave(void *ctrl, void *event)
@@ -71,16 +149,16 @@ static void *list_ctrl(void *buf, void *a, void *b, void *c, uint32_t flags)
 {
     int ours = our_group();
     if (ours) {
-        select_status();
+        select_first();
         fprintf(stderr, "FX30_RAMFX_LIST ENTER group=%#x row=%#x screen=%#x\n",
-                PREVIEW_GID, STATUS_GID, LIST_SCREEN);
+                PREVIEW_GID, FIRST_GID, LIST_SCREEN);
     }
     void *result = original_ctrl(buf, a, b, c, flags);
     if (ours && result) {
-        list_owner = result;
-        if (*(uintptr_t *)result == app_base + 0x4646cc8)
+        if (*(uintptr_t *)result == app_base + 0x45cd678) {
+            list_owner = result;
             *(uintptr_t **)result = list_vtable + 2;
-        else
+        } else
             fprintf(stderr, "FX30_RAMFX_LIST warning=unexpected_vtable\n");
     }
     if (ours)
@@ -92,68 +170,108 @@ static void *list_view(void *buf, void *a, void *b, uint32_t pool, uint32_t scre
 {
     if (!our_group())
         return original_view(buf, a, b, pool, screen);
-    select_status();
-    uintptr_t *layout_got = (void *)(app_base + 0x4714e28);
-    const uintptr_t stock_layout = app_base + 0x44d14a0;
-    void *page = (void *)((uintptr_t)layout_got & ~(uintptr_t)(guest_page_size - 1));
-    int scoped_layout = *layout_got == stock_layout &&
-        mprotect(page, guest_page_size, PROT_READ | PROT_WRITE) == 0;
-    if (scoped_layout)
-        *layout_got = (uintptr_t)list_layout;
-    else
-        fprintf(stderr, "FX30_RAMFX_LIST warning=layout_not_applied\n");
+    snapshot_labels();
+    int previous = rendering_actions;
+    rendering_actions = 1;
     void *result = original_view(buf, a, b, pool, screen);
-    if (scoped_layout) {
-        *layout_got = stock_layout;
-        if (mprotect(page, guest_page_size, PROT_READ) != 0)
-            fprintf(stderr, "FX30_RAMFX_LIST warning=layout_protection_restore_failed\n");
-    }
+    rendering_actions = previous;
+    if (result && *(uintptr_t *)result == app_base + 0x440c928)
+        *(uintptr_t **)result = view_vtable + 2;
     fprintf(stderr, "FX30_RAMFX_LIST VIEW_%s\n", result ? "READY" : "NULL");
     return result;
 }
 
+static void close_list(void *ctrl)
+{
+    unsigned char *object = ctrl;
+    void *manager = *(void **)(object + 0x10f50);
+    if (!manager)
+        return;
+    /* Same manager/handle ABI as the stock close path at 0x25d5c18. */
+    close_fn *vtable = *(close_fn **)manager;
+    if (vtable && vtable[4]) {
+        fprintf(stderr, "FX30_RAMFX_LIST RETURN phase=request\n");
+        vtable[4](manager, object + 0x10f48);
+    }
+}
+
+static int set_action(uint32_t action, uint32_t value)
+{
+    if (!still_mode()) {
+        fprintf(stderr, "FX30_RAMFX_SET rejected=not-still\n");
+        return 0;
+    }
+    if (action == RAW) {
+        if ((value != 0 && value != 1 && value != 5) ||
+            !raw_available()) {
+            fprintf(stderr, "FX30_RAMFX_SET rejected=raw-slot-or-value\n");
+            return 0;
+        }
+        get_fn get = (get_fn)(app_base + 0x1e312a0);
+        set_fn set = (set_fn)(app_base + 0x1e48e90);
+        uint32_t before = get();
+        if (before != value)
+            set(value);
+        uint32_t after = get();
+        fprintf(stderr, "FX30_RAMFX_SET RAW before=%u requested=%u after=%u\n",
+                before, value, after);
+        return after == value;
+    }
+    if (action != BURST || value > 4)
+        return 0;
+    get_fn get_drive = (get_fn)(app_base + 0x1e231fc);
+    get_fn get_speed = (get_fn)(app_base + 0x1e25684);
+    set_fn set_drive = (set_fn)(app_base + 0x1e36a9c);
+    set_fn set_speed = (set_fn)(app_base + 0x1e36b28);
+    uint32_t old_drive = get_drive(), old_speed = get_speed();
+    if (old_drive > 1 || old_speed > 3) {
+        fprintf(stderr, "FX30_RAMFX_SET rejected=unsupported-drive-state drive=%u speed=%u\n",
+                old_drive, old_speed);
+        return 0;
+    }
+    uint32_t drive = value != 4;
+    if (old_drive != drive)
+        set_drive(drive);
+    if (drive && get_drive() == drive && get_speed() != value)
+        set_speed(value);
+    uint32_t after_drive = get_drive(), after_speed = get_speed();
+    fprintf(stderr, "FX30_RAMFX_SET BURST before=%u/%u requested=%u/%u after=%u/%u\n",
+            old_drive, old_speed, drive, value, after_drive, after_speed);
+    if (after_drive == drive && (!drive || after_speed == value))
+        return 1;
+    if (drive && after_speed != old_speed)
+        set_speed(old_speed);
+    if (after_drive != old_drive)
+        set_drive(old_drive);
+    fprintf(stderr, "FX30_RAMFX_SET BURST rollback=%u/%u\n", get_drive(), get_speed());
+    return 0;
+}
+
 static uint32_t confirm(void *ctrl, void *event)
 {
-    if (our_group()) {
-        fprintf(stderr, "FX30_RAMFX_LIST CONFIRM consumed=1 ev=%#x\n",
-                event ? *(const uint32_t *)event : 0);
-        return 1;
-    }
-    return original_confirm(ctrl, event);
+    if (ctrl != list_owner || !our_group())
+        return original_confirm(ctrl, event);
+    uint32_t row = *((id_fn)(app_base + 0x2933988))() - FIRST_GID;
+    if (row < ACTION_COUNT &&
+        (actions[row].action == BACK || set_action(actions[row].action, actions[row].value)))
+        close_list(ctrl);
+    return 1;
 }
 
 static uint32_t shortcut(void *ctrl, void *event)
 {
-    /* BTN_RIGHT (not a shortcut): opens 0x2e0 regardless of the row screen ID. */
-    if (our_group()) {
-        fprintf(stderr, "FX30_RAMFX_LIST RIGHT consumed=1 ev=%#x\n",
-                event ? *(const uint32_t *)event : 0);
-        return 1;
-    }
-    return original_shortcut(ctrl, event);
+    if (ctrl != list_owner || !our_group())
+        return original_shortcut(ctrl, event);
+    close_list(ctrl);
+    return 1;
 }
 
-/* Diagnostic passthroughs: never consume, only record what each key delivers. */
-static uint32_t back_diag(void *ctrl, void *event)
+static uint32_t shortcut2(void *ctrl, void *event)
 {
-    uint32_t ev = event ? *(const uint32_t *)event : 0;
-    if (our_group())
-        fprintf(stderr, "FX30_RAMFX_LIST BACK ev=%#x\n", ev);
-    uint32_t result = original_back(ctrl, event);
-    if (our_group())
-        fprintf(stderr, "FX30_RAMFX_LIST BACK ret=%#x\n", result);
-    return result;
-}
-
-static uint32_t back2_diag(void *ctrl, void *event)
-{
-    uint32_t ev = event ? *(const uint32_t *)event : 0;
-    if (our_group())
-        fprintf(stderr, "FX30_RAMFX_LIST BACK2 ev=%#x\n", ev);
-    uint32_t result = original_back2(ctrl, event);
-    if (our_group())
-        fprintf(stderr, "FX30_RAMFX_LIST BACK2 ret=%#x\n", result);
-    return result;
+    if (ctrl != list_owner || !our_group())
+        return original_shortcut2(ctrl, event);
+    close_list(ctrl);
+    return 1;
 }
 
 static uint32_t event_diag(void *ctrl, void *event)
@@ -163,6 +281,8 @@ static uint32_t event_diag(void *ctrl, void *event)
                 event ? *(const uint32_t *)event : 0);
     return original_event(ctrl, event);
 }
+#else
+static _Alignas(8) unsigned char descriptor[0x60];
 #endif
 static int attempted;
 
@@ -171,22 +291,37 @@ static void set_text(void *sprite, uint32_t rid)
 #ifdef RAMFX_SUBMENU
     /* The list renderer resolves its cursor ID through the stock setting
        table, separately from the inline descriptor used to enumerate rows. */
+    if (our_group()) {
+        for (size_t i = 0; i < ACTION_COUNT; ++i)
+            if (rid == actions[i].stock_rid || rid == ACTION_RID + i) {
+                original_cstr(sprite, action_text[i][0] ? action_text[i] : actions[i].label);
+                return;
+            }
+    }
     switch (rid) {
-    case STOCK_STATUS_LABEL_RID:
-        if (our_group())
-            rid = STATUS_RID;
-        break;
     case 0x0204e07cu:
     case 0x0204e6d8u:
     case 0x021c7c6cu:
     case 0x021c7c6du:
+    case 0x0204e62bu: case 0x021c64f0u:
+    case 0x0204e100u: case 0x021c61dcu:
+    case 0x0204e39au: case 0x021c6710u:
+    case 0x021c79adu: case 0x021c7876u:
+    case 0x021c7788u: case 0x021c6b11u:
+    case 0x0204e91cu: case 0x021c7923u:
+    case 0x0204e919u: case 0x021c6679u:
+    case 0x021c6692u: case 0x021c6f88u:
+    case 0x021c646cu: case 0x021c6d1fu:
+    case 0x021c7b16u: case 0x021c6ec7u:
+    case 0x021c7801u: case 0x021c6e03u:
+    case 0x021c6291u: case 0x021c675cu:
         if (our_group())
             rid = EMPTY_RID;
         break;
     }
 #endif
-    if (rid == LABEL_RID || rid == EMPTY_RID || rid == STATUS_RID)
-        original_cstr(sprite, rid == LABEL_RID ? "RAMFX" : rid == STATUS_RID ? "Status - read only" : "");
+    if (rid == LABEL_RID || rid == EMPTY_RID)
+        original_cstr(sprite, rid == LABEL_RID ? "RAMFX" : "");
     else
         original_rid(sprite, rid);
 }
@@ -203,34 +338,48 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
     const unsigned char *stock = (void *)(base + 0x43a86b0);
 #ifdef RAMFX_SUBMENU
     uintptr_t *pages_got = (void *)(base + 0x46fa2e8);
-    uintptr_t *confirm_got = (void *)(base + 0x4799dc0);
-    uintptr_t *shortcut_got = (void *)(base + 0x473e4a8);
-    const uintptr_t *vtable = (void *)(base + 0x4646cb8);
+    uintptr_t *confirm_got = (void *)(base + 0x4789590);
+    uintptr_t *shortcut_got = (void *)(base + 0x478f638);
+    uintptr_t *shortcut2_got = (void *)(base + 0x4717d80);
+    uintptr_t *setting_got = (void *)(base + 0x470cc70);
+    const uintptr_t *vtable = (void *)(base + 0x45cd668);
+    const uintptr_t *stock_view_vtable = (void *)(base + 0x440c918);
+    const uintptr_t *stock_settings_vtable = (void *)(base + 0x431a878);
     const unsigned char *stock_setting = (void *)(base + 0x43a5f40);
     if (*pages_got != base + 0x3d37850 ||
-        *(const uintptr_t *)(*pages_got + LIST_SCREEN * 0x58) != base + 0x212f288 ||
-        *(const uintptr_t *)(*pages_got + LIST_SCREEN * 0x58 + 8) != base + 0x20067e4 ||
-        *confirm_got != base + 0x259b274 || *shortcut_got != base + 0x259b438 ||
-        *(const uintptr_t *)(base + 0x477aaa0) != base + 0x259b328 ||
-        *(const uintptr_t *)(base + 0x47c1f28) != base + 0x259b3b0 ||
-        *(const uintptr_t *)(base + 0x4706f30) != (uintptr_t)vtable ||
-        vtable[4] != base + 0x259b69c || vtable[5] != base + 0x259b05c)
+        *(const uintptr_t *)(*pages_got + LIST_SCREEN * 0x58) != base + 0x20a1f78 ||
+        *(const uintptr_t *)(*pages_got + LIST_SCREEN * 0x58 + 8) != base + 0x2005e50 ||
+        *confirm_got != base + 0x247892c || *shortcut_got != base + 0x2479028 ||
+        *shortcut2_got != base + 0x2478ba0 ||
+        *(const uintptr_t *)(base + 0x4701fb0) != (uintptr_t)vtable ||
+        *(const uintptr_t *)(base + 0x476f090) != (uintptr_t)stock_view_vtable ||
+        *(const uintptr_t *)(base + 0x4728e38) != base + 0x44c58f0 ||
+        *setting_got != (uintptr_t)stock_settings_vtable ||
+        stock_view_vtable[4] != base + 0x20a2094 ||
+        stock_settings_vtable[4] != base + 0x1dbcee0 ||
+        vtable[4] != base + 0x2478484 || vtable[5] != base + 0x2477bf8)
         return "list_preimage";
     if (*(const uintptr_t *)(base + 0x471bae8) != base + 0x78a7ee0 ||
         *(const uintptr_t *)(base + 0x4783120) != base + 0x480fe10 ||
-        *(const uintptr_t *)(base + 0x480fe10 + STATUS_GID * 8) != (uintptr_t)stock_setting ||
-        *(const uintptr_t *)(base + 0x48123d0 + STATUS_GID * 8) ||
+        *(const uintptr_t *)(base + 0x480fe10 + FIRST_GID * 8) != (uintptr_t)stock_setting ||
+        *(const uintptr_t *)(base + 0x48123d0 + FIRST_GID * 8) ||
         *(const uintptr_t *)(base + 0x43a8180 + 0x58) != (uintptr_t)stock_setting ||
-        *(const uint32_t *)(base + 0x43a8180 + 0x50) != STATUS_GID ||
-        *(const uint32_t *)stock_setting != STOCK_STATUS_LABEL_RID ||
+        *(const uint32_t *)(base + 0x43a8180 + 0x50) != FIRST_GID ||
+        *(const uint32_t *)stock_setting != actions[0].stock_rid ||
         *(const uintptr_t *)(stock_setting + 0x38) != base + 0x43bc158 ||
         *(const uint32_t *)(base + 0x43bc15c) != 0x0204e07c ||
         *(const uint32_t *)(base + 0x43bc164) != 0x021c7c6c ||
         *(const uint32_t *)(base + 0x43bc1f4) != 0x0204e6d8 ||
         *(const uint32_t *)(base + 0x43bc1fc) != 0x021c7c6d ||
-        *(const uint32_t *)(stock_setting + 0x9c) != 0x4ba ||
-        *(const uintptr_t *)(base + 0x4714e28) != base + 0x44d14a0)
+        *(const uint32_t *)(stock_setting + 0x9c) != 0x4ba)
         return "status_preimage";
+    for (size_t i = 0; i < ACTION_COUNT; ++i) {
+        const uintptr_t *entry = (const void *)(base + 0x43a8180 + 0x50 + i * 0x10);
+        uintptr_t setting = *(const uintptr_t *)(base + 0x480fe10 + (FIRST_GID + i) * 8);
+        if (entry[0] != FIRST_GID + i || !setting || entry[1] != setting ||
+            *(const uint32_t *)setting != actions[i].stock_rid)
+            return "action_preimage";
+    }
 #endif
 
     if (memcmp(group, header, sizeof(header)) || memcmp(row, empty_row, sizeof(empty_row)))
@@ -267,8 +416,8 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
         (uintptr_t)pages_got & ~(uintptr_t)(page_size - 1),
         (uintptr_t)confirm_got & ~(uintptr_t)(page_size - 1),
         (uintptr_t)shortcut_got & ~(uintptr_t)(page_size - 1),
-        (base + 0x477aaa0) & ~(uintptr_t)(page_size - 1),
-        (base + 0x47c1f28) & ~(uintptr_t)(page_size - 1),
+        (uintptr_t)shortcut2_got & ~(uintptr_t)(page_size - 1),
+        (uintptr_t)setting_got & ~(uintptr_t)(page_size - 1),
     };
     for (size_t i = 0; i < 5; i++) {
         if (mprotect((void *)got_pages[i], page_size, PROT_READ | PROT_WRITE) != 0) {
@@ -283,7 +432,7 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
     memcpy(descriptor, stock, 0x50);
     const uint32_t label = LABEL_RID, empty = EMPTY_RID, none = SCREEN_NONE;
 #ifdef RAMFX_SUBMENU
-    const uint32_t screen = LIST_SCREEN, count = 1, status = STATUS_RID, id = STATUS_GID;
+    const uint32_t screen = LIST_SCREEN, count = ACTION_COUNT;
 #else
     const uint32_t screen = none, count = 0;
 #endif
@@ -296,52 +445,54 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
     memcpy(descriptor + 0x44, &count, sizeof(count));
 
 #ifdef RAMFX_SUBMENU
-    /* Copy only presentation, not the stock option table, getter or setter. */
-    memcpy(status_row, stock_setting, 0x38);
-    memcpy(status_row, &status, sizeof(status));
-    memcpy(status_row + 0xc, &empty, sizeof(empty));
-    memcpy(status_row + 0x20, &none, sizeof(none));
-    memset(status_row + 0x2b, 1, 9);
-    const uintptr_t visible = base + 0x1e34708;
-    memcpy(status_row + 0x50, &visible, sizeof(visible));
-    /* 0x1dd2824 requires a matching context or the stock 0x4ba wildcard. */
-    memcpy(status_row + 0x9c, stock_setting + 0x9c, sizeof(uint32_t));
-    memcpy(descriptor + 0x50, &id, sizeof(id));
-    const uintptr_t settings_ptr = (uintptr_t)status_row;
-    memcpy(descriptor + 0x58, &settings_ptr, sizeof(settings_ptr));
+    for (size_t i = 0; i < ACTION_COUNT; ++i) {
+        unsigned char *action_row = action_rows[i];
+        uint32_t rid = ACTION_RID + i, id = FIRST_GID + i;
+        const uint32_t wildcard = 0x4ba;
+        uintptr_t setting = (uintptr_t)action_row, visible = (uintptr_t)always_available;
+        uintptr_t available = actions[i].action == RAW ? (uintptr_t)raw_available :
+                              actions[i].action == BURST ? (uintptr_t)burst_available : visible;
+        /* Match the stock action-only descriptor shape, not the Wi-Fi option shape. */
+        memcpy(action_row, (const void *)(base + 0x43f8590), 0x38);
+        memcpy(action_row, &rid, sizeof(rid));
+        memcpy(action_row + 0xc, &empty, sizeof(empty));
+        memcpy(action_row + 0x14, &wildcard, sizeof(wildcard));
+        memcpy(action_row + 0x20, &none, sizeof(none));
+        memset(action_row + 0x2b, 1, 9);
+        memcpy(action_row + 0x50, &visible, sizeof(visible));
+        /* The inline descriptor enumerates the row; the paint lookup supplies availability. */
+        memcpy(action_row + 0x9c, stock_setting + 0x9c, sizeof(uint32_t));
+        memcpy(descriptor + 0x50 + i * 0x10, &id, sizeof(id));
+        memcpy(descriptor + 0x58 + i * 0x10, &setting, sizeof(setting));
+        memcpy(paint_rows[i], action_row, sizeof(action_rows[i]));
+        memcpy(paint_rows[i] + 0x50, &available, sizeof(available));
+    }
 
     memcpy(pages, (const void *)*pages_got, sizeof(pages));
-    memcpy(list_layout, (const void *)(base + 0x44d14a0), sizeof(list_layout));
-    /* Remove the stock Wi-Fi help widgets without changing their types. */
-    static const unsigned char auxiliary_widgets[] = {2, 3, 4, 5, 8, 13, 14, 16};
-    for (size_t i = 0; i < sizeof(auxiliary_widgets); i++) {
-        unsigned char *item = list_layout + auxiliary_widgets[i] * 0x58;
-        memset(item + 0x20, 0, 0x10);
-        memcpy(item + 0x34, &empty, sizeof(empty));
-        memset(item + 0x38, 0, 4);
-        memset(item + 0x40, 0, 4);
-    }
-    original_ctrl = (ctrl_fn)(base + 0x20067e4);
-    original_view = (view_fn)(base + 0x212f288);
+    original_ctrl = (ctrl_fn)(base + 0x2005e50);
+    original_view = (view_fn)(base + 0x20a1f78);
     original_confirm = (event_fn)*confirm_got;
     original_shortcut = (event_fn)*shortcut_got;
-    uintptr_t *back_got = (void *)(base + 0x477aaa0), *back2_got = (void *)(base + 0x47c1f28);
-    original_back = (event_fn)*back_got;
-    original_back2 = (event_fn)*back2_got;
+    original_shortcut2 = (event_fn)*shortcut2_got;
+    original_refresh = (refresh_fn)stock_view_vtable[4];
+    original_setting = (setting_fn)stock_settings_vtable[4];
     original_leave = (leave_fn)vtable[5];
     original_event = (event_fn)vtable[4];
     memcpy(list_vtable, vtable, sizeof(list_vtable));
     list_vtable[5] = (uintptr_t)list_leave;
     list_vtable[4] = (uintptr_t)event_diag;
+    memcpy(view_vtable, stock_view_vtable, sizeof(view_vtable));
+    view_vtable[4] = (uintptr_t)refresh_list;
+    memcpy(settings_vtable, stock_settings_vtable, sizeof(settings_vtable));
+    settings_vtable[4] = (uintptr_t)presentation_setting;
     app_base = base;
-    guest_page_size = page_size;
     const uintptr_t ctrl_hook = (uintptr_t)list_ctrl, view_hook = (uintptr_t)list_view;
     memcpy(pages + LIST_SCREEN * 0x58, &view_hook, sizeof(view_hook));
     memcpy(pages + LIST_SCREEN * 0x58 + 8, &ctrl_hook, sizeof(ctrl_hook));
     *confirm_got = (uintptr_t)confirm;
     *shortcut_got = (uintptr_t)shortcut;
-    *back_got = (uintptr_t)back_diag;
-    *back2_got = (uintptr_t)back2_diag;
+    *shortcut2_got = (uintptr_t)shortcut2;
+    *setting_got = (uintptr_t)(settings_vtable);
     *pages_got = (uintptr_t)pages;
     for (size_t i = 0; i < 5; i++)
         if (mprotect((void *)got_pages[i], page_size, PROT_READ) != 0)
@@ -381,7 +532,7 @@ __attribute__((visibility("default"))) void *dlsym(void *handle, const char *nam
         fprintf(stderr, "FX30_RAMFX_MENU %s reason=%s gid=0x4b7 submenu=%s\n",
                 why ? "REJECTED" : "PUBLISHED", why ? why : "none",
 #ifdef RAMFX_SUBMENU
-                "status"
+                "actions"
 #else
                 "disabled"
 #endif

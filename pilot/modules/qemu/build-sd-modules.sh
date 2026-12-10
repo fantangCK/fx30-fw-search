@@ -7,7 +7,7 @@ if [[ $# != 2 || ! -d $1/lib || ! -d $2 ]]; then
     exit 2
 fi
 
-source_dir=$(cd "$(dirname "$0")/../upstream" && pwd)
+source_dir=$(cd "$(dirname "$0")/../../upstream" && pwd)
 sysroot=$(cd "$1" && pwd)
 output=$(cd "$2" && pwd)
 cc=${PILOT_CC:-aarch64-linux-gnu-gcc}

@@ -1,20 +1,21 @@
 #!/bin/bash
-# menu-back-collect: wait for probe completion, then dump all evidence at once.
-for i in $(seq 1 150); do
-  grep -qE "PROBE_DONE|PROBE_ABORT" /tmp/menu-back-probe.log 2>/dev/null && break
-  sleep 10
-done
-echo ===PROBE===
-cat /tmp/menu-back-probe.log
-RUN=$(ls -td /root/fx30/fx30-qemu/runtime/analysis/menu-runs/ramfx-native-* 2>/dev/null | head -1)
-echo "===RUN $RUN"
+# Collect evidence from the same explicit run used by the probe.
+set -euo pipefail
+run=${1:?Usage: menu-back-collect.sh RUN_DIRECTORY}
+[[ -f $run/navdriver.log ]] || { echo "Missing run log: $run" >&2; exit 1; }
+shopt -s nullglob
+echo "===RUN $run"
 echo ===IMLOG===
-grep -a RAMFX /root/fx30/fx30-qemu/runtime/analysis/im.log 2>/dev/null | tail -40
+for f in "$run"/imlog-*.txt; do
+  case "$f" in *.raw.txt) continue ;; esac
+  echo "--- $f"
+  cat "$f"
+done
 echo ===FRAMES===
-ls "$RUN"/frame-*.ppm 2>/dev/null | tail -8
-for f in $(ls "$RUN"/frame-*.ppm 2>/dev/null | tail -8); do
-  echo "$(md5sum "$f" | cut -c1-12) $f"
+frames=("$run"/frame-*.ppm)
+count=${#frames[@]}
+for f in "${frames[@]:count > 8 ? count - 8 : 0}"; do
+  sha256sum "$f"
 done
 echo ===NAVTAIL===
-tail -15 "$RUN/navdriver.log" 2>/dev/null
-echo ===COLLECT_DONE===
+tail -30 "$run/navdriver.log"

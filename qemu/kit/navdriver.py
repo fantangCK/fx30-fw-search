@@ -4,7 +4,7 @@
 Key producers (keypad.py etc.) drop numbered files into /tmp/navq/.
 Driver consumes them in order, one key at a time, screendump after each.
 Commands: MENU ENTER UP DOWN LEFT RIGHT FN SHUTTER SHUTTER_HALF EXPOSURE_MODE
-Special: DUMP, QUIT, SEQ:A,B,C
+Special: DUMP, IMLOG, QUIT, SEQ:A,B,C
 """
 import os
 import re
@@ -25,6 +25,19 @@ EXTRA = ('fx30.run=1 memrsv=0x00020000@0x41d000000:uc fullsystem.sound-owner=1 '
          'fullsystem.pin-control-memory=1 memrsv=0x00002000@0x500000000:uc')
 
 QDIR = Path('/tmp/navq')
+IMLOG_COMMAND = ("printf '%s\\n' FX30_IMLOG_BEGIN && "
+                 "grep -a FX30_RAMFX /tmp/im.log; "
+                 "result=$?; printf '\\n%s\\n' FX30_IMLOG_END; (exit \"$result\")")
+
+
+def parse_imlog(raw):
+    lines = raw.splitlines()
+    try:
+        start = lines.index(b'FX30_IMLOG_BEGIN')
+        end = lines.index(b'FX30_IMLOG_END', start + 1)
+    except ValueError as exc:
+        raise ValueError('missing IMLOG serial delimiters') from exc
+    return [line for line in lines[start + 1:end] if line.startswith(b'FX30_RAMFX')]
 
 
 def guest_in_exception_monitor(console):
@@ -55,6 +68,20 @@ def main():
         vm.screendump(ppm)
         print('DUMPED', ppm, flush=True)
 
+    imlog = [0]
+
+    def dump_imlog(vm):
+        """Copy filtered guest /tmp/im.log lines into the run directory."""
+        n = imlog[0]
+        imlog[0] += 1
+        out, rc = vm.run(IMLOG_COMMAND, timeout=45)
+        raw = out if isinstance(out, bytes) else str(out).encode()
+        (run / ('imlog-%03d.raw.txt' % n)).write_bytes(raw)
+        lines = parse_imlog(raw)
+        target = run / ('imlog-%03d.txt' % n)
+        target.write_bytes(b''.join(line + b'\n' for line in lines))
+        print('IMLOG rc', rc, 'lines', len(lines), target, flush=True)
+
     def press(vm, key, code=None):
         code = code or CMDS[key]
         for status in (1, 0):
@@ -81,6 +108,12 @@ def main():
 
     def handle(vm, text):
         rawtext = text.strip()
+        if rawtext.startswith('RAMFX:'):
+            fields = rawtext.split(':')
+            if (len(fields) != 3 or fields[1] != run.name or
+                    fields[2] not in ('ENTER', 'MENU', 'LEFT', 'IMLOG')):
+                return True
+            rawtext = fields[2]
         text = rawtext.upper()
         if not text:
             return True
@@ -88,6 +121,14 @@ def main():
             return False
         if text == 'DUMP':
             dump(vm)
+        elif text == 'IMLOG':
+            if guest_in_exception_monitor(vm.console):
+                print('IMLOG_FAILED guest in exception monitor', flush=True)
+            else:
+                try:
+                    dump_imlog(vm)
+                except Exception as exc:
+                    print('IMLOG_FAILED', exc, flush=True)
         elif text in CMDS:
             ok = press(vm, text)
             time.sleep(2)

@@ -13,6 +13,7 @@ Pilot 相关内容是独立子项目，根 README 不覆盖本文档。
 
 - [SD 卡部署与离线检查](sd.md)
 - [QEMU 移植要点](qemu-porting.md)
+- [cardspeed 实验模块](modules/cardspeed/README.md)
 - [二进制存档说明](binaries/README.md)
 
 ## 工具
@@ -36,7 +37,8 @@ pilot/
   modules/raw/         # RAW 菜单运行时补丁模块源码
   modules/burst/       # 连拍菜单运行时补丁模块源码
   modules/cardspeed/   # 媒体速率检查绕过模块源码（实验性）
-  qemu/                # QEMU 构建、补丁和启动适配
+  modules/qemu/        # QEMU 构建、补丁和启动适配
+  modules/qemu-frames/ # 本地 QEMU 帧/日志归档，不纳入 Git
   binaries/            # 二进制存档说明；部分二进制不入库
   upstream/            # 上游 Pilot submodule
   local/               # 本地日志和 SD 备份，不入库
