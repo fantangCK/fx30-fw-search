@@ -31,10 +31,11 @@ QEMU 中已验证：
 
 ## RAW / burst 模块
 
-`pilot/modules/raw/` 和 `pilot/modules/burst/` 是独立的运行时内存补丁模块：
+`pilot/modules/raw/`、`pilot/modules/burst/` 和 `pilot/modules/cardspeed/` 是独立的运行时内存补丁模块：
 
 - `burst`：7 个产品门控字节，并额外处理后补丁时机造成的 runtime support/inhibition 状态。
 - `raw`：15 个产品门控字节，与 QEMU 验证过的 v2 三槽 RAW 菜单补丁一致。
+- `cardspeed`：实验性 libmpr 媒体速率 helper 补丁；只绕过速率足够性判断，尚未做录制验证。
 - 两者通过框架的 `memory_patch` API 写已加载的 `appFw.so` 内存，不改固件文件。
 - `memory_patch` 会校验原字节仍是 `00`；固件不匹配时应表现为冲突日志，而不是 stray write。
 - 如果测试镜像已经静态打补丁，运行时门控字节本来就是 `01`，无法再用字节翻转证明模块生效；这不等于模块失败。
