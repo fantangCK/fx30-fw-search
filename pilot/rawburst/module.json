@@ -1,0 +1,9 @@
+{
+  "name": "rawburst",
+  "description": "FX30 RAW File Type menu (Uncompressed/Lossless/Compressed) and continuous-drive speed submenu exposure, runtime-patched at load",
+  "version": "0.1.0",
+  "abi": 2,
+  "devices": ["fx30"],
+  "modules": ["pilot_rawburst.so"],
+  "requires": []
+}

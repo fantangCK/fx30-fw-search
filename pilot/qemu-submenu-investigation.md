@@ -566,3 +566,20 @@ d. 扫描工具已备好：/root/memscan.py /root/quickscan.py（注意嵌套 he
 4. **WSL 嵌套引用**：`$VAR`/`$(...)`/heredoc 在 wsl.exe 多层引用中必被吞——
    python -c 或脚本文件是唯一可靠方式
 5. **navq 队列路径是各 navdriver 副本定制的**——注入前必须确认实际副本的 QDIR
+
+## rawburst 运行时补丁模块（2026-12-10 13:40 进行中）
+
+- **pilot/rawburst/ 模块已开发编译**：12 个产品门字节（RAW 5 + 连拍 7）运行时 00→01，
+  全部经框架 memory_patch API（自带验证+mprotect，RX 段安全）。GLIBC≤2.17，init 已导出。
+  运行时 VA 映射：LOAD0(RX) file==va；LOAD1(RW) va=file+0x10000。
+- **实验内置对照**：ui-short-4k 镜像 appFw 的 RAW 门已静态补丁(01)、连拍门原始(00)
+  → 预期日志 patched 7/12 + conflicts 5，同时验证语义与补丁两路径
+- **关键新坑：cpio 解包重打会破坏启动**（/tmp/vfy/x 重打后 guest 停在早期用户态，
+  console 仅 8KB，im.elf 永不启动）——**正确方法=外科手术式字节替换**：
+  解析 newc 头定位 ui-card.fat 数据偏移（0x242fbd14），同尺寸覆写 128MB。
+  成品 /root/ui-rawburst-surgical.cpio（745949184 与原一致）
+- 验证流程：存活启动 → navq SHX `pidof im.elf` → `python3 /root/verify-gates.py <pid>`
+  读 12 门字节（静态 00 的连拍门若读出 01=运行时补丁唯一解释）
+- 卡内容：MENUUI.SO + rawburst.so + modules.jsn `{"modules":["menuui.so","rawburst.so"]}`
+- 装置 rb-retry.py（pid 362），navdriver=/root/pilot-build/fx30-sd.AY1XIb/rawburst-run/
+- bootseq: UP,ENTER,DELETE,MENU；首键 rc1 常见（输入管线就绪慢）不致命，手动接管即可
