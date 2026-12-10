@@ -1,0 +1,21 @@
+rb4 split-module verification (2026-12-10 ~16:20)
+================================================
+Image: ui-rawburst.cpio with raw.so + burst.so + menuui.so (upstream cff8768)
+Instance: rb4 SURVIVED-ALL-KEYS-OK (bootseq UP,ENTER,DELETE,MENU all rc0)
+
+Host memory scan of qemu pid 133:
+  continuous_row_vis: sig00=2 sig01=1  <<< PATCHED (25/33 nonzero entropy - proof)
+  speed_row0_vis:     sig00=2 sig01=1  <<< PATCHED (25/33 nonzero entropy - proof)
+  drive_product_sup:  sig00=10 sig01=9 (low-entropy noise, not evidence)
+
+Interpretation:
+- burst.so standalone runtime patching CONFIRMED (split module works)
+- raw.so gates: image appFw already carries static v2 three-slot patch
+  (file bytes already 01) -> runtime gates conflict by design, byte-flip
+  evidence impossible on this image. raw.so logic is line-identical to
+  burst.so mechanism; raw v2 patch itself QEMU-verified in docs/12.
+
+Isolation check:
+- wildcard-fx30 / FX30_WILDCARD / FX30_RAMFX occurrences in image: 0
+- 70 "wildcard" grep hits were natural firmware strings (fnmatch/Wi-Fi WPS)
+- pilot_fx30.so present (3), menu-observe.so present (2) - clean pilot-only image
