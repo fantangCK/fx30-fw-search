@@ -583,3 +583,51 @@ d. 扫描工具已备好：/root/memscan.py /root/quickscan.py（注意嵌套 he
 - 卡内容：MENUUI.SO + rawburst.so + modules.jsn `{"modules":["menuui.so","rawburst.so"]}`
 - 装置 rb-retry.py（pid 362），navdriver=/root/pilot-build/fx30-sd.AY1XIb/rawburst-run/
 - bootseq: UP,ENTER,DELETE,MENU；首键 rc1 常见（输入管线就绪慢）不致命，手动接管即可
+
+## split raw/burst 菜单缺失破案（2026-12-10 17:10）
+
+**结论：不是 loader 路径构造、不是 raw/burst init 失败、不是 menu_ui 按“加载成功”过滤，
+也不是必须有 `modules/<name>/config.json`。根因是 QEMU 短名适配只补了框架 loader，
+漏补 menu_ui 自己的清单读取路径。**
+
+rb4 运行时证据链（`menu-runs/rb4/console.log`）：
+
+```text
+18708 FSYS Open A:/pilot/modules.jsn  result=0          # loader 读清单成功
+18752 FSYS Open A:/pilot/menuui.so    result=0
+18780 FSYS Open A:/pilot/raw.so       result=0
+18793 FSYS Open A:/pilot/burst.so     result=0
+18825 OBS BEGIN  /tmp_wbshd/pilot/modules/menuui.so
+18853 OBS LOADED /tmp_wbshd/pilot/modules/menuui.so
+18995 FSYS Open A:/pilot/modules.json result=0x80000041 # menu_ui 自己读错长名
+19102 FSYS Open A:/pilot/modules.json result=0x80000041
+19153 OBS BEGIN  /tmp_wbshd/pilot/modules/raw.so
+19185 OBS LOADED /tmp_wbshd/pilot/modules/raw.so
+19469 OBS BEGIN  /tmp_wbshd/pilot/modules/burst.so
+19470 OBS LOADED /tmp_wbshd/pilot/modules/burst.so
+```
+
+卡镜像静态核对：`MODULES.JSN` 内容确认为
+`{"modules":["menuui.so","raw.so","burst.so"]}`；`MENUUI.SO` 哈希等于修复前构建
+`c28a031569f0e18ac0e960d631bffa44277a099565457d3582d28dedfca9be6c`，其内嵌字符串仍是
+`%c:/pilot/modules.json`。menu_ui 读不到清单后走 `build_root_page()` 兜底，
+合成单个 `pilot_menu_ui.so` 行——这正解释了“菜单只有 menu_ui 一行”。
+
+修复与静态验证（未启动 QEMU）：
+
+- `pilot/qemu/build-sd-modules.sh` 现在在临时构建副本中把
+  `read_modules_json_fsys()` 的读取路径改为 `%c:/pilot/modules.jsn`；上游工作树仍零修改。
+- **故意不 patch 写路径**：menu_ui 的开关写入是 object map（`{"modules": {...}}`），
+  而 loader 目前只接受 array（`{"modules": [...]}`）。若把写路径也改到 `modules.jsn`，
+  一次 toggle 会把下次启动的引导清单写成 loader 拒收的格式。写路径留在长名上时，
+  最坏只会写入 QEMU loader 不读的 shadow `modules.json`，不会污染 active 引导清单。
+- 修复构建：`pilot_menu_ui_fx30.so` 80952 字节，sha256
+  `36f0f1e2ef93ebc53ad1526c87fa1935808a629cbb2b8abf3d447db450e4bfa9`；
+  `pilot_module_init`/`pilot_module_model_fx30` 导出正常，最高符号版本 `GLIBC_2.17`，无 TEXTREL。
+- 已将同尺寸新 `MENUUI.SO` 外科手术写入
+  `/root/pilot-build/fx30-sd.AY1XIb/rawburst-run/ui-rawburst.cpio`
+  （newc 成员 `simulation/ui-card.fat` 偏移 `0x242fbd14`），cpio 大小保持 745949184。
+  写后从 cpio 回读校验字节一致；`fsck.fat -n` 通过（仅保留原镜像固有的
+  FAT32 簇数警告）；清单仍为三模块 array。
+- 预期下次有效启动：Pilot 根列表应出现 `menuui` / `raw` / `burst` 三行
+  （无 config.json 时使用默认标题，不影响行出现）。**此预期尚未做 QEMU 启动验证。**

@@ -38,6 +38,26 @@ def replace(path, old, new):
 
 # The QEMU FAT backend reads short names only. Do not change the device build.
 replace(build / "patch/pilot_modules.c", "%c:/pilot/modules.json", "%c:/pilot/modules.jsn")
+# menu_ui independently reads the same manifest. Without the same QEMU-only
+# short-name adaptation it falls back to a synthetic one-entry list. Patch only
+# the read path: menu_ui writes an object map when toggling modules, while the
+# loader currently accepts only the array form. Retargeting that write onto
+# modules.jsn would corrupt the boot manifest for the next boot; leaving it on
+# the long name keeps it inert in QEMU (at worst a shadow modules.json).
+menu_ui = build / "modules/menu_ui/pilot_menu_ui.c"
+menu_ui_text = menu_ui.read_text(encoding="utf-8")
+read_impl = '''static int read_modules_json_fsys(char *buf, size_t cap)
+{
+    char path[64];
+    ensure_pilot_drive_letter();
+    snprintf(path, sizeof(path), "%c:/pilot/modules.json", g_pilot_drive_letter);
+    return read_pilot_file_fsys(path, buf, cap);
+}
+'''
+if menu_ui_text.count(read_impl) != 1:
+    raise SystemExit("Upstream menu_ui changed: read_modules_json_fsys no longer matches")
+menu_ui.write_text(menu_ui_text.replace(
+    read_impl, read_impl.replace("modules.json", "modules.jsn")), encoding="utf-8")
 script = build / "patch/build_pilot_dso.sh"
 entry = next(line for line in script.read_text().splitlines(keepends=True) if "/patch/pilot_entry.c" in line)
 replace(script, entry, entry + entry.replace("pilot_entry", "qemu_glibc_compat"))

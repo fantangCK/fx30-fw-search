@@ -20,7 +20,7 @@
 1. **上游修复源码**（commit 2367479）：FX30 正确偏移 group `0x4B7` / list `0x277` / detail `0x1A8`。
    官方 release fx30-v0.1.0-pre.1 错用 a6700 值（0x535/0x293/0x1C3），**不可用**——必须自行编译。
 2. **4 KiB 页对齐链接**：`-Wl,-z,max-page-size=0x1000`，否则 QEMU 动态链接器无法正确映射。
-3. **8.3 短名**：QEMU FAT 后端只读短名，清单必须为 `modules.jsn`、模块 `MENUUI.SO`（仅 QEMU；真机用长名）。
+3. **8.3 短名**：QEMU FAT 后端只读短名，清单必须为 `modules.jsn`、模块 `MENUUI.SO`（仅 QEMU；真机用长名）。不仅框架 loader，menu_ui 自己的 `read_modules_json_fsys()` 也必须在 QEMU 构建副本中改读 `modules.jsn`；否则它读清单失败并退化成合成的一行 `pilot_menu_ui.so`。
 4. **glibc 兼容垫片**：`__isoc23_sscanf/strtoull` 转发（WSL gcc-13 新头文件 vs 相机 glibc 2.25）。
 5. **rootfs 无残留副本**：`/pilot/modules/` 必须为空，否则旧二进制抢先加载（血泪教训）。
 6. 构建入口：`pilot/qemu/build-sd-modules.sh`（上游工作树零修改）。
