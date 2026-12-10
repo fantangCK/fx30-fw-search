@@ -38,4 +38,4 @@ find "$CLONE" -name '*.sh' -exec sed -i 's/\r$//' {} + 2>/dev/null || true
 find "$CLONE" -name '*.py' -exec sed -i 's/\r$//' {} + 2>/dev/null || true
 
 echo "KIT INSTALLED into $CLONE"
-echo "next: rebuild guest UI binaries + restage, see docs/10 deployment guide"
+echo "next: rebuild guest UI binaries + restage, see docs/qemu.md"

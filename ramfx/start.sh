@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Prepare an independent Wildcard test initrd; never replace the baseline.
+# Prepare an independent RAMFX test initrd; never replace the baseline.
 set -euo pipefail
 
 usage() {
-    echo "Usage: bash $0 [--prepare-only] [--stock-control] [--no-thread-probe] [--no-observe] [--settle SECONDS]"
+    echo "Usage: bash $0 [--prepare-only] [--stock-control|--layout-probe|--entry-preview|--native-menu] [--no-thread-probe] [--no-observe] [--settle SECONDS]"
 }
 
 prepare_only=0
@@ -11,12 +11,17 @@ wildcard=1
 thread_probe=1
 observe=1
 prefix=ramfx
+mode=runtime
+build_args=()
 settle=20
 while (( $# )); do
     case "$1" in
         --help|-h) usage; exit 0 ;;
         --prepare-only) prepare_only=1; shift ;;
-        --stock-control) wildcard=0; prefix=ramfx-stock; shift ;;
+        --stock-control|--layout-probe|--entry-preview|--native-menu)
+            [[ "$mode" == runtime ]] || { usage >&2; exit 2; }
+            mode="${1#--}"
+            shift ;;
         --no-thread-probe) thread_probe=0; shift ;;
         --no-observe) observe=0; shift ;;
         --settle) [[ $# -ge 2 && "$2" =~ ^([0-9]|[1-5][0-9]|60)$ ]] || { usage >&2; exit 2; }
@@ -26,6 +31,12 @@ while (( $# )); do
 done
 
 die() { echo "[FAIL] $*" >&2; exit 1; }
+case "$mode" in
+    stock-control) wildcard=0; prefix=ramfx-stock ;;
+    layout-probe) prefix=ramfx-layout; build_args=(--layout-probe) ;;
+    entry-preview) prefix=ramfx-entry; build_args=(--entry-preview) ;;
+    native-menu) prefix=ramfx-native; build_args=(--native-menu) ;;
+esac
 (( observe || ! wildcard )) || die "--no-observe is only supported with --stock-control."
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 analysis=/root/fx30/fx30-qemu/runtime/analysis
@@ -69,10 +80,10 @@ if ! printf '%s  %s\n' "$stock_cp" "$root/cp/cpapp-b.bin" | sha256sum --check --
     install -m 0444 "$scratch/cp/cpapp-b.bin" "$root/cp/cpapp-b.bin"
 fi
 if (( wildcard )); then
-    bash "$here/build-ramfx.sh" "$source_root" "$run/build"
+    bash "$here/build-ramfx.sh" "${build_args[@]}" "$source_root" "$run/build"
     install -m 0555 "$run/build/wildcard-fx30.so" "$root/simulation/wildcard-fx30.so"
 fi
-python3 -B - "$root" "$wildcard" "$thread_probe" "$observe" <<'PY'
+python3 -B - "$root" "$wildcard" "$thread_probe" "$observe" "$mode" <<'PY'
 import sys
 from pathlib import Path
 
@@ -82,7 +93,9 @@ text = session.read_text()
 baseline = 'export LD_PRELOAD="/simulation/menu-observe.so /simulation/file-media-config.so"'
 if text.count(baseline) != 1:
     raise SystemExit("Expected one standard QEMU app preload line")
-if sys.argv[2] == "1":
+if sys.argv[5] in ("entry-preview", "native-menu"):
+    text = text.replace(baseline, baseline.replace('="/', '="/simulation/wildcard-fx30.so /', 1))
+elif sys.argv[2] == "1":
     text = text.replace(baseline, baseline[:-1] + ' /simulation/wildcard-fx30.so"')
 else:
     (root / "simulation/wildcard-fx30.so").unlink(missing_ok=True)
@@ -94,11 +107,11 @@ if sys.argv[3] == "0":
         raise SystemExit("Expected one standard QEMU thread probe")
     text = text.replace(probes[0], "")
 session.write_text(text)
-framework = root / "usr/lib/pilot_fx30.so"
-framework.unlink(missing_ok=True)
+for artifact in ("usr/lib/pilot_fx30.so", "simulation/pilotmod-preload.so"):
+    (root / artifact).unlink(missing_ok=True)
 PY
 
-( cd -- "$scratch/root"; find . -print0 | cpio --null -o -H newc --quiet ) > "$scratch/ui.cpio"
+( cd -- "$root"; find . -path ./pilot -prune -o -print0 | cpio --null -o -H newc --quiet ) > "$scratch/ui.cpio"
 [[ "$(head -c 6 "$scratch/ui.cpio")" == 070701 ]] || die "Expected plain newc initrd."
 mv -n -- "$scratch/ui.cpio" "$initrd"
 [[ ! -e "$scratch/ui.cpio" ]] || die "Initrd path already exists: $initrd"
@@ -109,7 +122,9 @@ echo "Initrd: $initrd"
 echo "Run:    $run"
 (( prepare_only )) && exit 0
 
-FX30_NAV_INITRD="$initrd" FX30_NAV_BOOTSEQ="$run/bootseq.txt" FX30_NAV_WILDCARD="$wildcard" \
+nav_wildcard=0
+[[ "$mode" != runtime ]] || nav_wildcard=1
+FX30_NAV_INITRD="$initrd" FX30_NAV_BOOTSEQ="$run/bootseq.txt" FX30_NAV_WILDCARD="$nav_wildcard" \
     setsid nohup python3 -u "$here/../qemu/kit/navdriver.py" "$run" --seconds "$settle" \
     > "$run/navdriver.log" 2>&1 < /dev/null &
 echo "Navigator: $run/navdriver.log"
@@ -120,6 +135,12 @@ if (( observe )); then
 else
     echo "Boot observation only: menu-observe and automatic key replay disabled."
 fi
-if (( wildcard )); then
+if [[ "$mode" == entry-preview ]]; then
+    echo "Entry-only preview: look for RAMFX in Operation Customize. Do not press ENTER on it."
+elif [[ "$mode" == native-menu ]]; then
+    echo "Read-only native menu: verify RAMFX is highlighted in the frame before pressing ENTER."
+elif [[ "$mode" == layout-probe ]]; then
+    echo "Read-only layout probe: look for FX30_RAMFX_LAYOUT in the guest app log."
+elif (( wildcard )); then
     echo "Wildcard controls: python3 '$here/wildcard-menu.py' '$run'"
 fi

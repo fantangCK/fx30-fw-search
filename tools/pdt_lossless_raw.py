@@ -26,7 +26,7 @@ from pdt_common import (
     write_and_verify,
 )
 
-# QEMU oracle 实验（docs/16）测定：原厂菜单 setter 选中无损压缩时
+# QEMU oracle 实验（docs/pdt.md）测定：原厂菜单 setter 选中无损压缩时
 # 唯一写入的是单字节"当前值"属性 0x913a2（BKID 0x2cf01d3），
 # 4 字节数组 0x913a4-7（BKID 0x2cf01d4）保持不动——6.00 阴性根因即写错目标。
 SINGLETON_TARGET_OFFSET = 0x913A2

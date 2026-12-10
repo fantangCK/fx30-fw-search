@@ -31,7 +31,10 @@ def guest_in_exception_monitor(console):
     with console.open('rb') as stream:
         size = stream.seek(0, os.SEEK_END)
         stream.seek(max(0, size - 128 * 1024))
-        return b'Entering exception monitor.' in stream.read()
+        tail = stream.read()
+        return any(marker in tail for marker in (
+            b'Entering exception monitor.', b'Exception>', b'kernel BUG at mm/slab.c:2984',
+        ))
 
 
 def main():
@@ -55,6 +58,9 @@ def main():
     def press(vm, key, code=None):
         code = code or CMDS[key]
         for status in (1, 0):
+            if guest_in_exception_monitor(vm.console):
+                print('GUEST_EXCEPTION: input stopped before', key, status, flush=True)
+                return False
             # Preserve the pending edge if the guest's input worker stops.
             command = ("if test -e /tmp/fx30-key.request; then false; else "
                        "echo '%s %d' > /tmp/fx30-key.request.new && "

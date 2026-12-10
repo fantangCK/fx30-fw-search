@@ -194,18 +194,14 @@ def usage():
   python3 fx30.py                     交互菜单
   python3 tools/fx30_tool.py --setup-only 只初始化 .venv、依赖和 PMCA
   python3 tools/fx30_tool.py --env        初始化后运行环境检测
-  python3 tools/fx30_tool.py raw ...      转发到 pdt_lossless_raw.py
-  python3 tools/fx30_tool.py burst ...    转发到 fx30_burst_write.py
-  python3 tools/fx30_tool.py inspect ...  转发到 pdt_inspect.py
-  python3 tools/fx30_tool.py og ...       转发到 fx30_open_gate.py
-  python3 tools/fx30_tool.py pilot ...    转发到 pilot/fx30_pilot.py
+  python3 tools/fx30_tool.py inspect ...  转发到 pdt_inspect.py（只读）
+  python3 tools/fx30_tool.py og ...       转发到 fx30_open_gate.py（RAM-only）
+
+持久化修改（raw/burst/pilot）已移至 fx30_flash.py。
 
 示例：
-  python3 tools/fx30_tool.py raw probe
-  python3 tools/fx30_tool.py raw write-lossless --dry-run
-  python3 tools/fx30_tool.py burst burst --dry-run
   python3 tools/fx30_tool.py inspect probe
-  python3 tools/fx30_tool.py pilot doctor
+  python3 tools/fx30_tool.py og check
 """.strip()
     )
 
@@ -213,9 +209,6 @@ def usage():
 def main():
     try:
         args = sys.argv[1:]
-        if args[:1] == ["pilot"]:
-            return run_pilot(args[1:] or ["--help"])
-
         reexec_in_venv()
         ensure_pmca()
 
@@ -231,16 +224,6 @@ def main():
             return 0
         if args[0] == "--env":
             return run_env_check()
-        if args[0] == "raw":
-            if len(args) == 1:
-                print_fail("raw 后面需要子命令。")
-                return 2
-            return run_tool("pdt_lossless_raw.py", args[1:])
-        if args[0] == "burst":
-            if len(args) == 1:
-                print_fail("burst 后面需要子命令。")
-                return 2
-            return run_tool("fx30_burst_write.py", args[1:])
         if args[0] == "inspect":
             if len(args) == 1:
                 print_fail("inspect 后面需要子命令。")

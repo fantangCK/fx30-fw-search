@@ -1,12 +1,48 @@
 # FX30 Pilot
 
-- [SD card and offline tools](sd.md): host CLI, SD module management and firmware checks.
-- [Submenu investigation](qemu-submenu-investigation.md): current QEMU status and reproduction evidence.
-- [QEMU adapter](qemu/): launcher, upstream patch map copy and archived payload. The shared [QEMU kit installer](../qemu/kit/install.sh) still installs the Pilot launcher.
-- [Binary archive](binaries/README.md): release originals, QEMU variants and unverified device candidates.
-- [QEMU evidence](evidence/): frames, run notes and static analysis.
-- `upstream/`: upstream Pilot submodule, pinned at `495970b`. Initialize it with `git submodule update --init --recursive pilot/upstream`.
-- `local/`: ignored device state, SD backups and logs.
+Pilot 相关内容是独立子项目，根 README 不覆盖本文档。
 
-Run `python tools/fx30_tool.py pilot doctor` from the repository root to check
-the local setup. The interactive `python fx30.py` entry point is unchanged.
+## 当前状态
+
+- FX30 6.01 QEMU 中已验证：框架加载、Pilot 菜单入口、子菜单、模块详情和返回导航。
+- `pilot/raw/` 与 `pilot/burst/` 是独立的运行时内存补丁模块源码。
+- `burst` 模块的 QEMU 运行时内存补丁已确认；`raw` 模块使用同一机制，其 15 字节目标与已验证的 v2 RAW 菜单补丁一致。
+- 真机框架安装不在本仓库范围内。这里的 SD 卡工具只部署模块和读取日志，不安装 Pilot 框架，不写固件。
+
+## 文档
+
+- [SD 卡部署与离线检查](sd.md)
+- [QEMU 移植要点](qemu-porting.md)
+- [二进制存档说明](binaries/README.md)
+
+## 工具
+
+```bash
+python pilot/fx30_pilot.py plan
+python pilot/fx30_pilot.py doctor
+python pilot/fx30_pilot.py sd-list --card F:/
+python pilot/fx30_pilot.py sd-logs --card F:/
+python pilot/fx30_pilot.py fw-check /path/to/appFw.so
+python pilot/fx30_pilot.py still-read /path/to/pdt-snapshot.bin
+```
+
+也可以使用仓库根目录的 `python fx30_flash.py` 进入 Pilot SD 卡与离线检查菜单。
+
+## 目录
+
+```text
+pilot/
+  fx30_pilot.py        # 主机侧 CLI
+  raw/                 # RAW 菜单运行时补丁模块源码
+  burst/               # 连拍菜单运行时补丁模块源码
+  qemu/                # QEMU 构建、补丁和启动适配
+  binaries/            # 二进制存档说明；部分二进制不入库
+  upstream/            # 上游 Pilot submodule
+  local/               # 本地日志和 SD 备份，不入库
+```
+
+初始化上游：
+
+```bash
+git submodule update --init --recursive pilot/upstream
+```

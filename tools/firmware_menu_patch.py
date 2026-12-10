@@ -98,11 +98,12 @@ def command_plan(_args):
 
 
 def command_raw_plan(_args):
-    print("RAW settings menu visibility research status:")
-    print("  PDT RAW type injection does not expose a RAW settings menu entry.")
-    print("  No validated appFw byte patch exists yet for a RAW settings menu on FX30.")
-    print("  Next research step is appFw menu-table diff and a read-only camera probe.")
-    print("  No camera deployment is exposed for this feature.")
+    print("RAW settings menu visibility status:")
+    print("  A QEMU-verified 15-byte v2 appFw patch exists (three slots: 0x387/0x38d/0x393).")
+    print("  Use qemu/kit/overlay/tools/patch-appfw-rawmenu.py or tools/patch_appfw_rawmenu.py offline.")
+    print("  QEMU verified menu visibility and lossless selection; capture remains unverified.")
+    print("  PDT RAW type injection is a separate route and does not require this menu patch.")
+    print("  No camera deployment is exposed for this feature; firmware deployment requires WBI cleanup.")
     return 0
 
 

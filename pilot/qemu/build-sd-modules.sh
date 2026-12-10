@@ -56,8 +56,17 @@ read_impl = '''static int read_modules_json_fsys(char *buf, size_t cap)
 '''
 if menu_ui_text.count(read_impl) != 1:
     raise SystemExit("Upstream menu_ui changed: read_modules_json_fsys no longer matches")
-menu_ui.write_text(menu_ui_text.replace(
-    read_impl, read_impl.replace("modules.json", "modules.jsn")), encoding="utf-8")
+menu_ui_text = menu_ui_text.replace(
+    read_impl, read_impl.replace("modules.json", "modules.jsn"))
+# The QEMU card uses the 8.3 module name menuui.so. Upstream registers menu_ui's
+# options under its long device filename; keep the registry name aligned with
+# the QEMU manifest or the 4daac1e merge logic adds a duplicate module row.
+reg_long = '(void)register_options_locked("pilot_menu_ui.so", g_menu_ui_options, 1u);'
+if menu_ui_text.count(reg_long) != 1:
+    raise SystemExit("Upstream menu_ui changed: menu_ui option registration no longer matches")
+menu_ui_text = menu_ui_text.replace(
+    reg_long, '(void)register_options_locked("menuui.so", g_menu_ui_options, 1u);')
+menu_ui.write_text(menu_ui_text, encoding="utf-8")
 script = build / "patch/build_pilot_dso.sh"
 entry = next(line for line in script.read_text().splitlines(keepends=True) if "/patch/pilot_entry.c" in line)
 replace(script, entry, entry + entry.replace("pilot_entry", "qemu_glibc_compat"))

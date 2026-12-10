@@ -7,9 +7,9 @@ QEMU 全系统模拟验证、真机部署工具链。
 
 ```
 tools/                    # Windows 侧固件分析/补丁工具（纯 Python 提取链、PDT 工具）
-  patch_appfw_rawmenu.py  # RAW 菜单补丁器（Windows 原版，qemu kit 里是克隆内副本）
+  patch_appfw_rawmenu.py  # RAW 菜单 v2 补丁器（三槽 15 字节）
   fx30_tool.py, pdt_*.py  # 真机 PDT 读写工具
-docs/                     # 分析与部署文档（01-10）
+docs/                     # 精简后的使用指南与稳定结论
 qemu/                     # QEMU 模拟器区（大产物已 gitignore）
   kit/                    # ★ 可发布的增强套件（overlay + 交互工具 + install.sh）
   fx30-start.bat          # Windows 一键启动
@@ -22,7 +22,7 @@ dumps/                    # 固件 dump（不入库）
 
 ## 关键工作流（agent 复现用）
 
-### 构建/部署（完整流程见 docs/10-qemu-wsl2-deployment.md）
+### 构建/部署（完整流程见 docs/qemu.md）
 
 ```bash
 # WSL2 Ubuntu 内，以 root：
@@ -46,8 +46,8 @@ bash tools/build-ui.sh && FX30_RAW_MENU=1 python3 tools/stage-ui.py
 ### 补丁工作流
 
 ```
-tools/patch-appfw-rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, audit)
-  - 5 字节等长补丁: 支持表 0x37e0894 + 父项可见性 0x43f687a + 3 叶行 (uncompressed/lossless/compressed)
+tools/patch_appfw_rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, audit)
+  - v2 三槽 15 字节等长补丁: 0x387/0x38d/0x393 各含支持表 + 父项可见性 + 3 叶行
   - 全部结构校验 (pre-image assert), 拒绝覆盖原件
   - 可与连拍补丁链式组合 (字节不重叠): FX30_APPFW_BURST=1 FX30_RAW_MENU=1
 ```
@@ -55,7 +55,7 @@ tools/patch-appfw-rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, 
 ## 血泪教训（别再踩）
 
 0. **每次启动 QEMU 实验前完整重启 WSL**：Windows PowerShell 执行
-   ，等 10 秒再重开 Ubuntu。隔夜/多次实验后的 WSL 必然
+   `wsl --shutdown`，等 10 秒再重开 Ubuntu。隔夜/多次实验后的 WSL 必然
    积累 D-state 僵尸、/proc 抖动、WSLg 衰竭——不重启就是拿实验周期喂bug。
    2026-12-09 一天塌 6 次的教训。用户明确要求。
 
@@ -87,11 +87,11 @@ tools/patch-appfw-rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, 
 3. vpool_alloc 渲染停顿根治（上游未解）
 
 ~~RAW 菜单~~ **已于 2026-12-08 QEMU 验证通过**（v2 三槽 15 字节补丁）：
-菜单行出现/三选项齐全/无损压缩可选中。见 `docs/12-rawmenu-v2-success.md`。
+菜单行出现/三选项齐全/无损压缩可选中。见 `docs/raw-menu-patch.md`。
 注意：三槽是状态互斥切换（运行时状态=3 → 0x38d/0x393 组，≠3 → 0x387 组），
 只补单槽必然阴性。真机出片验证仍未做（capture_verified=false）。
 
-详细状态交接：`docs/09-qemu-wsl2-status.md`；完整部署：`docs/10-qemu-wsl2-deployment.md`
+PDT 稳定结论见 `docs/pdt.md`；完整部署见 `docs/qemu.md`
 
 ## 真机部署红线
 

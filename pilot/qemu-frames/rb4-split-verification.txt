@@ -13,7 +13,7 @@ Interpretation:
 - raw.so gates: image appFw already carries static v2 three-slot patch
   (file bytes already 01) -> runtime gates conflict by design, byte-flip
   evidence impossible on this image. raw.so logic is line-identical to
-  burst.so mechanism; raw v2 patch itself QEMU-verified in docs/12.
+  burst.so mechanism; raw v2 patch itself QEMU-verified in docs/raw-menu-patch.md.
 
 Isolation check:
 - wildcard-fx30 / FX30_WILDCARD / FX30_RAMFX occurrences in image: 0

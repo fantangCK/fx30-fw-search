@@ -1,7 +1,7 @@
 /* pilot_raw — FX30 RAW File Type menu exposure (three-slot v2 profile).
  *
  * Runtime equivalent of the QEMU-verified static patch in
- * tools/patch_appfw_rawmenu.py / docs/12-rawmenu-v2-success.md:
+ * tools/patch_appfw_rawmenu.py / docs/raw-menu-patch.md:
  * fifteen product-gate bytes are flipped 00 -> 01 in the loaded appFw.so
  * image through the framework's verified memory_patch API.
  *
