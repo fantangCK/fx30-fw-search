@@ -1,0 +1,13 @@
+{
+  "name": "cardspeed",
+  "description": "FX30 media transfer-rate inhibition bypass; runtime-patches the libmpr RateCheck helper after verifying its exact pre-image",
+  "version": "0.1.0",
+  "abi": 2,
+  "devices": [
+    "fx30"
+  ],
+  "modules": [
+    "pilot_cardspeed.so"
+  ],
+  "requires": []
+}
