@@ -22,7 +22,7 @@ import sys
 source, build = map(Path, sys.argv[1:])
 paths = [source / "models.json", source / "tools/pilot_tool/models.py",
          source / "modules/pilot_canvas/localization.h"]
-for directory in ("patch", "modules/menu_ui"):
+for directory in ("patch", "modules/menu_ui", "modules/menu_ui/targets"):
     paths.extend(p for p in (source / directory).iterdir()
                  if p.suffix in (".c", ".h", ".inc", ".sh"))
 for path in paths:
