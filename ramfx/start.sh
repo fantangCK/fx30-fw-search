@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Prepare an independent Wildcard test initrd; never replace the baseline.
+set -euo pipefail
+
+usage() {
+    echo "Usage: bash $0 [--prepare-only] [--stock-control] [--no-thread-probe] [--no-observe] [--settle SECONDS]"
+}
+
+prepare_only=0
+wildcard=1
+thread_probe=1
+observe=1
+prefix=ramfx
+settle=20
+while (( $# )); do
+    case "$1" in
+        --help|-h) usage; exit 0 ;;
+        --prepare-only) prepare_only=1; shift ;;
+        --stock-control) wildcard=0; prefix=ramfx-stock; shift ;;
+        --no-thread-probe) thread_probe=0; shift ;;
+        --no-observe) observe=0; shift ;;
+        --settle) [[ $# -ge 2 && "$2" =~ ^([0-9]|[1-5][0-9]|60)$ ]] || { usage >&2; exit 2; }
+                  settle="$2"; shift 2 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+
+die() { echo "[FAIL] $*" >&2; exit 1; }
+(( observe || ! wildcard )) || die "--no-observe is only supported with --stock-control."
+here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+analysis=/root/fx30/fx30-qemu/runtime/analysis
+source_root="$analysis/menu-root"
+[[ $EUID == 0 ]] || die "Run as root inside WSL Ubuntu."
+[[ "$(stat -f -c %T "$analysis")" == ext2/ext3 ]] || die "The QEMU workspace must be on WSL ext4."
+[[ -f "$source_root/system/vmlinux.bin" && -f "$source_root/simulation/ui-card.fat" ]] ||
+    die "The staged FX30 QEMU root or its test card is missing."
+
+if (( ! prepare_only )); then
+    exec 9>/tmp/fx30-ramfx.lock
+    flock -n 9 || die "A RAMFX launcher is already active."
+    if pgrep -x qemu-system-aar >/dev/null ||
+       pgrep -f '(^|/)python3? ([^ ]*/)?navdriver[.]py ' >/dev/null; then
+        die "QEMU or navdriver is still running. Restart WSL before a new experiment."
+    fi
+fi
+
+sha_check() { printf '%s  %s\n' "$1" "$2" | sha256sum --check --status || die "SHA-256 mismatch: $2"; }
+stock_ap=72d9136ff0ace1a10220f3da354fb61b1b8aa61236b62f5a42d5cbe4afb24883
+stock_cp=2877ba56332e9157bfea7610b2ac8561e6edfbea9c26ff8bafa0531f8fe3a247
+sha_check "$stock_ap" "$analysis/ui-originals/appFw.so"
+
+cd -- "$analysis"
+run="$(mktemp -d "$analysis/menu-runs/$prefix-$(date +%Y%m%d-%H%M%S)-XXXX")"
+name="${run##*/}"
+initrd="$analysis/$name.cpio"
+scratch="$(mktemp -d "$analysis/.ramfx-stage-XXXX")"
+cleanup() { rm -r -- "$scratch"; }
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+echo "Preparing $run"
+cp -a --reflink=auto -- "$source_root" "$scratch/root"
+root="$scratch/root"
+install -m 0555 "$analysis/ui-originals/appFw.so" "$root/usr/lib/appFw.so"
+if ! printf '%s  %s\n' "$stock_cp" "$root/cp/cpapp-b.bin" | sha256sum --check --status; then
+    ( cd -- "$scratch"; cpio -id --quiet './cp/cpapp-b.bin' 'cp/cpapp-b.bin' < "$analysis/menu-root.cpio" )
+    sha_check "$stock_cp" "$scratch/cp/cpapp-b.bin"
+    install -m 0444 "$scratch/cp/cpapp-b.bin" "$root/cp/cpapp-b.bin"
+fi
+if (( wildcard )); then
+    bash "$here/build-ramfx.sh" "$source_root" "$run/build"
+    install -m 0555 "$run/build/wildcard-fx30.so" "$root/simulation/wildcard-fx30.so"
+fi
+python3 -B - "$root" "$wildcard" "$thread_probe" "$observe" <<'PY'
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+session = root / "simulation/session.sh"
+text = session.read_text()
+baseline = 'export LD_PRELOAD="/simulation/menu-observe.so /simulation/file-media-config.so"'
+if text.count(baseline) != 1:
+    raise SystemExit("Expected one standard QEMU app preload line")
+if sys.argv[2] == "1":
+    text = text.replace(baseline, baseline[:-1] + ' /simulation/wildcard-fx30.so"')
+else:
+    (root / "simulation/wildcard-fx30.so").unlink(missing_ok=True)
+if sys.argv[4] == "0":
+    text = text.replace(baseline, 'export LD_PRELOAD="/simulation/file-media-config.so"')
+if sys.argv[3] == "0":
+    probes = [line for line in text.splitlines(keepends=True) if "FX30_THREADS_BEGIN" in line]
+    if len(probes) != 1 or "FX30_THREADS_END" not in probes[0] or "/task/" not in probes[0]:
+        raise SystemExit("Expected one standard QEMU thread probe")
+    text = text.replace(probes[0], "")
+session.write_text(text)
+framework = root / "usr/lib/pilot_fx30.so"
+framework.unlink(missing_ok=True)
+PY
+
+( cd -- "$scratch/root"; find . -print0 | cpio --null -o -H newc --quiet ) > "$scratch/ui.cpio"
+[[ "$(head -c 6 "$scratch/ui.cpio")" == 070701 ]] || die "Expected plain newc initrd."
+mv -n -- "$scratch/ui.cpio" "$initrd"
+[[ ! -e "$scratch/ui.cpio" ]] || die "Initrd path already exists: $initrd"
+if (( observe )); then
+    printf '%s\n' 'ENTER,DELETE,MENU,UP' > "$run/bootseq.txt"
+fi
+echo "Initrd: $initrd"
+echo "Run:    $run"
+(( prepare_only )) && exit 0
+
+FX30_NAV_INITRD="$initrd" FX30_NAV_BOOTSEQ="$run/bootseq.txt" FX30_NAV_WILDCARD="$wildcard" \
+    setsid nohup python3 -u "$here/../qemu/kit/navdriver.py" "$run" --seconds "$settle" \
+    > "$run/navdriver.log" 2>&1 < /dev/null &
+echo "Navigator: $run/navdriver.log"
+echo "Console:   $run/console.log"
+echo "GUEST_EXCEPTION in navdriver.log means boot failed; do not send keys."
+if (( observe )); then
+    echo "After NAVLOOP_START, use: python3 '$here/../qemu/kit/keypad.py'"
+else
+    echo "Boot observation only: menu-observe and automatic key replay disabled."
+fi
+if (( wildcard )); then
+    echo "Wildcard controls: python3 '$here/wildcard-menu.py' '$run'"
+fi

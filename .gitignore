@@ -10,5 +10,5 @@ qemu/*
 !qemu/fx30-start.bat
 !qemu/kit/
 !qemu/kit/**
-reference/fx30-qemu/
 reference/pilot/
+nul

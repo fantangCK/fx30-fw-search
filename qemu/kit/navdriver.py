@@ -6,6 +6,8 @@ Driver consumes them in order, one key at a time, screendump after each.
 Commands: MENU ENTER UP DOWN LEFT RIGHT FN SHUTTER SHUTTER_HALF EXPOSURE_MODE
 Special: DUMP, QUIT, SEQ:A,B,C
 """
+import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -23,6 +25,13 @@ EXTRA = ('fx30.run=1 memrsv=0x00020000@0x41d000000:uc fullsystem.sound-owner=1 '
          'fullsystem.pin-control-memory=1 memrsv=0x00002000@0x500000000:uc')
 
 QDIR = Path('/tmp/navq')
+
+
+def guest_in_exception_monitor(console):
+    with console.open('rb') as stream:
+        size = stream.seek(0, os.SEEK_END)
+        stream.seek(max(0, size - 128 * 1024))
+        return b'Entering exception monitor.' in stream.read()
 
 
 def main():
@@ -46,12 +55,14 @@ def main():
     def press(vm, key, code=None):
         code = code or CMDS[key]
         for status in (1, 0):
-            command = ("echo '%s %d' > /tmp/fx30-key.request.new; "
-                       "mv /tmp/fx30-key.request.new /tmp/fx30-key.request; "
+            # Preserve the pending edge if the guest's input worker stops.
+            command = ("if test -e /tmp/fx30-key.request; then false; else "
+                       "echo '%s %d' > /tmp/fx30-key.request.new && "
+                       "mv /tmp/fx30-key.request.new /tmp/fx30-key.request && ("
                        "sleep 0.8; tries=0; "
                        "while test -e /tmp/fx30-key.request && test $tries -lt 50; do "
                        "sleep 0.1; tries=$((tries + 1)); done; "
-                       "test ! -e /tmp/fx30-key.request" % (code, status))
+                       "test ! -e /tmp/fx30-key.request); fi" % (code, status))
             try:
                 out, rc = vm.run(command, timeout=45)
             except Exception as exc:
@@ -93,9 +104,12 @@ def main():
             for key in text[4:].split(','):
                 key = key.strip()
                 if key in CMDS:
-                    press(vm, key)
+                    ok = press(vm, key)
                     time.sleep(2)
                     dump(vm, key.lower())
+                    if not ok:
+                        print('SEQ_STOPPED', key, flush=True)
+                        break
         elif text == 'PROBE':
             cmd = ('P=$(pidof im.elf); echo "== product_column (7=FX30):"; '
                    '/simulation/menu-readmem /proc/$P/mem 0x47d20b0 4 appFw.so 2>&1; '
@@ -109,6 +123,37 @@ def main():
                 print('PROBE rc', rc, '-> /root/probe.txt', flush=True)
             except Exception as exc:
                 print('PROBE_TIMEOUT', exc, flush=True)
+        elif rawtext.startswith('WILDCARD:') and os.environ.get('FX30_NAV_WILDCARD') == '1':
+            fields = rawtext.split(':')
+            if (len(fields) != 4 or fields[1] != run.name or
+                    not re.fullmatch(r'[0-9a-f]{32}', fields[2]) or
+                    fields[3] not in ('status', 'raw-on', 'raw-off')):
+                return True
+            token, action = fields[2:]
+            request = '/tmp/fx30-wildcard.request'
+            status = '/tmp/fx30-wildcard.status'
+            command = (
+                'test -f {status} && test ! -e {request} && '
+                "printf '%s\\n' '{action}' > {request}.new && "
+                'mv {request}.new {request} && '
+                '( for x in 1 2 3 4 5; do '
+                'if test ! -e {request}; then cat {status}; exit 0; fi; '
+                'sleep 1; done; exit 1 )'
+            ).format(status=status, request=request, action=action)
+            # Keep the request and the completion marker in the same shell transaction.
+            try:
+                out, rc = vm.run(command, timeout=15)
+                decoded = out.decode(errors='replace') if isinstance(out, bytes) else str(out)
+                lines = [line for line in decoded.splitlines() if line.startswith(
+                    ('Wildcard FX30: ', 'RAW menu (RAM): ', 'Color filter (RAM): '))]
+                if rc or not lines:
+                    lines = ['Wildcard request not acknowledged; check /tmp/fx30-wildcard.status.']
+            except Exception as exc:
+                lines = [f'Wildcard request failed: {exc}']
+            reply = run / f'wildcard-{token}.txt'
+            staged = reply.with_suffix('.tmp')
+            staged.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            staged.replace(reply)
         elif rawtext.startswith('SHX:'):
             try:
                 cmd = bytes.fromhex(rawtext[4:].strip()).decode()
@@ -129,22 +174,32 @@ def main():
             print('UNKNOWN_CMD', text, flush=True)
         return True
 
-    with Guest(run, KIT / 'ui.cpio', smp=1, display='gtk,gl=off', extra_cmdline=EXTRA) as vm:
+    initrd = Path(os.environ.get('FX30_NAV_INITRD', KIT / 'ui.cpio'))
+    with Guest(run, initrd, smp=1, display='gtk,gl=off', extra_cmdline=EXTRA) as vm:
         vm.wait_ready(240)
         print('READY, settling %ds' % settle, flush=True)
         time.sleep(settle)
         dump(vm, 'initial')
-        bootseq = Path('/root/bootseq.txt')
-        if bootseq.exists():
+        bootseq = Path(os.environ.get('FX30_NAV_BOOTSEQ', '/root/bootseq.txt'))
+        crashed = guest_in_exception_monitor(vm.console)
+        if bootseq.exists() and not crashed:
             keys = [k.strip().upper() for k in bootseq.read_text().replace('\n', ',').split(',') if k.strip()]
             print('BOOTSEQ replay:', keys, flush=True)
             for key in keys:
                 if key in CMDS:
-                    press(vm, key)
+                    ok = press(vm, key)
                     time.sleep(2)
                     dump(vm, 'boot-' + key.lower())
-            print('BOOTSEQ done', flush=True)
-        print('NAVLOOP_START', flush=True)
+                    if not ok:
+                        print('BOOTSEQ_STOPPED', key, flush=True)
+                        break
+            else:
+                print('BOOTSEQ done', flush=True)
+        crashed = crashed or guest_in_exception_monitor(vm.console)
+        if crashed:
+            print('GUEST_EXCEPTION: boot failed; preserving VM (DUMP or QUIT only)', flush=True)
+        else:
+            print('NAVLOOP_START', flush=True)
         while True:
             jobs = sorted(QDIR.iterdir()) if QDIR.exists() else []
             for job in jobs:
@@ -156,6 +211,8 @@ def main():
                     job.unlink()
                 except Exception:
                     pass
+                if crashed and text.strip().upper() not in ('DUMP', 'QUIT'):
+                    continue
                 if not handle(vm, text):
                     print('NAVLOOP_END quit', flush=True)
                     return

@@ -13,5 +13,11 @@
 	url = https://github.com/ArcaneLantern/fx30-open-gate-test.git
 	branch = main
 [submodule "reference/pilot-fx30"]
-	path = reference/pilot-fx30
+	path = pilot/upstream
 	url = https://github.com/giggity-flip/Pilot-fx30
+[submodule "reference/wildcard"]
+	path = reference/wildcard
+	url = https://github.com/Mehanna98/Project-Wildcard-a6700
+[submodule "reference/fx30-qemu"]
+	path = reference/fx30-qemu
+	url = https://github.com/chocotan/fx30-qemu.git

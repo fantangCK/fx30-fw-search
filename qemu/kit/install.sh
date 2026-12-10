@@ -6,6 +6,7 @@ set -e
 
 CLONE="${1:-/root/fx30/fx30-qemu}"
 KIT="$(cd "$(dirname "$0")" && pwd)"
+PILOT="$(cd "$KIT/../.." && pwd)/pilot/qemu"
 
 if [ ! -d "$CLONE/runtime/analysis" ]; then
   echo "ERROR: $CLONE does not look like the fx30-qemu clone (runtime/analysis missing)."
@@ -29,7 +30,7 @@ cp "$KIT/keypad.py"     /root/keypad.py
 cp "$KIT/fx30-start.sh" /root/fx30-start.sh
 cp "$KIT/fx30-start-rawtest.sh" /root/fx30-start-rawtest.sh
 cp "$KIT/fx30-start-shoot.sh"   /root/fx30-start-shoot.sh
-cp "$KIT/fx30-start-pilot.sh"   /root/fx30-start-pilot.sh
+cp "$PILOT/fx30-start-pilot.sh" /root/fx30-start-pilot.sh
 chmod +x /root/fx30-start.sh /root/fx30-start-rawtest.sh /root/fx30-start-shoot.sh /root/fx30-start-pilot.sh
 
 # 4. upstream scripts often arrive with CRLF if the clone was checked out on Windows

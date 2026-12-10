@@ -304,7 +304,7 @@ PILOT_ITEMS = [
         "num": 5,
         "command": "PILOT: sd-logs",
         "description": "导出 SD 卡上的 Pilot 日志。",
-        "notice": "只读取 SD 卡日志并保存到本地 dumps/pilot-real。",
+        "notice": "只读取 SD 卡日志并保存到本地 pilot/local。",
         "args": ["sd-logs"],
         "card": True,
     },
@@ -314,6 +314,13 @@ PILOT_ITEMS = [
         "description": "核对本地 appFw.so 的大小与 SHA-256。",
         "notice": "只读本地文件。参考映射版本标为 unknown，哈希命中不代表真机兼容。",
         "args": ["fw-check"],
+    },
+    {
+        "num": 7,
+        "command": "PILOT: still-read",
+        "description": "从 FX30 PDT 快照读取 RAW 压缩与连拍模式。",
+        "notice": "只读取本地 FX30 快照。识别到设置值不代表已经验证出片或连拍速度。",
+        "args": ["still-read"],
     },
 ]
 
@@ -352,7 +359,7 @@ def execute_pilot(choice):
             return
         digest = input("输入来自可信来源的模块 SHA-256: ").strip()
         args.extend([module, "--sha256", digest])
-        if core.run_tool("fx30_pilot.py", [*args, "--dry-run"]) != 0:
+        if core.run_pilot([*args, "--dry-run"]) != 0:
             input("\n按回车返回。")
             return
         notice += f"\n模块：{module}\nSHA-256：{digest}"
@@ -362,10 +369,15 @@ def execute_pilot(choice):
         if not image:
             return
         args.append(image)
+    elif args[0] == "still-read":
+        snapshot = prompt_path("输入本地 FX30 PDT 快照路径（留空取消）: ")
+        if not snapshot:
+            return
+        args.append(snapshot)
 
     action = f'{item["command"]} --- {item["description"]}'
     if confirm_execution(action, notice):
-        core.run_tool("fx30_pilot.py", args)
+        core.run_pilot(args)
         input("\n按回车返回。")
 
 

@@ -143,6 +143,10 @@ def run_tool(script, args):
     return run([sys.executable, tool_python_file(script), *args])
 
 
+def run_pilot(args):
+    return run([sys.executable, REPO_ROOT / "pilot" / "fx30_pilot.py", *args])
+
+
 def confirm_write(action):
     print(f"\n即将执行：{action}")
     print("该操作只写 PDT 设置区，不写固件分区。写入前脚本会自动保存完整快照。")
@@ -194,7 +198,7 @@ def usage():
   python3 tools/fx30_tool.py burst ...    转发到 fx30_burst_write.py
   python3 tools/fx30_tool.py inspect ...  转发到 pdt_inspect.py
   python3 tools/fx30_tool.py og ...       转发到 fx30_open_gate.py
-  python3 tools/fx30_tool.py pilot ...    转发到 fx30_pilot.py
+  python3 tools/fx30_tool.py pilot ...    转发到 pilot/fx30_pilot.py
 
 示例：
   python3 tools/fx30_tool.py raw probe
@@ -210,7 +214,7 @@ def main():
     try:
         args = sys.argv[1:]
         if args[:1] == ["pilot"]:
-            return run_tool("fx30_pilot.py", args[1:] or ["--help"])
+            return run_pilot(args[1:] or ["--help"])
 
         reexec_in_venv()
         ensure_pmca()

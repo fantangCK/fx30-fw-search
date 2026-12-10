@@ -42,6 +42,7 @@ FX30 6.01 官方固件现在可以在 QEMU 里完整启动到原厂菜单——�
 - [`tools/uninstall-libusbk.ps1`](tools/uninstall-libusbk.ps1) 在 Windows 上卸载 libusbK 驱动包。
 - [`tools/firmware_menu_patch.py`](tools/firmware_menu_patch.py) 做高风险固件注入研究的离线 appFw 检查和补丁构建；它现在不写相机。
 - [`tools/fx30_open_gate.py`](tools/fx30_open_gate.py) 调用 ArcaneLantern open-gate kit，提供 open gate 的检查、dump、apply、putback 和 dry-run。
+- [`tools/arw_color_depth.py`](tools/arw_color_depth.py) 解析 ARW 并解码实际 RAW 样本验证色彩深度；元数据只作旁证，能区分 uncompressed、lossless compressed 和 Sony 有损 cRAW。
 
 ## 使用
 
@@ -120,6 +121,9 @@ python3 tools/fx30_tool.py og apply --dry-run
 - [`reference/fx30_fw`](reference/fx30_fw) 保存 FX30 6.01 固件解包和静态功能普查，当前固定到 `bfebe07`。
 - [`reference/Sony-PMCA-RE`](reference/Sony-PMCA-RE) 是 Senser 认证、USB 协议和 backup 结构的上游实现，当前固定到 `a82f5ba`。
 - [`reference/fx30-open-gate-test`](reference/fx30-open-gate-test) 是 ArcaneLantern 的 FX30 open-gate RAM patch kit。仓库只引入 reference，不修改其中代码；OG 工具使用前自动拉取上游 `main` 最新版。
+- [`reference/fx30-qemu`](reference/fx30-qemu) 是 chocotan 的 FX30 QEMU 上游基础，当前固定到 `c518396`；本仓库的增强套件在 `qemu/kit/`。
+- [`pilot/`](pilot/) 集中存放 Pilot 工具、QEMU 适配、二进制和验证记录；[`pilot/upstream`](pilot/upstream) 是上游子模块，固定到 `495970b`。
+- [`reference/wildcard`](reference/wildcard) 是 Project Wildcard a6700 参考，当前固定到 `87605a3`。
 
 克隆方式：
 
