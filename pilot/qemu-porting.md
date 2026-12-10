@@ -33,11 +33,30 @@ QEMU 中已验证：
 
 `pilot/raw/` 和 `pilot/burst/` 是独立的运行时内存补丁模块：
 
-- `burst`：7 个产品门控字节，QEMU 主机侧内存扫描已确认运行时补丁生效。
+- `burst`：7 个产品门控字节，并额外处理后补丁时机造成的 runtime support/inhibition 状态。
 - `raw`：15 个产品门控字节，与 QEMU 验证过的 v2 三槽 RAW 菜单补丁一致。
 - 两者通过框架的 `memory_patch` API 写已加载的 `appFw.so` 内存，不改固件文件。
 - `memory_patch` 会校验原字节仍是 `00`；固件不匹配时应表现为冲突日志，而不是 stray write。
 - 如果测试镜像已经静态打补丁，运行时门控字节本来就是 `01`，无法再用字节翻转证明模块生效；这不等于模块失败。
+
+### burst 的后补丁禁止态问题（2026-12-10 已验证）
+
+静态 burst-v7 补丁在 appFw 初始化前就存在；Pilot 模块则是在启动过程中后应用。两者有一个关键差别：appFw 启动时会把产品支持记录复制进 runtime map，并由原产品适配引擎把“不支持”转换成带引用计数的 inhibition 状态。只补 `.rodata` 源记录会出现：
+
+- Drive Mode 和 Hi+/Hi/Mid/Lo 行可以显示；
+- ENTER 仍弹 `This function is currently disabled.`；
+- 根因不是菜单行缺失，而是 runtime map 副本和已计算的 inhibition 仍旧。
+
+`pilot/burst/pilot_burst.c` 现在按原固件语义处理：
+
+1. 若产品适配已运行，先调用原适配函数撤销旧产品列贡献；
+2. 补丁源门控字节，同时遍历原 unordered-map 并修正已复制节点：
+   - `0x666` 整参数支持节点；
+   - `0x421` / value=1 的逐值支持节点；
+3. 再调用原适配函数按补丁后的支持表重新加回；
+4. 不清 `0x831ebe6`、`0x8321720..0x8321724`，也不替换原 validity callback，因此其它真实运行时互斥仍保留。
+
+QEMU 用户操作验证通过：Continuous Shooting 可 ENTER 提交，Drive Mode 父页显示 `Cont. Shooting`；速度行可从 Hi+ 调到 Hi 并再次 ENTER 提交，不再出现禁用框。关键帧在 `pilot/qemu-frames/burst-reeval/`。本次验证的二进制哈希为 `ad62fa8c045bf166718588728ba6e00e097c4488a7defc0d19441cc00b5d0fc7`（11168 B）。实际帧率、CMOS、成片和跨启动持久化仍未验证。
 
 ## QEMU 环境性崩溃
 
