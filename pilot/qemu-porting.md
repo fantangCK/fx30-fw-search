@@ -31,7 +31,7 @@ QEMU 中已验证：
 
 ## RAW / burst 模块
 
-`pilot/raw/` 和 `pilot/burst/` 是独立的运行时内存补丁模块：
+`pilot/modules/raw/` 和 `pilot/modules/burst/` 是独立的运行时内存补丁模块：
 
 - `burst`：7 个产品门控字节，并额外处理后补丁时机造成的 runtime support/inhibition 状态。
 - `raw`：15 个产品门控字节，与 QEMU 验证过的 v2 三槽 RAW 菜单补丁一致。
@@ -47,7 +47,7 @@ QEMU 中已验证：
 - ENTER 仍弹 `This function is currently disabled.`；
 - 根因不是菜单行缺失，而是 runtime map 副本和已计算的 inhibition 仍旧。
 
-`pilot/burst/pilot_burst.c` 现在按原固件语义处理：
+`pilot/modules/burst/pilot_burst.c` 现在按原固件语义处理：
 
 1. 若产品适配已运行，先调用原适配函数撤销旧产品列贡献；
 2. 补丁源门控字节，同时遍历原 unordered-map 并修正已复制节点：
