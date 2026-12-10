@@ -2,12 +2,55 @@
 
 索尼 ILME-FX30 6.00/6.01 固件逆向与功能验证工具链，覆盖：
 
-- PDT/BK4 设置注入：无损压缩 RAW、隐藏连拍
-- RAM-only 补丁：Open Gate
-- QEMU 全系统模拟：官方固件启动、菜单导航、appFw 补丁验证
-- RAMFX：纯 RAM 菜单与功能切换研究
+- Windows/Python 主机工具：USB 环境检测、PDT/BK4 快照与设置注入
+- 真机功能实验：无损压缩 RAW、隐藏连拍、Open Gate
+- 离线固件分析：appFw 产品门控、菜单显隐和等长补丁生成
+- WSL2/QEMU 全系统验证：官方固件启动、菜单导航、运行时状态与补丁验证
+- ARW 本地解码核验：确认样片的 RAW 编码和像素量化证据
+- RAMFX：FX30 6.01 下的 QEMU 原生运行时菜单实验
 
 仓库只保存文档、脚本和参考项目索引。索尼固件、PDT/BK4 快照、机身唯一数据、解密后的完整分区和可直接刷入的修改固件不入库。
+
+## 项目主线
+
+仓库围绕两条互相交叉但不能混用的技术路线组织：
+
+1. **真机设置区路线**：通过 USB/PMCA 读取或写入 PDT/BK4，
+   包括无损压缩 RAW 和成对的连拍驱动枚举。
+   写入前保存快照，写入后要求冷启动，并用真实 ARW 样片独立核验。
+2. **模拟与运行时路线**：在 WSL2 中运行官方固件，
+   验证原厂菜单、appFw 内存状态、静态产品门控和运行时 setter。
+   QEMU 没有真实 CMOS，菜单或 setter 读回成功不等于真机出片成功。
+
+此外，Open Gate 是相机运行内存中的公开 RAM patch，
+RAMFX 是仅存在于 QEMU 进程内存的菜单实验；
+它们都不是持久固件刷写。
+
+## 交互入口
+
+仓库提供两个用途明确分开的入口：
+
+```bash
+python fx30.py          # 环境检查、Open Gate 等只读/RAM-only 操作
+python fx30_flash.py    # PDT 写入、快照恢复和离线固件菜单补丁
+```
+
+- `fx30.py` 不写 PDT/BK4、固件分区或持久设置。
+- `fx30_flash.py` 会写持久状态；操作前脚本保存 `dumps/` 快照，
+  并要求显式确认和 `--dry-run` 后的 `--yes` 实写。
+- 离线固件补丁只生成本地副本，不是相机端刷写入口。
+
+### `fx30_flash.py` 注意事项
+
+- 该入口用于 PDT/BK4 持久设置、快照恢复和离线固件菜单补丁，**不是 RAM-only 入口**。
+- 写入不会因为拔掉电池、重启或关机而自动恢复；回退必须使用完整快照或明确的恢复命令。
+- 操作前确认相机使用自己的设备和合法固件版本，并保留原始 PDT/BK4 快照。
+- 所有实际写入前先执行只读检查或 `--dry-run`；确认偏移、原值和目标值后再加 `--yes`。
+- 每次只修改一个功能或一个 preset；写入失败、读回不一致或相机异常时停止，不连续重试。
+- RAW 或连拍写入后按需要冷启动；冷启动后拍摄或进入菜单复核，不要以读回成功直接等同出片成功。
+- 禁止使用 `0x4003 FORMAT` 和 `0x4006 FIRMUP`。
+- 离线 appFw 补丁不会由该入口直接刷进相机；真机部署固件补丁前必须保留原件、准备恢复链路，并清理 WBI（Warm Boot Image），否则相机可能恢复旧快照。
+- 未验证或推测性的连拍 preset、无压缩 RAW 和 card-speed 等实验项必须单独标记，不可作为稳定功能放行。
 
 ## 能力状态
 
@@ -19,7 +62,7 @@
 | Open Gate | RAM patch | 公开 kit 支持 FX30 6.01 4K | 拔电池 10 秒 |
 | RAW 菜单显隐 | appFw 15 字节等长补丁 | QEMU 菜单和选中链已验证 | 回刷原件；真机需清 WBI |
 | QEMU 模拟 | 不改相机 | FX30 6.01 官方固件可启动到原厂菜单 | 不涉及真机 |
-| RAMFX | QEMU 内纯 RAM 实验 | 研究阶段 | 重启进程恢复 |
+| RAMFX | QEMU 内运行时菜单；功能项调用原厂 setter | 菜单、RAW/Burst setter 读回已在 QEMU 验证；真机未验证 | 菜单随进程消失；设置需改回或用快照恢复 |
 
 注意：RAW 无损压缩的 PDT 注入不依赖 RAW 菜单补丁。菜单补丁用于显示和验证菜单链，属于固件补丁路线；PDT 路线只写设置区。
 
@@ -28,9 +71,9 @@
 ```text
 fx30.py             # RAM-only / 可逆操作入口
 fx30_flash.py       # PDT、固件补丁等持久化修改入口
-tools/              # USB、PDT、Open Gate、补丁和检查工具
+tools/              # USB、PDT、Open Gate、补丁、ARW 验证和检查工具
 qemu/               # QEMU 启动脚本与增强套件
-ramfx/              # 纯 RAM 菜单和功能实验
+ramfx/              # QEMU 原生运行时菜单和 setter 实验
 docs/               # 使用指南与稳定研究结论
 reference/          # 上游参考项目 submodule
 dumps/              # 本地快照，不入库
@@ -49,13 +92,6 @@ python fx30.py
 ```bash
 python tools/fx30_tool.py --setup-only
 python tools/fx30_tool.py --env
-```
-
-两个交互入口分开使用：
-
-```bash
-python fx30.py          # 环境检查、Open Gate 等 RAM-only / 可逆操作
-python fx30_flash.py    # PDT 写入、快照恢复、离线固件补丁等持久化操作
 ```
 
 `fx30_flash.py` 中的写入不会因为拔电池恢复。执行前保留 `dumps/` 下自动保存的完整快照。
@@ -84,7 +120,14 @@ python tools/pdt_lossless_raw.py write-lossless --yes
 python tools/pdt_lossless_raw.py write-compressed --yes
 ```
 
-`write-lossless` 写入 `0x913a2 = 01`。写入后需要冷启动：拔 USB、取电池、等待至少 30 秒、装回电池再开机。随后拍摄一张 RAW，并用 ARW 解析工具确认实际编码。
+`write-lossless` 写入 `0x913a2 = 01`。写入后需要冷启动：拔 USB、取电池、等待至少 30 秒、装回电池再开机。随后拍摄一张 RAW，并用 ARW 工具确认实际编码：
+
+```bash
+python tools/arw_check.py image.ARW
+python tools/arw_check.py image.ARW --quick
+```
+
+默认全量解码需要先在 Windows 上运行 `tools/arw/build_arw_verify_tools.ps1`；`--quick` 只做 Python 抽样。细节见 [ARW 验证工具](tools/arw/README.md)。
 
 ### 隐藏连拍
 
@@ -135,8 +178,16 @@ QEMU 环境可以在 WSL2 中启动 FX30 6.01 官方固件，进入原厂菜单�
 
 ## 文档
 
+完整文档入口与状态术语见 [文档索引](docs/README.md)。
+
+### 真机与离线工具
+
 - [PDT 注入与快照恢复](docs/pdt.md)
 - [Open Gate](docs/open-gate.md)
+- [ARW 验证工具](tools/arw/README.md)
+
+### QEMU 与运行时实验
+
 - [QEMU 部署与操作](docs/qemu.md)
 - [RAW 菜单补丁](docs/raw-menu-patch.md)
 - [RAMFX 实验](ramfx/README.md)
