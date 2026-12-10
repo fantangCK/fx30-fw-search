@@ -30,13 +30,28 @@ struct gate {
 
 #define FX30_PRODUCT_COLUMN 7u
 
-/* RAW File Type menu (parameter 0x387) — rawmenu-v1 profile, 5 bytes */
+/* RAW File Type menu — rawmenu-v2 three-slot profile, 15 bytes.
+ * Sony mounts the RAW menu through a mutually exclusive state machine:
+ * runtime state != 3 uses slot 0x387, state == 3 uses slots 0x38d/0x393.
+ * Patching only 0x387 leaves the menu invisible in the state==3 branch,
+ * so every slot is covered (docs/12-rawmenu-v2-success.md).
+ * Runtime VAs: RX file==va; RW menu records va=file+0x10000. */
 static const struct gate kGatesRaw[] = {
-    { 0x37E0894u, "raw_param_support" },        /* (0x387,0) whole-parameter support */
-    { 0x440687Au, "raw_parent_visibility" },    /* parent record +0x2B+col7          */
-    { 0x43EB05Au, "raw_leaf_uncompressed" },    /* row id 0xa +0x1B+col7             */
-    { 0x43EB0F2u, "raw_leaf_lossless" },        /* row id 0xb                        */
-    { 0x43EB352u, "raw_leaf_compressed" },      /* row id 0xf                        */
+    { 0x37E0894u, "raw387_param_support" },     /* (0x387,0) whole-parameter support */
+    { 0x440687Au, "raw387_parent_visibility" }, /* parent record +0x2B+col7          */
+    { 0x43EB05Au, "raw387_leaf_uncompressed" }, /* row id 0xa +0x1B+col7             */
+    { 0x43EB0F2u, "raw387_leaf_lossless" },     /* row id 0xb                        */
+    { 0x43EB352u, "raw387_leaf_compressed" },   /* row id 0xf                        */
+    { 0x37E089Cu, "raw38d_param_support" },     /* file 0x37e089c, RX                */
+    { 0x44072D2u, "raw38d_parent_visibility" }, /* file 0x43f72d2 +0x10000           */
+    { 0x43F442Au, "raw38d_leaf_uncompressed" }, /* file 0x43e442a +0x10000           */
+    { 0x43F44C2u, "raw38d_leaf_lossless" },     /* file 0x43e44c2 +0x10000           */
+    { 0x43F4722u, "raw38d_leaf_compressed" },   /* file 0x43e4722 +0x10000           */
+    { 0x37E08A4u, "raw393_param_support" },     /* file 0x37e08a4, RX                */
+    { 0x4407372u, "raw393_parent_visibility" }, /* file 0x43f7372 +0x10000           */
+    { 0x43F4852u, "raw393_leaf_uncompressed" }, /* file 0x43e4852 +0x10000           */
+    { 0x43F48EAu, "raw393_leaf_lossless" },     /* file 0x43e48ea +0x10000           */
+    { 0x43F4B4Au, "raw393_leaf_compressed" },   /* file 0x43e4b4a +0x10000           */
 };
 
 /* Continuous drive + speed submenu — burst-v7 profile, 7 bytes.
@@ -136,7 +151,7 @@ PilotStatus pilot_module_init(const PilotApi *api)
     int total = (int)(sizeof(kGatesRaw) / sizeof(kGatesRaw[0]) +
                       sizeof(kGatesBurst) / sizeof(kGatesBurst[0]));
     int n = snprintf(line, sizeof(line),
-                     "rawburst: patched %d/%d gates (raw %d/5 burst %d/7, conflicts %d)",
+                     "rawburst: patched %d/%d gates (raw %d/15 burst %d/7, conflicts %d)",
                      raw + burst, total, raw, burst, conflicts);
     if (n > 0) log_line(api, line);
 

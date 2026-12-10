@@ -1,7 +1,7 @@
 # pilot_rawburst — FX30 RAW 文件类型 + 连拍菜单运行时补丁模块
 
-将本仓库静态补丁（tools/patch_appfw_rawmenu.py 的 5 字节 RAW 档 +
-连拍 7 字节）转化为 Pilot 框架运行时补丁：12 个产品门字节在 appFw.so
+将本仓库静态补丁（rawmenu-v2 三槽 15 字节 RAW 档 +
+连拍 7 字节）转化为 Pilot 框架运行时补丁：22 个产品门字节在 appFw.so
 加载副本中 00→01，经框架 memory_patch API（自带字节验证+mprotect，
 RX 段安全，错误固件退化为 CONFLICT 日志而非野写）。
 
