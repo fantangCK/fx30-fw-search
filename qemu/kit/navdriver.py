@@ -106,6 +106,10 @@ def main():
     telemetry_path = run / 'stability.jsonl'
     telemetry_started = time.monotonic()
     telemetry_last = [0.0]
+    display_debug = None
+    if os.environ.get('FX30_DISPLAY_DEBUG') == '1':
+        from display_debug import DisplayDebug
+        display_debug = DisplayDebug(run, pin_ap=os.environ.get('FX30_DISPLAY_DEBUG_PIN_AP') == '1')
 
     def telemetry(vm, state):
         now = time.monotonic()
@@ -133,6 +137,11 @@ def main():
         ppm = run / ('frame-%03d%s.ppm' % (n, ('-' + tag) if tag else ''))
         vm.screendump(ppm)
         print('DUMPED', ppm, flush=True)
+        if display_debug and not guest_in_exception_monitor(vm.console):
+            try:
+                display_debug.observe(vm, ppm)
+            except (OSError, ValueError) as exc:
+                print('DISPLAY_DEBUG_ERROR', exc, flush=True)
 
     imlog = [0]
 
@@ -324,6 +333,12 @@ def main():
             if crashed and monitor_help_pending and send_monitor_help(vm):
                 monitor_help_pending = False
             telemetry(vm, 'tick')
+            if display_debug and not crashed:
+                try:
+                    display_debug.poll(vm)
+                except Exception as exc:
+                    display_debug.next_poll = time.monotonic() + 5
+                    print('DISPLAY_DEBUG_ERROR', exc, flush=True)
             jobs = sorted(QDIR.iterdir()) if QDIR.exists() else []
             for job in jobs:
                 try:
