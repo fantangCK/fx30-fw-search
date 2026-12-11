@@ -1,0 +1,9 @@
+{
+  "name": "oversample",
+  "description": "Experimental FX30 6.01 manual HD50/59.94 oversampling",
+  "version": "0.1.0",
+  "abi": 2,
+  "devices": ["fx30"],
+  "modules": ["hdos.so"],
+  "requires": []
+}
