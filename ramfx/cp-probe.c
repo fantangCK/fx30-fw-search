@@ -4,8 +4,8 @@
  * Read-only probe. Loads inside im.elf via LD_PRELOAD (same harness as the
  * RAMFX menu). Waits for libsencore.so to appear in the process, resolves
  * dmm_alloc/dmm_free/sen_dma_transfer, allocates a 4KB DMA bounce buffer,
- * maps it through /dev/mem, then scans the CP VA space in 2048-byte chunks:
- *   - logs which regions are readable (transition lines only)
+ * maps it through /dev/mem, then reads a small set of CP candidates:
+ *   - logs before and after each call to distinguish a stall from a return
  *   - tests each readable page for the cpapp-b.bin gamma landmark and for
  *     white-preserving Q10 matrix grids (row sums ~1024)
  * All output goes to stderr (-> /tmp/im.log -> navdriver IMLOG channel).
@@ -33,14 +33,13 @@ typedef uint32_t (*fn_sen_dma_t)(uint32_t dir, uint64_t src, uint64_t dst, uint3
 #define CP_PAGE      4096U
 #define CP_CHUNK     2048U
 #define SCAN_LO      0x000c0000U
-#define SCAN_HI      0x03400000U
 #define RAM_LO       0x400000000ULL
 #define RAM_HI       0x500000000ULL
 
 /* gamma landmark: cpapp-b.bin file offset 0xce6400, a perfectly incrementing
  * u16 monotone curve (0x158,0x159,0x15a...). Near-impossible false positive. */
 static const uint8_t GAMMA_MARK[32] = {
-    0x58,0x01,0x59,0x01,0x5a,0x01,0x5b,0x01,0x5c,0x01,0x5d,0x01,0x6e,0x01,0x5f,0x01,
+    0x58,0x01,0x59,0x01,0x5a,0x01,0x5b,0x01,0x5c,0x01,0x5d,0x01,0x5e,0x01,0x5f,0x01,
     0x60,0x01,0x61,0x01,0x62,0x01,0x63,0x01,0x64,0x01,0x65,0x01,0x66,0x01,0x67,0x01
 };
 
@@ -188,20 +187,24 @@ static int matrix_hits_in_page(const uint8_t *page, uint32_t len)
 static void scan_cp(void)
 {
     uint32_t readable_pages = 0, gamma_hits = 0, matrix_pages = 0;
-    uint32_t region_start = 0;
-    int in_region = 0;
-    for (uint32_t va = SCAN_LO; va < SCAN_HI; va += CP_CHUNK) {
+    /* Prior scan start, last reported progress, and an unverified hypothesis
+     * that the gamma landmark's file offset may also be readable as CP VA. */
+    static const uint32_t candidates[] = {SCAN_LO, 0x1c0000U, 0xce6000U};
+    for (size_t probe = 0; probe < sizeof(candidates) / sizeof(candidates[0]); probe++) {
+        uint32_t va = candidates[probe];
         memset(g_buf, 0xEE, CP_CHUNK);
+        logln("DMA BEGIN cp_va=%#x bytes=%u", va, CP_CHUNK);
+        fflush(stderr);
         __sync_synchronize();
         uint32_t rc = g_sen_dma(0U, (uint64_t)va, g_phys, CP_CHUNK);
         __sync_synchronize();
-        int readable = (rc == 0) && (g_buf[0] != 0xEE || g_buf[1] != 0xEE || g_buf[8] != 0xEE);
+        unsigned changed = 0;
+        for (uint32_t i = 0; i < CP_CHUNK; i++)
+            changed += g_buf[i] != 0xEE;
+        logln("DMA END cp_va=%#x rc=%#x changed=%u/%u", va, rc, changed, CP_CHUNK);
+        int readable = rc == 0 && changed != 0;
         if (readable) {
             readable_pages++;
-            if (!in_region) {
-                in_region = 1;
-                region_start = va;
-            }
             /* gamma landmark: simple scan */
             for (uint32_t i = 0; i + 32 <= CP_CHUNK; i += 2) {
                 if (memcmp(g_buf + i, GAMMA_MARK, 32) == 0) {
@@ -215,16 +218,8 @@ static void scan_cp(void)
                 logln("MATRIX grid page cp_va=%#x cells=%d", va, mh);
                 matrix_pages++;
             }
-        } else if (in_region) {
-            in_region = 0;
-            logln("region %#x..%#x readable (%u pages)", region_start, va - CP_CHUNK, (va - region_start) / CP_CHUNK);
         }
-        if (((va - SCAN_LO) & 0xFFFFF) == 0 && va != SCAN_LO)
-            logln("scan progress %#x readable_pages=%u gamma=%u matrix=%u", va, readable_pages, gamma_hits, matrix_pages);
-        usleep(1000);
     }
-    if (in_region)
-        logln("region %#x..%#x readable", region_start, SCAN_HI - CP_CHUNK);
     logln("SCAN DONE readable_pages=%u gamma_hits=%u matrix_pages=%u", readable_pages, gamma_hits, matrix_pages);
 }
 
@@ -269,7 +264,7 @@ static void *probe_worker(void *arg)
         return NULL;
     }
     g_buf = (uint8_t *)raw + lead;
-    logln("bounce buffer mapped, starting CP scan %#x..%#x", SCAN_LO, SCAN_HI);
+    logln("bounce buffer mapped, starting targeted CP reads");
     scan_cp();
     munmap(raw, maplen);
     close(fd);
