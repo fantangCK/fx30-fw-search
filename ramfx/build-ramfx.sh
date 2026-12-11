@@ -24,9 +24,9 @@ if [[ "$source" == native-menu.c ]]; then
 fi
 
 mkdir -- "$2"
-out="$2/wildcard-fx30.so"
+out="$2/ramfx.so"
 "$CC" -std=c11 -O2 -Wall -Wextra -Werror -fPIC -fvisibility=hidden "${defines[@]}" \
     -fno-stack-protector -mno-outline-atomics -shared -nostdlib -Wl,--no-undefined,-z,max-page-size=0x1000 \
-    -Wl,-soname,wildcard-fx30.so -o "$out" "$HERE/$source" \
+    -Wl,-soname,ramfx.so -o "$out" "$HERE/$source" \
     -L "$LIB" "${libs[@]}"
 sha256sum "$out"

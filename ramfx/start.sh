@@ -84,7 +84,7 @@ if ! printf '%s  %s\n' "$stock_cp" "$root/cp/cpapp-b.bin" | sha256sum --check --
 fi
 if (( wildcard )); then
     bash "$here/build-ramfx.sh" "${build_args[@]}" "$source_root" "$run/build"
-    install -m 0555 "$run/build/wildcard-fx30.so" "$root/simulation/wildcard-fx30.so"
+    install -m 0555 "$run/build/ramfx.so" "$root/simulation/ramfx.so"
 fi
 python3 -B - "$root" "$wildcard" "$thread_probe" "$observe" "$mode" <<'PY'
 import sys
@@ -97,11 +97,11 @@ baseline = 'export LD_PRELOAD="/simulation/menu-observe.so /simulation/file-medi
 if text.count(baseline) != 1:
     raise SystemExit("Expected one standard QEMU app preload line")
 if sys.argv[5] in ("entry-preview", "native-menu"):
-    text = text.replace(baseline, baseline.replace('="/', '="/simulation/wildcard-fx30.so /', 1))
+    text = text.replace(baseline, baseline.replace('="/', '="/simulation/ramfx.so /', 1))
 elif sys.argv[2] == "1":
-    text = text.replace(baseline, baseline[:-1] + ' /simulation/wildcard-fx30.so"')
+    text = text.replace(baseline, baseline[:-1] + ' /simulation/ramfx.so"')
 else:
-    (root / "simulation/wildcard-fx30.so").unlink(missing_ok=True)
+    (root / "simulation/ramfx.so").unlink(missing_ok=True)
 if sys.argv[4] == "0":
     text = text.replace(baseline, 'export LD_PRELOAD="/simulation/file-media-config.so"')
 if sys.argv[3] == "0":

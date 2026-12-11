@@ -21,7 +21,7 @@ bash ramfx/start.sh --native-menu    # 测试 RAMFX 原生菜单
 ## 原生菜单行为
 
 - `--entry-preview` 只发布 `44/56 操作カスタマイズ` 中的 RAMFX 行，不注册子菜单；不要在该行按 Enter。
-- `--native-menu` 注册 `RAMFX` 子菜单。上下键选择，ENTER 调用原厂 setter；读回成功后返回父页。MENU、LEFT 或 `Back` 行只返回，不写设置。`*` 表示打开子页时读到的当前值。
+- `--native-menu` 注册 `RAMFX` 子菜单（两级 pseudo-三级：分类页→行页）。上下键选择，ENTER 调用原厂 setter；读回成功后返回父页。MENU 或 LEFT 逐级返回（叶级→分类页，分类页→关列表），不写设置。`*` 表示当前值。产物名 `ramfx.so`。
 - RAW 提供 `Lossless`、`Compressed`、`Uncompressed`；只改主槽 `0x387`，不切换 File Format，双槽上下文不写。
 - Burst 提供 `Hi+`、`Hi`、`Mid`、`Lo` 和 `Drive: Single`；只在静态照片模式提交，Drive 仅在 Single/Continuous 间切换。
 - 原厂 setter 可以按正常路径持久化。测试后应把 RAW/Burst 改回进入前的值；进程重启只能移除 RAMFX 菜单和 hook，不能作为设置回滚手段。

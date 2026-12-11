@@ -33,7 +33,7 @@ static text_cstr_fn original_cstr;
    text positionally -- the label it finds is whatever the slot currently means,
    which is correct by construction regardless of the logical row. */
 enum { LV_CAT, LV_RAW, LV_BURST, LV_LOOKS };
-enum { ACT_OPEN, ACT_RAW, ACT_BURST, ACT_LOOK, ACT_BACK, ACT_CLOSE };
+enum { ACT_OPEN, ACT_RAW, ACT_BURST, ACT_LOOK };
 enum { AV_ALWAYS, AV_RAW, AV_BURST };
 #define SLOT_COUNT 6
 #define LEVEL_COUNT 4
@@ -45,13 +45,11 @@ static const struct rowdef {
         {"RAW Settings",   ACT_OPEN,  LV_RAW,   AV_ALWAYS},
         {"Burst Settings", ACT_OPEN,  LV_BURST, AV_ALWAYS},
         {"Creative Looks", ACT_OPEN,  LV_LOOKS, AV_ALWAYS},
-        {"Back",           ACT_CLOSE, 0,        AV_ALWAYS},
     },
     [LV_RAW] = {
         {"RAW: Lossless",     ACT_RAW, 1, AV_RAW},
         {"RAW: Compressed",   ACT_RAW, 5, AV_RAW},
         {"RAW: Uncompressed", ACT_RAW, 0, AV_RAW},
-        {"Back",              ACT_BACK, 0, AV_ALWAYS},
     },
     [LV_BURST] = {
         {"Burst: Hi+",    ACT_BURST, 0, AV_BURST},
@@ -59,17 +57,15 @@ static const struct rowdef {
         {"Burst: Mid",    ACT_BURST, 2, AV_BURST},
         {"Burst: Lo",     ACT_BURST, 3, AV_BURST},
         {"Drive: Single", ACT_BURST, 4, AV_BURST},
-        {"Back",          ACT_BACK,  0, AV_ALWAYS},
     },
     [LV_LOOKS] = {
         {"Looks: Stock",    ACT_LOOK, 0, AV_ALWAYS},
         {"Looks: FL2-FL3",  ACT_LOOK, 1, AV_ALWAYS},
         {"Looks: Fujifilm", ACT_LOOK, 2, AV_ALWAYS},
         {"Looks: Leica",    ACT_LOOK, 3, AV_ALWAYS},
-        {"Back",            ACT_BACK, 0, AV_ALWAYS},
     },
 };
-static const uint8_t level_count[LEVEL_COUNT] = {4, 4, 6, 5};
+static const uint8_t level_count[LEVEL_COUNT] = {3, 3, 5, 4};
 /* Stock inline-table rid order at 0x43a8180, used for preimage verification and
    for the positional cursor-resolution mapping in set_text. */
 static const uint32_t stock_rids[9] = {
@@ -379,12 +375,6 @@ static uint32_t confirm(void *ctrl, void *event)
     switch (r->action) {
     case ACT_OPEN:
         enter_level(r->value, "open");
-        return 1;
-    case ACT_BACK:
-        enter_level(LV_CAT, "back-row");
-        return 1;
-    case ACT_CLOSE:
-        close_list(ctrl);
         return 1;
     case ACT_LOOK:
         cur_pack = r->value;
