@@ -3,7 +3,7 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: bash $0 [--prepare-only] [--stock-control|--layout-probe|--entry-preview|--native-menu] [--thread-probe] [--no-observe] [--no-bootseq] [--settle SECONDS]"
+    echo "Usage: bash $0 [--prepare-only] [--stock-control|--layout-probe|--entry-preview|--native-menu] [--thread-probe] [--no-observe] [--no-bootseq] [--power-save-off] [--settle SECONDS]"
 }
 
 prepare_only=0
@@ -11,6 +11,7 @@ wildcard=1
 thread_probe=0
 observe=1
 bootseq=1
+power_save_off=0
 prefix=ramfx
 mode=runtime
 build_args=()
@@ -27,6 +28,7 @@ while (( $# )); do
         --no-thread-probe) thread_probe=0; shift ;; # legacy spelling; probing is already off by default
         --no-observe) observe=0; shift ;;
         --no-bootseq) bootseq=0; shift ;;
+        --power-save-off) power_save_off=1; shift ;;
         --settle) [[ $# -ge 2 && "$2" =~ ^([0-9]|[1-5][0-9]|60)$ ]] || { usage >&2; exit 2; }
                   settle="$2"; shift 2 ;;
         *) usage >&2; exit 2 ;;
@@ -42,6 +44,7 @@ case "$mode" in
     cp-probe) prefix=ramfx-cpprobe; build_args=(--cp-probe) ;;
 esac
 (( observe || ! wildcard )) || die "--no-observe is only supported with --stock-control."
+(( ! power_save_off || (observe && bootseq) )) || die "--power-save-off requires the observer and bootseq."
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 analysis=/root/fx30/fx30-qemu/runtime/analysis
 source_root="$analysis/menu-root"
@@ -77,6 +80,10 @@ trap 'exit 143' TERM
 echo "Preparing $run"
 cp -a --reflink=auto -- "$source_root" "$scratch/root"
 root="$scratch/root"
+if [[ -n "${FX30_DEBUG_OBSERVER:-}" ]]; then
+    (( observe )) || die "FX30_DEBUG_OBSERVER requires the observer."
+    install -m 0555 -- "$FX30_DEBUG_OBSERVER" "$root/simulation/menu-observe.so"
+fi
 install -m 0555 "$analysis/ui-originals/appFw.so" "$root/usr/lib/appFw.so"
 if ! printf '%s  %s\n' "$stock_cp" "$root/cp/cpapp-b.bin" | sha256sum --check --status; then
     ( cd -- "$scratch"; cpio -id --quiet './cp/cpapp-b.bin' 'cp/cpapp-b.bin' < "$analysis/menu-root.cpio" )
@@ -120,7 +127,14 @@ PY
 mv -n -- "$scratch/ui.cpio" "$initrd"
 [[ ! -e "$scratch/ui.cpio" ]] || die "Initrd path already exists: $initrd"
 if (( observe && bootseq )); then
-    printf '%s\n' 'ENTER,DELETE,MENU,UP' > "$run/bootseq.txt"
+    bootseq_keys='ENTER,DELETE,MENU,UP'
+    if (( power_save_off )); then
+        for ((i = 0; i < 21; i++)); do
+            bootseq_keys+=',DOWN'
+        done
+        bootseq_keys+=',ENTER,UP,UP,ENTER,UP,ENTER'
+    fi
+    printf '%s\n' "$bootseq_keys" > "$run/bootseq.txt"
 fi
 echo "Initrd: $initrd"
 echo "Run:    $run"
