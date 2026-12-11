@@ -122,14 +122,14 @@ PDT 稳定结论见 `docs/pdt.md`；完整部署见 `docs/qemu.md`
 - 后台启动连锁失败排查顺序：cpio格式(必须plain newc,禁gzip) →
   navdriver孤儿(会偷吃navq) → D-state残留 → 内存余量
 
-## mm/slab.c:2984 长运行崩溃结论（2026-12-10 研究）
+## mm/slab.c:2984 长运行崩溃——**已解决（2026-12-11）**
 
 - 现象不是 qemu-system 宿主进程崩溃/WSL OOM，而是 guest 内核触发
   `BUG_ON(page->active >= cachep->num)`。含义：slab partial/free 链表中
   出现无对象 slab，通常是 double-free/越界写等内核内存破坏的事后爆点。
 - oops 的 `Comm` 是命中断言时的当前任务，不足以定位根因：已见
   `uipc_dumper`、`get_finger_prin`、`AppFw`。stock 对照也崩，RAMFX 不
-  是复现的必要条件。首次破坏来源尚未定位。
+  是复现的必要条件。（首次破坏来源当时未定位，次日已破案，见末节。）
 - `get_finger_print.sh` 打 stub 只能改变触发时序，不能根治；`memrsv` 额外资源区
   已确认被内核解析，ramfb 重叠 allocator 目前无证据。
 - guest 可用内存小（5GiB DDR 约 4GiB memrsv，MemTotal 约 1.9GiB）；
