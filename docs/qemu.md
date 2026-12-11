@@ -183,6 +183,10 @@ python3 ../../ppm2png.py .
 echo 'ENTER,MENU,LEFT,DOWN,RIGHT' > /root/bootseq.txt
 ```
 
+`ramfx/start.sh --power-save-off` 会把关闭电源节能所需的菜单导航追加到 bootseq：
+进入 `设置 → 电源选项 → パワーセーブ 開始時間`，选择 `切` 并在确认框选择 `確認`。
+这只是按正常菜单路径修改当前 guest 设置，不补丁固件；因 `Backup_save=0`，每次启动都要重新执行。
+
 ## 已知限制
 
 - QEMU 无 CMOS，不能验证真实出片。
@@ -191,11 +195,14 @@ echo 'ENTER,MENU,LEFT,DOWN,RIGHT' > /root/bootseq.txt
 - 多轮菜单操作可能遇到上游未解的 `vpool_alloc` 渲染停顿。
 - 索尼内核在 QEMU 下的 `mm/slab.c:2984` 崩溃已修复（initrd/memrsv 布局碰撞，2026-12-11）；若再出现 `Exception>`，先核对用的是否修复后的 `fx30_qemu.py`，不能直接归因于某个菜单补丁。
 - `Backup_save=0` 时菜单设置不跨重启持久化。
-- 空闲约 20 分钟屏幕会纯黑且按键无法点亮：这是相机显示省电/关屏行为在 QEMU 的表现，
-  不是卡死。此时 guest 完全存活（按键 rc 0、KEY_RECV 有响应、消息循环正常、线程
-  无异常等待），但显示恢复依赖 QEMU 未建模的显示硬件路径，只能重启恢复画面。
-  鉴别方法：console.log 无 exception/BUG 且 OBS 消息流持续、新 dump 的 frame 纯黑
-  (mean=0.0)；真崩溃时 console 会有 `kernel BUG`/`Exception>`。
+- QEMU 下约 5 分钟空闲后的纯黑屏已确认是原厂 `パワーセーブ 開始時間` 流程，
+  不是 GPE/RAMFB 绘制丢失或 guest 崩溃。证据是黑屏时间与默认 5 分钟设置一致，
+  把该菜单项设为 `切` 后实例超过原黑屏窗口仍保持亮屏。黑屏动作本身表现为固件经
+  `grm::CmdFillrect::stage1()` 做全幅黑色填充；flush 回执正常，之后不再重绘。
+  已经进入节能黑屏后的注入按键不一定能唤醒显示，这条恢复路径仍未完全建模；
+  长运行菜单实验应使用 `ramfx/start.sh --power-save-off`。
+  设置 `FX30_DISPLAY_DEBUG=1` 可抓首张黑帧；另设 `FX30_DISPLAY_DEBUG_PIN_AP=1`
+  可在亮帧采样时保留当时读取到的 AP 快照，供检查黑屏前后的位图 ID、更新类型及像素。
 
 ### `mm/slab.c:2984` 长运行崩溃——已解决（2026-12-11）
 

@@ -85,6 +85,13 @@ tools/patch_appfw_rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, 
 1. 动态订阅表（fx30-input.c SetEventKeyList 钩子记录真实键表）→ MODE 等任意键可用
 2. `Backup_sync_all` 持久化链路（参数/语言跨重启保存）
 3. vpool_alloc 渲染停顿根治（上游未解）
+4. 节能黑屏后的唤醒/恢复显示路径仍未完全建模
+
+**QEMU 空闲黑屏已破案（2026-12-11）**：默认 `パワーセーブ 開始時間=5分` 触发原厂节能流程；
+黑屏时间与该计时一致，菜单设为 `切` 后超过原黑屏窗口仍亮屏。黑屏动作表现为
+`grm::CmdFillrect::stage1()` 全幅黑填充；不是 GPE flush 丢失、RAMFB 故障或 slab 崩溃。
+长运行实验用 `ramfx/start.sh --power-save-off`（bootseq 自动走菜单设为 `切` 并确认）。
+该设置不持久、不补丁固件。
 
 ~~RAW 菜单~~ **已于 2026-12-08 QEMU 验证通过**（v2 三槽 15 字节补丁）：
 菜单行出现/三选项齐全/无损压缩可选中。见 `docs/raw-menu-patch.md`。
@@ -159,6 +166,9 @@ PDT 稳定结论见 `docs/pdt.md`；完整部署见 `docs/qemu.md`
   裸文本会被 navdriver 静默忽略（文件被消费但零执行）
 - **SHX 传输中 `$变量` 会被吃掉**——禁止 shell 循环变量，全部手动展开；
   反引号命令替换也会返回空——用 pidof 等单行命令直接输出
+- **SHX/vm.run 长命令会被串口行输入截断**（2026-12-11 实测约 1KiB 量级）：
+  截断后末尾完成标记丢失，navdriver 只会等成 `SHX_TIMEOUT no completion marker`，
+  这不是 guest 卡死。批量取证必须拆成多条短命令，或先写入 guest 脚本再执行。
 - **guest→host 二进制提取管线**（替代内存扫描，快且结果无歧义）：
   `dd if=/image_mmca bs=512 skip=X count=N | gzip` → 串口 → host 侧 ONLCR 逆转
   → FAT32 python 解析。tty ONLCR 把 `\n`→`\r\n` 腐蚀二进制，但变换可逆
