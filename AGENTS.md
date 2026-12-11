@@ -77,7 +77,7 @@ tools/patch_appfw_rawmenu.py: patch_bytes(source, expected_sha256) -> (patched, 
 
 - 交互链：keypad.py → `/tmp/navq/` 队列文件（纳秒时间戳命名）→ navdriver.py 按序消费 → 串口 shell 写 `/tmp/fx30-key.request` → guest fx30-input 注入原厂回调
 - 显示：`-display gtk,gl=off` + ramfb 帧缓冲 → WSLg 直出 Windows 桌面；窗口键鼠对相机**永远无意义**（相机无键盘驱动），操控只走注入链
-- `-m 24576`（24GB）硬需求；`.wslconfig` 需配 memory≥27GB
+- `-m 24576` 是覆盖固定高位物理地址布局的虚拟内存尺寸，不是宿主常驻需求；2026-12-10 实测启动后 RSS 约 4.35GB。`.wslconfig` 建议 `memory=16GB`，不要再按 27GB 放大宿主压力
 - 速度优化已应用：loglevel=3、去 initcall_debug、tb-size=1024（在 overlay 的 fx30_qemu.py）
 
 ## 未完成事项（接手先看）
@@ -121,6 +121,37 @@ PDT 稳定结论见 `docs/pdt.md`；完整部署见 `docs/qemu.md`
   GTK 窗口只是用户体验层
 - 后台启动连锁失败排查顺序：cpio格式(必须plain newc,禁gzip) →
   navdriver孤儿(会偷吃navq) → D-state残留 → 内存余量
+
+## mm/slab.c:2984 长运行崩溃结论（2026-12-10 研究）
+
+- 现象不是 qemu-system 宿主进程崩溃/WSL OOM，而是 guest 内核触发
+  `BUG_ON(page->active >= cachep->num)`。含义：slab partial/free 链表中
+  出现无对象 slab，通常是 double-free/越界写等内核内存破坏的事后爆点。
+- oops 的 `Comm` 是命中断言时的当前任务，不足以定位根因：已见
+  `uipc_dumper`、`get_finger_prin`、`AppFw`。stock 对照也崩，RAMFX 不
+  是复现的必要条件。首次破坏来源尚未定位。
+- `get_finger_print.sh` 打 stub 只能改变触发时序，不能根治；`memrsv` 额外资源区
+  已确认被内核解析，ramfb 重叠 allocator 目前无证据。
+- guest 可用内存小（5GiB DDR 约 4GiB memrsv，MemTotal 约 1.9GiB）；
+  observer 无界写 `/tmp/menu-load.log` 和 `/dev/console` 会放大压力。
+- 不要把内核日志时间戳当宿主时间或真实相机时间。`stability.jsonl`
+  的 `guest_clock` 只是最后一个匹配到的日志时间戳。
+  `icount sleep=off` 仍可跳到下一定时器截止点，也仍复现 slab BUG。
+- 模块 A/B 必须检查实际加载链（包含 `/simulation/session.sh`）和
+  guest `/proc/modules`。之前的 `ioexp` 实验没有使模块真正缺席。
+- RAMFX `start.sh` 默认关闭 thread probe；只有显式 `--thread-probe` 才枚举
+  guest `/proc/<pid>/task`/`maps`。
+- 2026-12-11 有界 watchpoint 实锤：`active 6→7` 的首次异常写入来自
+  `stream2` mmap → `vm_insert_page`/`get_page` 的 guest CPU refcount 原子加一，
+  不是 free_block 首次写坏，也不是设备模型静默写。
+- 2026-12-11 根因修复（纯板级，已验证）：initrd 原先加载到 `0x440000000`，
+  正压在大型 `memrsv ... :uc` 保留区/stream2 缓冲区内；`free_initrd_mem`
+  把这些页退回 buddy 时覆盖 memrsv 保留 → slab 与 stream2 双重所有权。
+  修复：`fx30_qemu.py` `INITRD_ADDR=0x500100000`（挪进板子额外声明的内存）、
+  `DDR_BYTES=0x200000000`（8GiB——initrd 不再"免费"后 boot 解包峰值 ~1.7GB，
+  5GiB 会在 unpack_to_rootfs 里 OOM）。stock 对照从 26 秒必崩变为 492 秒+
+  零异常（含 27 键菜单压力）。**改 QEMU 内存/initrd 布局前必须先读
+  docs/qemu.md 的 slab 取证记录**；不能外推实机有同病。
 
 ## pilot 提取管线血泪教训（2026-12-09 第三轮）
 

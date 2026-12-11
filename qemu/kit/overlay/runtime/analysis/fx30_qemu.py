@@ -32,12 +32,27 @@ BASE_DTB = KIT / 'qemu-virt-board/virt-packed.dtb'
 
 DTB_ADDR = 0x400002000
 KERNEL_ADDR = 0x400080000
-INITRD_ADDR = 0x440000000
+# The initrd must not overlap any memrsv= workspace: after the initramfs is unpacked,
+# free_initrd_mem() returns the image pages to the buddy allocator regardless of the
+# memrsv reservations, and Sony drivers later vm_insert_page() the same physical
+# pages (their stream buffers live inside the large :uc memrsv areas). That double
+# ownership lets a get_page() refcount increment land on slab->inuse (both at struct
+# page +0x18) and corrupts the slab accounting (mm/slab.c:2984). The camera's own
+# 4 GiB window is fully carved up by memrsv, so the image goes into the extra GiB
+# this board declares at 0x500000000..0x540000000, just past the 8 KiB pin-control
+# buffer at 0x500000000.
+INITRD_ADDR = 0x500100000
 RAM_MB = 24576
 # Guest DDR bank declared to the kernel. The camera passes mem=4G, but that leaves only
-# ~240 MB usable once the memrsv= workspaces are reserved, which cannot hold the ramdisk.
-# The board therefore declares one extra GiB beyond the camera's 4 GiB window.
-DDR_BYTES = 0x140000000
+# ~240 MB usable once the memrsv= workspaces are reserved. The initrd in this QEMU
+# setup is not the camera's 16 MiB boot image but a ~730 MiB full rootfs cpio, and it
+# must sit in normal memory (see INITRD_ADDR): while the initramfs is being unpacked
+# the image pages are still resident, so the boot-time peak is roughly image + rootfs
+# + kernel ~= 1.7 GiB on top of the memrsv carve-outs. 5 GiB (one extra GiB) is not
+# enough for that and the kernel panics with "Out of memory and no killable processes"
+# inside unpack_to_rootfs, so the bank is sized with comfortable headroom. QEMU backs
+# the 24 GiB machine lazily; the extra declared memory costs nothing unless touched.
+DDR_BYTES = 0x200000000
 
 # Sony iomap nodes: physical address -> fixed virtual address used by Sony's
 # address-conversion helpers (documented in the A7C2 runtime; the layout is a
@@ -189,8 +204,13 @@ class Guest:
                              self.rootfs.stat().st_size, smp=smp)
         self.console = self.dir / 'console.log'
         self._log = self.console.open('wb')
+        icount = os.environ.get('FX30_QEMU_ICOUNT', '')
+        icount_args = []
+        if icount:
+            icount_args = ['-icount', 'shift=auto,sleep=off' if icount == '1' else icount]
         args = [str(QEMU), '-machine', 'virt,secure=off,gic-version=2', '-cpu', 'cortex-a35',
                 '-accel', 'tcg,tb-size=1024',
+                *icount_args,
                 '-smp', str(smp), '-m', str(RAM_MB), '-nodefaults', '-display', display,
                 '-monitor', 'none', '-serial', 'stdio', '-nic', 'none', '-no-reboot',
                 *(['-device', 'ramfb,id=fx30-screen'] if ramfb else []),
@@ -209,9 +229,14 @@ class Guest:
         self._qmp_dir = Path(tempfile.mkdtemp(prefix='fx30-qmp-'))
         self.qmp_path = self._qmp_dir / 'sock'
         args += ['-qmp', 'unix:%s,server=on,wait=off' % self.qmp_path]
+        gdb_path = self._qmp_dir / 'gdb' if os.environ.get('FX30_QEMU_GDB') == '1' else None
+        if gdb_path is not None:
+            args += ['-gdb', 'unix:%s,server=on,wait=off' % gdb_path]
         environment = {**os.environ, 'QEMU_SONY_TIMERS': '1' if timers else '0'}
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=self._log,
                                      stderr=subprocess.STDOUT, cwd=str(self.dir), env=environment)
+        if gdb_path is not None:
+            (self.dir / 'gdb-socket.txt').write_text(str(gdb_path) + '\n')
         self._closed = False
 
     def wait_ready(self, timeout=300):

@@ -24,6 +24,8 @@ cp "$KIT/overlay/guest/ui/fx30-input.c"       "$CLONE/guest/ui/fx30-input.c"
 # 2. interactive navigation + helpers into runtime/analysis
 cp "$KIT/navdriver.py" "$CLONE/runtime/analysis/navdriver.py"
 cp "$KIT/ppm2png.py"   "$CLONE/runtime/analysis/ppm2png.py"
+cp "$KIT/slab-watch.py" "$CLONE/runtime/analysis/slab-watch.py"
+cp "$KIT/slab-cache-trace.py" "$CLONE/runtime/analysis/slab-cache-trace.py"
 
 # 3. host-side helpers
 cp "$KIT/keypad.py"     /root/keypad.py
