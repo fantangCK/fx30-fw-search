@@ -131,3 +131,48 @@ wildcard 的做法——索尼可能自己也是这么干的）。
 2. RAM 里矩阵副本间距 0x2484c0 的语义（拍照/视频管线？）
 3. 空洞 occupancy 图 → 理解 pmap 稀疏布局
 4. 若需解压缩段：逆向 cpapp boot 代码（ARM32，文件头即是）找解压例程
+
+---
+
+## gamma 桥梁突破（2026-12-11，run ramfx-native-20261211-093347-5a1M 活体）
+
+**文件↔RAM 映射已建立**：cpapp-b.bin 明文表区在 guest RAM 连续加载，多探针交叉验证。
+
+### 验证事实
+
+- 8 探针扫 24GB（numpy u64 预筛 + 64B 精确确认，约 3 分钟）：
+  文件 `0xb1b400/0xce2800/0xce6400/0xcea000/0xd00000` 五探针 delta 完全一致
+- **明文连续区边界：文件 0xa90000 ~ 0xe00000（3.6MB）**；
+  `<0xa90000`（高熵压缩段）与 `>0xe00000` 均不连续——压缩假设坐实：
+  boot 代码把压缩段解压到别处，明文表区原样加载
+- 同一曲线在 RAM 中还有多份不一致拷贝（1/8 匹配的那些 hit）——
+  推测是管线副本/转换中间态，反查时以全一致份为准
+- 该轮实例中：宿主 VA 基址（文件0）= 0x7a62193c4000，位于 QEMU 24GB RAM 区
+  偏移 0x5b62aa400 处（RAM 末尾侧）。注意宿主 VA 每轮启动都变，
+  必须用 scan-image-bridge.py 重新定位——3 分钟可复现
+
+### 工具
+
+- `ramfx/scan-image-bridge.py`：映像基址定位（gamma-bridge2 转正）
+- `ramfx/probe-gamma-region.py`：cpapp-b.bin gamma/曲线区结构侦察
+  - 发现 0xce6400 起一条 0x4800 跨度的完美单调 u16 曲线（值域 344→7753+，斜率渐增=凸曲线，典型 gamma 形）
+  - 0xce2800 起另一条陡升曲线（5372→62383，近满幅——反 gamma/线性化表？）
+
+### 下一步：描述符反查（当前关键路径）
+
+1. 在明文 RAM 区扫描指针簇——descriptor 是 28B 记录含多个 CP VA，
+   指向 gamma/U0D/U01 表；统计 u32 值直方图找簇
+2. CP VA ↔ 文件偏移关系：若某指针目标内容=已知 gamma 曲线，立即解出 CP VA 基址
+3. U0D 矩阵在运行时工作区（不在映像里），其 CP VA 由描述符指针直接给出——
+   与 RAM 扫描已定位的矩阵网格互验
+4. a6700 参照：gamma cave CP VA 0x0010B000、U0D slots 0x016F7974、U01 0x016F2864，
+   CP VA 空间是小的专用内存（<32MB 量级），FX30 大概率同构
+
+### wildcard 包→槽位映射（CREATIVE_LOOKS.md，CL-4 UX 依据）
+
+- Wild Looks 只是包选择器；具体模拟用**原厂 Creative Look 拨盘**切——
+  ST/PT/VV/VV2/FL/IN/SH/BW 八槽被改写含义，标签自动改名，NT/SE 永远原厂
+- FL2/FL3 包只改写 IN→FL2、SH→FL3 两槽
+- 富士包：ST=Provia PT=Astia VV=Velvia VV2=ClassicNeg FL=ClassicChrome IN=ProNegHi SH=Eterna BW=Acros
+- 徕卡包：ST=Classic PT=Contemporary VV=Eternal VV2=M9CCD FL=Chrome IN=Brass SH=Teal BW=MonoHC
+- EC_Ref 纪律：PP 槽 desc 20-36 硬编码高光钳制，仿真只能放未钩挂 desc（a6700 用 37-44 + 1/11 + 4/14）
