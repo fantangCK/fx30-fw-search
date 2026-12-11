@@ -25,25 +25,60 @@ static text_cstr_fn original_cstr;
 #ifdef RAMFX_SUBMENU
 #define FIRST_GID 0x1fcu
 #define STATE_COUNT 0x4b8u
-enum { RAW, BURST, BACK };
-static const struct {
+/* Two-level pseudo-nested design (ramfx/menu-next-plan.md), positional slots:
+   exactly SLOT_COUNT rows are enumerated at all times; every level transition
+   rewrites the per-slot contents and the descriptor count.  Because slots sit
+   at stock positions 0..SLOT_COUNT-1, the stock-rid cursor-resolution thread
+   (which bypasses the paint substitution via a thread-local) always resolves
+   text positionally -- the label it finds is whatever the slot currently means,
+   which is correct by construction regardless of the logical row. */
+enum { LV_CAT, LV_RAW, LV_BURST, LV_LOOKS };
+enum { ACT_OPEN, ACT_RAW, ACT_BURST, ACT_LOOK, ACT_BACK, ACT_CLOSE };
+enum { AV_ALWAYS, AV_RAW, AV_BURST };
+#define SLOT_COUNT 6
+#define LEVEL_COUNT 4
+static const struct rowdef {
     const char *label;
-    uint32_t stock_rid, action, value;
-} actions[] = {
-    {"RAW: Lossless",     0x021c62b0, RAW, 1},
-    {"RAW: Compressed",   0x021c6d68, RAW, 5},
-    {"RAW: Uncompressed", 0x021c647e, RAW, 0},
-    {"Burst: Hi+",        0x021c641b, BURST, 0},
-    {"Burst: Hi",         0x021c63bb, BURST, 1},
-    {"Burst: Mid",        0x021c6522, BURST, 2},
-    {"Burst: Lo",         0x021c6432, BURST, 3},
-    {"Drive: Single",     0x021c6ba1, BURST, 4},
-    {"Back",              0x021c7ae8, BACK, 0},
+    uint8_t action, value, avail;
+} level_rows[LEVEL_COUNT][SLOT_COUNT] = {
+    [LV_CAT] = {
+        {"RAW Settings",   ACT_OPEN,  LV_RAW,   AV_ALWAYS},
+        {"Burst Settings", ACT_OPEN,  LV_BURST, AV_ALWAYS},
+        {"Creative Looks", ACT_OPEN,  LV_LOOKS, AV_ALWAYS},
+        {"Back",           ACT_CLOSE, 0,        AV_ALWAYS},
+    },
+    [LV_RAW] = {
+        {"RAW: Lossless",     ACT_RAW, 1, AV_RAW},
+        {"RAW: Compressed",   ACT_RAW, 5, AV_RAW},
+        {"RAW: Uncompressed", ACT_RAW, 0, AV_RAW},
+        {"Back",              ACT_BACK, 0, AV_ALWAYS},
+    },
+    [LV_BURST] = {
+        {"Burst: Hi+",    ACT_BURST, 0, AV_BURST},
+        {"Burst: Hi",     ACT_BURST, 1, AV_BURST},
+        {"Burst: Mid",    ACT_BURST, 2, AV_BURST},
+        {"Burst: Lo",     ACT_BURST, 3, AV_BURST},
+        {"Drive: Single", ACT_BURST, 4, AV_BURST},
+        {"Back",          ACT_BACK,  0, AV_ALWAYS},
+    },
+    [LV_LOOKS] = {
+        {"Looks: Stock",    ACT_LOOK, 0, AV_ALWAYS},
+        {"Looks: FL2-FL3",  ACT_LOOK, 1, AV_ALWAYS},
+        {"Looks: Fujifilm", ACT_LOOK, 2, AV_ALWAYS},
+        {"Looks: Leica",    ACT_LOOK, 3, AV_ALWAYS},
+        {"Back",            ACT_BACK, 0, AV_ALWAYS},
+    },
 };
-#define ACTION_COUNT (sizeof(actions) / sizeof(actions[0]))
-_Static_assert(FIRST_GID + ACTION_COUNT <= STATE_COUNT && PREVIEW_GID < STATE_COUNT,
+static const uint8_t level_count[LEVEL_COUNT] = {4, 4, 6, 5};
+/* Stock inline-table rid order at 0x43a8180, used for preimage verification and
+   for the positional cursor-resolution mapping in set_text. */
+static const uint32_t stock_rids[9] = {
+    0x021c62b0, 0x021c6d68, 0x021c647e, 0x021c641b, 0x021c63bb,
+    0x021c6522, 0x021c6432, 0x021c6ba1, 0x021c7ae8,
+};
+_Static_assert(FIRST_GID + SLOT_COUNT <= STATE_COUNT && PREVIEW_GID < STATE_COUNT,
                "RAMFX IDs must fit the stock state table");
-static _Alignas(8) unsigned char descriptor[0x50 + ACTION_COUNT * 0x10];
+static _Alignas(8) unsigned char descriptor[0x50 + SLOT_COUNT * 0x10];
 typedef void *(*ctrl_fn)(void *, void *, void *, void *, uint32_t);
 typedef void *(*view_fn)(void *, void *, void *, uint32_t, uint32_t);
 typedef uint32_t (*event_fn)(void *, void *);
@@ -61,25 +96,38 @@ static leave_fn original_leave;
 static refresh_fn original_refresh;
 static setting_fn original_setting;
 static void *list_owner;
+static void *view_owner;
 static uintptr_t app_base;
-static _Alignas(8) unsigned char action_rows[ACTION_COUNT][0xa0];
-static _Alignas(8) unsigned char paint_rows[ACTION_COUNT][0xa0];
+static _Alignas(8) unsigned char action_rows[SLOT_COUNT][0xa0];
+static _Alignas(8) unsigned char paint_rows[SLOT_COUNT][0xa0];
 static uintptr_t list_vtable[0xb8 / sizeof(uintptr_t)];
 static uintptr_t view_vtable[9];
 static uintptr_t settings_vtable[0x930 / sizeof(uintptr_t)];
 static _Alignas(8) unsigned char pages[0x407 * 0x58];
-static char action_text[ACTION_COUNT][32];
+static char action_text[SLOT_COUNT][32];
 static _Thread_local int rendering_actions;
+static int cur_level;
+static int cur_pack;
+static uint32_t last_refresh_flags;
+static int have_refresh_flags;
+
+/* CP engine hook: a future module may export a strong definition; the weak
+   stub keeps the menu functional (state-only) until the CP chain lands. */
+__attribute__((weak, visibility("default"))) int ramfx_apply_look_pack(int pack)
+{
+    fprintf(stderr, "FX30_RAMFX_LOOK pack=%d engine=stub\n", pack);
+    return 0;
+}
 
 static int our_group(void)
 {
     return *((id_fn)(app_base + 0x29338e8))() == PREVIEW_GID;
 }
 
-static void select_first(void)
+static void select_row(uint32_t slot)
 {
-    *((id_fn)(app_base + 0x2933938))() = FIRST_GID;
-    *((id_fn)(app_base + 0x2933988))() = FIRST_GID;
+    *((id_fn)(app_base + 0x2933938))() = FIRST_GID + slot;
+    *((id_fn)(app_base + 0x2933988))() = FIRST_GID + slot;
 }
 
 static int still_mode(void)
@@ -103,10 +151,40 @@ static uint32_t always_available(void)
     return 1;
 }
 
+/* Per-slot level-aware visibility predicates: a row is visible exactly when its
+   slot is populated in the current level.  Six distinct trampolines because the
+   stock predicate ABI carries no row context. */
+static uint32_t slot_visible_0(void) { return 0 < level_count[cur_level]; }
+static uint32_t slot_visible_1(void) { return 1 < level_count[cur_level]; }
+static uint32_t slot_visible_2(void) { return 2 < level_count[cur_level]; }
+static uint32_t slot_visible_3(void) { return 3 < level_count[cur_level]; }
+static uint32_t slot_visible_4(void) { return 4 < level_count[cur_level]; }
+static uint32_t slot_visible_5(void) { return 5 < level_count[cur_level]; }
+static const uintptr_t slot_visibility[SLOT_COUNT] = {
+    (uintptr_t)slot_visible_0, (uintptr_t)slot_visible_1, (uintptr_t)slot_visible_2,
+    (uintptr_t)slot_visible_3, (uintptr_t)slot_visible_4, (uintptr_t)slot_visible_5,
+};
+
+static uintptr_t availability(uint8_t which)
+{
+    return which == AV_RAW ? (uintptr_t)raw_available :
+           which == AV_BURST ? (uintptr_t)burst_available : (uintptr_t)always_available;
+}
+
+/* Refresh the per-level variable parts of one slot: the availability predicate
+   in the paint copy and the label snapshot.  Everything else in row memory is
+   positional-invariant and initialized once at install time. */
+static void write_slot(uint32_t slot)
+{
+    const struct rowdef *r = &level_rows[cur_level][slot];
+    uintptr_t avail = availability(r->avail);
+    memcpy(paint_rows[slot] + 0x50, &avail, sizeof(avail));
+}
+
 static const void *presentation_setting(void *model, uint32_t gid)
 {
     uint32_t row = gid - FIRST_GID;
-    if (rendering_actions && row < ACTION_COUNT && our_group())
+    if (rendering_actions && row < SLOT_COUNT && our_group())
         return paint_rows[row];
     return original_setting(model, gid);
 }
@@ -114,9 +192,20 @@ static const void *presentation_setting(void *model, uint32_t gid)
 static void refresh_list(void *view, uint32_t flags)
 {
     int previous = rendering_actions;
+    last_refresh_flags = flags;
+    have_refresh_flags = 1;
     rendering_actions = our_group();
     original_refresh(view, flags);
     rendering_actions = previous;
+}
+
+static void force_repaint(void)
+{
+    if (!view_owner || !original_refresh)
+        return;
+    fprintf(stderr, "FX30_RAMFX_LIST REFRESH flags=%#x\n",
+            have_refresh_flags ? last_refresh_flags : 0);
+    original_refresh(view_owner, have_refresh_flags ? last_refresh_flags : 0);
 }
 
 static void snapshot_labels(void)
@@ -126,14 +215,36 @@ static void snapshot_labels(void)
     uint32_t speed = ((get_fn)(app_base + 0x1e25684))();
     int still = still_mode();
     int main_raw = raw_available();
-    for (size_t i = 0; i < ACTION_COUNT; ++i) {
-        uint32_t value = actions[i].value;
-        int active = actions[i].action == RAW ? main_raw && raw == value :
-                     actions[i].action == BURST && still &&
-                     (value == 4 ? drive == 0 : drive == 1 && speed == value);
+    for (uint32_t i = 0; i < SLOT_COUNT; ++i) {
+        if (i >= level_count[cur_level]) {
+            action_text[i][0] = 0;
+            continue;
+        }
+        const struct rowdef *r = &level_rows[cur_level][i];
+        int active = 0;
+        if (r->action == ACT_RAW)
+            active = main_raw && raw == r->value;
+        else if (r->action == ACT_BURST)
+            active = still && (r->value == 4 ? drive == 0 :
+                               drive == 1 && speed == r->value);
+        else if (r->action == ACT_LOOK)
+            active = cur_pack == (int)r->value;
         snprintf(action_text[i], sizeof(action_text[i]), "%s%s",
-                 actions[i].label, active ? " *" : "");
+                 r->label, active ? " *" : "");
     }
+}
+
+static void enter_level(int level, const char *why)
+{
+    cur_level = level;
+    for (uint32_t i = 0; i < SLOT_COUNT; ++i)
+        if (i < level_count[level])
+            write_slot(i);
+    snapshot_labels();
+    select_row(0);
+    fprintf(stderr, "FX30_RAMFX_LIST LEVEL=%d why=%s count=%u\n",
+            level, why, level_count[level]);
+    force_repaint();
 }
 
 static void list_leave(void *ctrl, void *event)
@@ -141,6 +252,7 @@ static void list_leave(void *ctrl, void *event)
     original_leave(ctrl, event);
     if (ctrl == list_owner) {
         list_owner = NULL;
+        view_owner = NULL;
         fprintf(stderr, "FX30_RAMFX_LIST RETURN phase=leave\n");
     }
 }
@@ -149,7 +261,12 @@ static void *list_ctrl(void *buf, void *a, void *b, void *c, uint32_t flags)
 {
     int ours = our_group();
     if (ours) {
-        select_first();
+        cur_level = LV_CAT;
+        for (uint32_t i = 0; i < SLOT_COUNT; ++i)
+            if (i < level_count[LV_CAT])
+                write_slot(i);
+        snapshot_labels();
+        select_row(0);
         fprintf(stderr, "FX30_RAMFX_LIST ENTER group=%#x row=%#x screen=%#x\n",
                 PREVIEW_GID, FIRST_GID, LIST_SCREEN);
     }
@@ -175,8 +292,10 @@ static void *list_view(void *buf, void *a, void *b, uint32_t pool, uint32_t scre
     rendering_actions = 1;
     void *result = original_view(buf, a, b, pool, screen);
     rendering_actions = previous;
-    if (result && *(uintptr_t *)result == app_base + 0x440c928)
+    if (result && *(uintptr_t *)result == app_base + 0x440c928) {
         *(uintptr_t **)result = view_vtable + 2;
+        view_owner = result;
+    }
     fprintf(stderr, "FX30_RAMFX_LIST VIEW_%s\n", result ? "READY" : "NULL");
     return result;
 }
@@ -195,29 +314,26 @@ static void close_list(void *ctrl)
     }
 }
 
-static int set_action(uint32_t action, uint32_t value)
+static int set_raw(uint32_t value)
 {
-    if (!still_mode()) {
-        fprintf(stderr, "FX30_RAMFX_SET rejected=not-still\n");
+    if ((value != 0 && value != 1 && value != 5) || !raw_available()) {
+        fprintf(stderr, "FX30_RAMFX_SET rejected=raw-slot-or-value\n");
         return 0;
     }
-    if (action == RAW) {
-        if ((value != 0 && value != 1 && value != 5) ||
-            !raw_available()) {
-            fprintf(stderr, "FX30_RAMFX_SET rejected=raw-slot-or-value\n");
-            return 0;
-        }
-        get_fn get = (get_fn)(app_base + 0x1e312a0);
-        set_fn set = (set_fn)(app_base + 0x1e48e90);
-        uint32_t before = get();
-        if (before != value)
-            set(value);
-        uint32_t after = get();
-        fprintf(stderr, "FX30_RAMFX_SET RAW before=%u requested=%u after=%u\n",
-                before, value, after);
-        return after == value;
-    }
-    if (action != BURST || value > 4)
+    get_fn get = (get_fn)(app_base + 0x1e312a0);
+    set_fn set = (set_fn)(app_base + 0x1e48e90);
+    uint32_t before = get();
+    if (before != value)
+        set(value);
+    uint32_t after = get();
+    fprintf(stderr, "FX30_RAMFX_SET RAW before=%u requested=%u after=%u\n",
+            before, value, after);
+    return after == value;
+}
+
+static int set_burst(uint32_t value)
+{
+    if (value > 4)
         return 0;
     get_fn get_drive = (get_fn)(app_base + 0x1e231fc);
     get_fn get_speed = (get_fn)(app_base + 0x1e25684);
@@ -251,10 +367,47 @@ static uint32_t confirm(void *ctrl, void *event)
 {
     if (ctrl != list_owner || !our_group())
         return original_confirm(ctrl, event);
-    uint32_t row = *((id_fn)(app_base + 0x2933988))() - FIRST_GID;
-    if (row < ACTION_COUNT &&
-        (actions[row].action == BACK || set_action(actions[row].action, actions[row].value)))
+    uint32_t slot = *((id_fn)(app_base + 0x2933988))() - FIRST_GID;
+    if (slot >= level_count[cur_level]) {
+        fprintf(stderr, "FX30_RAMFX_LIST CONFIRM ignored=stale-slot slot=%u level=%d\n",
+                slot, cur_level);
+        return 1;
+    }
+    const struct rowdef *r = &level_rows[cur_level][slot];
+    fprintf(stderr, "FX30_RAMFX_LIST CONFIRM slot=%u level=%d action=%u value=%u\n",
+            slot, cur_level, r->action, r->value);
+    switch (r->action) {
+    case ACT_OPEN:
+        enter_level(r->value, "open");
+        return 1;
+    case ACT_BACK:
+        enter_level(LV_CAT, "back-row");
+        return 1;
+    case ACT_CLOSE:
         close_list(ctrl);
+        return 1;
+    case ACT_LOOK:
+        cur_pack = r->value;
+        ramfx_apply_look_pack(r->value);
+        close_list(ctrl);
+        return 1;
+    case ACT_RAW:
+        if (!still_mode()) {
+            fprintf(stderr, "FX30_RAMFX_SET rejected=not-still\n");
+            return 1;
+        }
+        if (set_raw(r->value))
+            close_list(ctrl);
+        return 1;
+    case ACT_BURST:
+        if (!still_mode()) {
+            fprintf(stderr, "FX30_RAMFX_SET rejected=not-still\n");
+            return 1;
+        }
+        if (set_burst(r->value))
+            close_list(ctrl);
+        return 1;
+    }
     return 1;
 }
 
@@ -262,7 +415,10 @@ static uint32_t shortcut(void *ctrl, void *event)
 {
     if (ctrl != list_owner || !our_group())
         return original_shortcut(ctrl, event);
-    close_list(ctrl);
+    if (cur_level != LV_CAT)
+        enter_level(LV_CAT, "shortcut");
+    else
+        close_list(ctrl);
     return 1;
 }
 
@@ -270,7 +426,10 @@ static uint32_t shortcut2(void *ctrl, void *event)
 {
     if (ctrl != list_owner || !our_group())
         return original_shortcut2(ctrl, event);
-    close_list(ctrl);
+    if (cur_level != LV_CAT)
+        enter_level(LV_CAT, "shortcut2");
+    else
+        close_list(ctrl);
     return 1;
 }
 
@@ -289,12 +448,19 @@ static int attempted;
 static void set_text(void *sprite, uint32_t rid)
 {
 #ifdef RAMFX_SUBMENU
-    /* The list renderer resolves its cursor ID through the stock setting
-       table, separately from the inline descriptor used to enumerate rows. */
+    /* Positional text resolution: our own rids map 1:1 to slots, and the stock
+       rids the cursor-resolution thread produces (through the unsubscripted
+       stock table, because the paint substitution is thread-local) map back to
+       the same slots.  Either way the slot's current label is correct. */
     if (our_group()) {
-        for (size_t i = 0; i < ACTION_COUNT; ++i)
-            if (rid == actions[i].stock_rid || rid == ACTION_RID + i) {
-                original_cstr(sprite, action_text[i][0] ? action_text[i] : actions[i].label);
+        for (uint32_t i = 0; i < SLOT_COUNT; ++i)
+            if (rid == ACTION_RID + i) {
+                original_cstr(sprite, action_text[i][0] ? action_text[i] : "");
+                return;
+            }
+        for (uint32_t i = 0; i < SLOT_COUNT; ++i)
+            if (rid == stock_rids[i]) {
+                original_cstr(sprite, action_text[i][0] ? action_text[i] : "");
                 return;
             }
     }
@@ -365,7 +531,7 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
         *(const uintptr_t *)(base + 0x48123d0 + FIRST_GID * 8) ||
         *(const uintptr_t *)(base + 0x43a8180 + 0x58) != (uintptr_t)stock_setting ||
         *(const uint32_t *)(base + 0x43a8180 + 0x50) != FIRST_GID ||
-        *(const uint32_t *)stock_setting != actions[0].stock_rid ||
+        *(const uint32_t *)stock_setting != stock_rids[0] ||
         *(const uintptr_t *)(stock_setting + 0x38) != base + 0x43bc158 ||
         *(const uint32_t *)(base + 0x43bc15c) != 0x0204e07c ||
         *(const uint32_t *)(base + 0x43bc164) != 0x021c7c6c ||
@@ -373,11 +539,11 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
         *(const uint32_t *)(base + 0x43bc1fc) != 0x021c7c6d ||
         *(const uint32_t *)(stock_setting + 0x9c) != 0x4ba)
         return "status_preimage";
-    for (size_t i = 0; i < ACTION_COUNT; ++i) {
+    for (size_t i = 0; i < 9; ++i) {
         const uintptr_t *entry = (const void *)(base + 0x43a8180 + 0x50 + i * 0x10);
         uintptr_t setting = *(const uintptr_t *)(base + 0x480fe10 + (FIRST_GID + i) * 8);
         if (entry[0] != FIRST_GID + i || !setting || entry[1] != setting ||
-            *(const uint32_t *)setting != actions[i].stock_rid)
+            *(const uint32_t *)setting != stock_rids[i])
             return "action_preimage";
     }
 #endif
@@ -432,7 +598,7 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
     memcpy(descriptor, stock, 0x50);
     const uint32_t label = LABEL_RID, empty = EMPTY_RID, none = SCREEN_NONE;
 #ifdef RAMFX_SUBMENU
-    const uint32_t screen = LIST_SCREEN, count = ACTION_COUNT;
+    const uint32_t screen = LIST_SCREEN;
 #else
     const uint32_t screen = none, count = 0;
 #endif
@@ -442,16 +608,16 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
     memcpy(descriptor + 0xc, &screen, sizeof(screen));
     memcpy(descriptor + 0x30, &null_ptr, sizeof(null_ptr));
     memset(descriptor + 0x39, 1, 9);
+#ifndef RAMFX_SUBMENU
     memcpy(descriptor + 0x44, &count, sizeof(count));
+#endif
 
 #ifdef RAMFX_SUBMENU
-    for (size_t i = 0; i < ACTION_COUNT; ++i) {
+    for (uint32_t i = 0; i < SLOT_COUNT; ++i) {
         unsigned char *action_row = action_rows[i];
         uint32_t rid = ACTION_RID + i, id = FIRST_GID + i;
         const uint32_t wildcard = 0x4ba;
-        uintptr_t setting = (uintptr_t)action_row, visible = (uintptr_t)always_available;
-        uintptr_t available = actions[i].action == RAW ? (uintptr_t)raw_available :
-                              actions[i].action == BURST ? (uintptr_t)burst_available : visible;
+        uintptr_t setting = (uintptr_t)action_row, visible = slot_visibility[i];
         /* Match the stock action-only descriptor shape, not the Wi-Fi option shape. */
         memcpy(action_row, (const void *)(base + 0x43f8590), 0x38);
         memcpy(action_row, &rid, sizeof(rid));
@@ -465,8 +631,12 @@ static const char *install(uintptr_t base, lookup_fn lookup, void *handle)
         memcpy(descriptor + 0x50 + i * 0x10, &id, sizeof(id));
         memcpy(descriptor + 0x58 + i * 0x10, &setting, sizeof(setting));
         memcpy(paint_rows[i], action_row, sizeof(action_rows[i]));
-        memcpy(paint_rows[i] + 0x50, &available, sizeof(available));
     }
+    cur_level = LV_CAT;
+    for (uint32_t i = 0; i < SLOT_COUNT; ++i)
+        if (i < level_count[LV_CAT])
+            write_slot(i);
+    { uint32_t n = SLOT_COUNT; memcpy(descriptor + 0x44, &n, sizeof(n)); }
 
     memcpy(pages, (const void *)*pages_got, sizeof(pages));
     original_ctrl = (ctrl_fn)(base + 0x2005e50);

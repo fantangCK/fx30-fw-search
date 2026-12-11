@@ -6,6 +6,7 @@ Driver consumes them in order, one key at a time, screendump after each.
 Commands: MENU ENTER UP DOWN LEFT RIGHT FN SHUTTER SHUTTER_HALF EXPOSURE_MODE
 Special: DUMP, IMLOG, QUIT, SEQ:A,B,C
 """
+import json
 import os
 import re
 import sys
@@ -50,6 +51,48 @@ def guest_in_exception_monitor(console):
         ))
 
 
+def send_monitor_help(vm):
+    with vm.console.open('rb') as stream:
+        size = stream.seek(0, os.SEEK_END)
+        stream.seek(max(0, size - 128 * 1024))
+        tail = stream.read()
+    if b'Entering exception monitor.' not in tail or not tail.rstrip().endswith(b'Exception>'):
+        return False
+    try:
+        vm.proc.stdin.write(b'help\r')
+        vm.proc.stdin.flush()
+        print('MONITOR_HELP_SENT console_offset=%d' % size, flush=True)
+    except OSError as exc:
+        print('MONITOR_HELP_FAILED', exc, flush=True)
+    return True
+
+
+def guest_clock_seconds(console):
+    """Last kernel printk timestamp visible in the serial log, if any."""
+    try:
+        with console.open('rb') as stream:
+            size = stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, size - 256 * 1024))
+            tail = stream.read()
+        stamps = re.findall(rb'\[\s*([0-9]+)\.[0-9]+\]', tail)
+        return float(stamps[-1]) if stamps else None
+    except Exception:
+        return None
+
+
+def host_qemu_stats(pid):
+    stats = {}
+    try:
+        for line in Path('/proc/%d/status' % pid).read_text().splitlines():
+            if line.startswith(('VmSize:', 'VmRSS:', 'RssAnon:', 'RssFile:')):
+                key, value = line.split(':', 1)
+                number = value.strip().split()[0]
+                stats[key.lower() + '_kb'] = int(number)
+    except Exception:
+        pass
+    return stats
+
+
 def main():
     run = Path(sys.argv[1])
     settle = 150
@@ -60,6 +103,29 @@ def main():
     for old in QDIR.iterdir():
         old.unlink()
     frame = [0]
+    telemetry_path = run / 'stability.jsonl'
+    telemetry_started = time.monotonic()
+    telemetry_last = [0.0]
+
+    def telemetry(vm, state):
+        now = time.monotonic()
+        if state == 'tick' and now - telemetry_last[0] < 5.0:
+            return
+        telemetry_last[0] = now
+        try:
+            row = {
+                'wall_elapsed': round(now - telemetry_started, 3),
+                'state': state,
+                'qemu_pid': vm.proc.pid,
+                'qemu_rc': vm.proc.poll(),
+                'console_bytes': vm.console.stat().st_size if vm.console.exists() else None,
+                'guest_clock': guest_clock_seconds(vm.console),
+            }
+            row.update(host_qemu_stats(vm.proc.pid))
+            with telemetry_path.open('a') as stream:
+                stream.write(json.dumps(row, sort_keys=True) + '\n')
+        except Exception:
+            pass
 
     def dump(vm, tag=''):
         n = frame[0]
@@ -222,8 +288,10 @@ def main():
         return True
 
     initrd = Path(os.environ.get('FX30_NAV_INITRD', KIT / 'ui.cpio'))
+    monitor_help_pending = os.environ.get('FX30_NAV_MONITOR_HELP') == '1'
     with Guest(run, initrd, smp=1, display='gtk,gl=off', extra_cmdline=EXTRA) as vm:
         vm.wait_ready(240)
+        telemetry(vm, 'ready')
         print('READY, settling %ds' % settle, flush=True)
         time.sleep(settle)
         dump(vm, 'initial')
@@ -244,10 +312,18 @@ def main():
                 print('BOOTSEQ done', flush=True)
         crashed = crashed or guest_in_exception_monitor(vm.console)
         if crashed:
+            telemetry(vm, 'guest-exception')
             print('GUEST_EXCEPTION: boot failed; preserving VM (DUMP or QUIT only)', flush=True)
         else:
             print('NAVLOOP_START', flush=True)
         while True:
+            if not crashed and guest_in_exception_monitor(vm.console):
+                crashed = True
+                telemetry(vm, 'guest-exception')
+                print('GUEST_EXCEPTION: preserving VM (DUMP or QUIT only)', flush=True)
+            if crashed and monitor_help_pending and send_monitor_help(vm):
+                monitor_help_pending = False
+            telemetry(vm, 'tick')
             jobs = sorted(QDIR.iterdir()) if QDIR.exists() else []
             for job in jobs:
                 try:

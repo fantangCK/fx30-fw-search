@@ -12,11 +12,11 @@ RAMFX 是独立的 FX30 6.01 QEMU 运行时菜单实验：借鉴 Wildcard 的原
 bash ramfx/start.sh --prepare-only       # 只打包，不启动
 bash ramfx/start.sh                      # 旧的终端 RAW 门控实验
 bash ramfx/start.sh --stock-control      # 原厂对照，不加载 RAMFX
-bash ramfx/start.sh --entry-preview --no-thread-probe  # 只验证入口可见
-bash ramfx/start.sh --native-menu --no-thread-probe    # 测试 RAMFX 原生菜单
+bash ramfx/start.sh --entry-preview  # 只验证入口可见
+bash ramfx/start.sh --native-menu    # 测试 RAMFX 原生菜单
 ```
 
-已有 QEMU 正在运行时，启动模式会拒绝执行。测试 initrd 使用经 SHA-256 校验的原厂 `appFw.so` 和 CP 镜像；不会修改已有测试卡、guest root 或 `ui.cpio`。
+已有 QEMU 正在运行时，启动模式会拒绝执行。测试 initrd 使用经 SHA-256 校验的原厂 `appFw.so` 和 CP 镜像；不会修改已有测试卡、guest root 或 `ui.cpio`。guest `/proc` 线程扫描默认关闭；只有明确诊断需要时才加 `--thread-probe`（旧拼写 `--no-thread-probe` 仍接受但已是默认行为）。
 
 ## 原生菜单行为
 

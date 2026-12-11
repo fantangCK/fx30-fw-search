@@ -3,13 +3,14 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: bash $0 [--prepare-only] [--stock-control|--layout-probe|--entry-preview|--native-menu] [--no-thread-probe] [--no-observe] [--settle SECONDS]"
+    echo "Usage: bash $0 [--prepare-only] [--stock-control|--layout-probe|--entry-preview|--native-menu] [--thread-probe] [--no-observe] [--no-bootseq] [--settle SECONDS]"
 }
 
 prepare_only=0
 wildcard=1
-thread_probe=1
+thread_probe=0
 observe=1
+bootseq=1
 prefix=ramfx
 mode=runtime
 build_args=()
@@ -22,8 +23,10 @@ while (( $# )); do
             [[ "$mode" == runtime ]] || { usage >&2; exit 2; }
             mode="${1#--}"
             shift ;;
-        --no-thread-probe) thread_probe=0; shift ;;
+        --thread-probe) thread_probe=1; shift ;;
+        --no-thread-probe) thread_probe=0; shift ;; # legacy spelling; probing is already off by default
         --no-observe) observe=0; shift ;;
+        --no-bootseq) bootseq=0; shift ;;
         --settle) [[ $# -ge 2 && "$2" =~ ^([0-9]|[1-5][0-9]|60)$ ]] || { usage >&2; exit 2; }
                   settle="$2"; shift 2 ;;
         *) usage >&2; exit 2 ;;
@@ -115,7 +118,7 @@ PY
 [[ "$(head -c 6 "$scratch/ui.cpio")" == 070701 ]] || die "Expected plain newc initrd."
 mv -n -- "$scratch/ui.cpio" "$initrd"
 [[ ! -e "$scratch/ui.cpio" ]] || die "Initrd path already exists: $initrd"
-if (( observe )); then
+if (( observe && bootseq )); then
     printf '%s\n' 'ENTER,DELETE,MENU,UP' > "$run/bootseq.txt"
 fi
 echo "Initrd: $initrd"
@@ -133,7 +136,7 @@ echo "GUEST_EXCEPTION in navdriver.log means boot failed; do not send keys."
 if (( observe )); then
     echo "After NAVLOOP_START, use: python3 '$here/../qemu/kit/keypad.py'"
 else
-    echo "Boot observation only: menu-observe and automatic key replay disabled."
+    echo "Boot diagnostics only: menu-observe (including simulated OSD) and automatic key replay disabled."
 fi
 if [[ "$mode" == entry-preview ]]; then
     echo "Entry-only preview: look for RAMFX in Operation Customize. Do not press ENTER on it."
