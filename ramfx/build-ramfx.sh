@@ -7,6 +7,7 @@ case "${1:-}" in
     --layout-probe) source=probe-menu.c; shift ;;
     --entry-preview) source=native-menu.c; shift ;;
     --native-menu) source=native-menu.c; defines=(-DRAMFX_SUBMENU); shift ;;
+    --cp-probe) source=cp-probe.c; shift ;;
 esac
 if [ "$#" -ne 2 ]; then
     echo "usage: $0 [--layout-probe|--entry-preview|--native-menu] GUEST_ROOT NEW_OUTPUT_DIRECTORY" >&2
@@ -21,6 +22,9 @@ test -f "$LIB/libc.so.6"
 libs=(-l:libpthread.so.0 -l:libc.so.6)
 if [[ "$source" == native-menu.c ]]; then
     libs=(-l:libdl.so.2 -l:libc.so.6)
+fi
+if [[ "$source" == cp-probe.c ]]; then
+    libs=(-l:libpthread.so.0 -l:libdl.so.2 -l:libc.so.6)
 fi
 
 mkdir -- "$2"

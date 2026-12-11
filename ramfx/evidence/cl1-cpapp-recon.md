@@ -176,3 +176,33 @@ wildcard 的做法——索尼可能自己也是这么干的）。
 - 富士包：ST=Provia PT=Astia VV=Velvia VV2=ClassicNeg FL=ClassicChrome IN=ProNegHi SH=Eterna BW=Acros
 - 徕卡包：ST=Classic PT=Contemporary VV=Eternal VV2=M9CCD FL=Chrome IN=Brass SH=Teal BW=MonoHC
 - EC_Ref 纪律：PP 槽 desc 20-36 硬编码高光钳制，仿真只能放未钩挂 desc（a6700 用 37-44 + 1/11 + 4/14）
+
+### 描述符解剖（a6700 spec 真值，2026-12-11 提取）
+
+- **描述符 = 28 字节 = 7×u32 LE：前 6 个 u32 同一指针重复，末个为另一指针**
+  （a6700 stock 指向 0x00deXXXX 区 ~14.5MB，payload 目标 0x0010XXXX 区）
+- desc 表 CP VA 步距 0x1c（28B 密集阵列），a6700 位于 0x010d86xx
+- 模式表 = 8B 记录（a6700 在 0x00de08xx）；pmap = 稀疏 14 字节
+- FX30 明文区扫描已见同构命中（file 0xba4750: main=0x00df4e2c tail=0x00df64d0）
+  及 file 0xbc0000-0xc10000 四个 64KB 密集指针阵列（~8000 指针/区指向 0x1b4xxxx 簇，
+  结构为 {cp_va, 递增索引} 对 + 转置步进——功能待定）
+
+### DMA 通道符号（FX30 6.01 libsencore.so 已验证存在）
+
+```
+_Z9dmm_allocjPj   vaddr 0xecd0   (= dmm_alloc(u32 size, u32 *handle) -> u64 phys)
+_Z8dmm_freej      vaddr 0xeed4   (= dmm_free(u32 handle))
+sen_dma_transfer  vaddr 0x13c24  (= sen_dma(dir, src, dst, size); dir0=CP→ARM 1=ARM→CP)
+mp_dmm_addr / mp_dmm_handle      全局对象
+```
+wildcard 调用序列：dmm_alloc(4096,&h)→/dev/mem mmap→sen_dma(0/1,...) 64B 对齐 2048B 块
+a6700 CP VA 合法区间 0xc0000..0x3400000（52MB 空间）；dmm 物理地址须在 0x400000000-0x500000000
+
+### CL-2 探针已就绪（ramfx/cp-probe.c，构建哈希 bd9d0236…）
+
+- `--cp-probe` 模式已接入 build-ramfx.sh / start.sh
+- 设计：im.elf 内 constructor→线程→等 libsencore 出现→dlsym 解析
+  （fallback /proc/self/maps 基址+vaddr）→dmm_alloc→/dev/mem→
+  扫 CP VA 0xc0000-0x3400000 每 2KB：可读区域图 + gamma 地标 + Q10 矩阵网格检测
+- 全程只读 CP，imlog 输出 FX30_CP_PROBE 行；GLIBC 上限 2.17 合规
+- 手写 hexu64 绕开 __isoc23_sscanf/strtoull 陷阱（教训复用）

@@ -19,7 +19,7 @@ while (( $# )); do
     case "$1" in
         --help|-h) usage; exit 0 ;;
         --prepare-only) prepare_only=1; shift ;;
-        --stock-control|--layout-probe|--entry-preview|--native-menu)
+        --stock-control|--layout-probe|--entry-preview|--native-menu|--cp-probe)
             [[ "$mode" == runtime ]] || { usage >&2; exit 2; }
             mode="${1#--}"
             shift ;;
@@ -39,6 +39,7 @@ case "$mode" in
     layout-probe) prefix=ramfx-layout; build_args=(--layout-probe) ;;
     entry-preview) prefix=ramfx-entry; build_args=(--entry-preview) ;;
     native-menu) prefix=ramfx-native; build_args=(--native-menu) ;;
+    cp-probe) prefix=ramfx-cpprobe; build_args=(--cp-probe) ;;
 esac
 (( observe || ! wildcard )) || die "--no-observe is only supported with --stock-control."
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -96,7 +97,7 @@ text = session.read_text()
 baseline = 'export LD_PRELOAD="/simulation/menu-observe.so /simulation/file-media-config.so"'
 if text.count(baseline) != 1:
     raise SystemExit("Expected one standard QEMU app preload line")
-if sys.argv[5] in ("entry-preview", "native-menu"):
+if sys.argv[5] in ("entry-preview", "native-menu", "cp-probe"):
     text = text.replace(baseline, baseline.replace('="/', '="/simulation/ramfx.so /', 1))
 elif sys.argv[2] == "1":
     text = text.replace(baseline, baseline[:-1] + ' /simulation/ramfx.so"')
